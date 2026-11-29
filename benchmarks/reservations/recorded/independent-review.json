@@ -1,0 +1,70 @@
+{
+  "python": {
+    "lock_holder_pid": 15658,
+    "client_pids_begin_ns": [
+      [
+        15660,
+        243360052088000
+      ],
+      [
+        15661,
+        243360052087291
+      ]
+    ],
+    "released_ns": 243360052178125,
+    "book_replies": [
+      {
+        "status": "conflict",
+        "owner": 1009
+      },
+      {
+        "status": "booked",
+        "owner": 1009
+      }
+    ],
+    "winner": 1009,
+    "new_owner_after_confirmed_cancel": 1007,
+    "final_rows": [
+      [
+        2147483647,
+        37,
+        1007
+      ]
+    ]
+  },
+  "ainpl": {
+    "lock_holder_pid": 15658,
+    "client_pids_begin_ns": [
+      [
+        15671,
+        243360437819833
+      ],
+      [
+        15672,
+        243360437980541
+      ]
+    ],
+    "released_ns": 243360437997875,
+    "book_replies": [
+      {
+        "status": "booked",
+        "owner": 1007
+      },
+      {
+        "status": "conflict",
+        "owner": 1007
+      }
+    ],
+    "winner": 1007,
+    "new_owner_after_confirmed_cancel": 1009,
+    "final_rows": [
+      [
+        2147483647,
+        37,
+        1009
+      ]
+    ]
+  },
+  "sqlite_version": "3.54.1",
+  "same_live_schema": true
+}
