@@ -44,7 +44,10 @@ def main():
                                   BASE + ":benchmarks/reservations/recorded/verification.json"]))
     if build != original["phases"]["confirmed"]["build"]:
         raise ValueError(f"policy artifact differs from the confirmed service: {build}")
-    static = json.loads(output([checker, "--outputjson", *sorted(APP.glob("*.py"))]))
+    # Keep this three-arm historical check usable without later optional engines.
+    service_files = output(["git", "ls-tree", "-r", "--name-only", BASE,
+                            "--", "examples/reservations"]).splitlines()
+    static = json.loads(output([checker, "--outputjson", *[f for f in service_files if f.endswith(".py")]]))
     if static["generalDiagnostics"] or not static["summary"]["filesAnalyzed"]:
         raise ValueError(f"unexpected Pyright report: {static}")
     evidence = {"source": output(["git", "rev-parse", "HEAD"]), "baseline": BASE,

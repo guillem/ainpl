@@ -1,0 +1,40 @@
+{
+  "source": "d90980b58b17c505d06e008345f87bc1faaa5396",
+  "baseline": "72408573438b5ceada2cf59f9daf1f07e6ca514d",
+  "compiler_tree": "46bb453eeeb0aa22d690c7f31029d40285042f70",
+  "fixed_paths": [
+    "src",
+    "tests",
+    "Cargo.toml",
+    "Cargo.lock",
+    "examples/reservations/policy.json",
+    "examples/reservations/python_policy.py",
+    "examples/reservations/schema.sql",
+    "examples/reservations/build.py",
+    "examples/reservations/invoke.mjs",
+    "benchmarks/reservations/oracle.py",
+    "benchmarks/reservations/workload.json"
+  ],
+  "build": {
+    "revision": "2c05796bd4988bd9efd9b26684588b55c5441a3b648072711d5e34404804c588",
+    "source_sha256": "9854696c0b2cd78fa77591691deb9239251a8e467dc588c349b4c535794abcb0",
+    "wasm_sha256": "a149580f0472606430934ee880ddc8ed49aa878f0bc24e880fb7094cc8d7a61a"
+  },
+  "compiler_sha256": "f3c837d81c5f628c345be2f525e7eba657a838ef85def1f8ffa96eb728032a5b",
+  "dependency_lock_sha256": "3e59cf2f35b8a36f4ab15c793ab90a1f6f4888d8714497268bcae29697bfc334",
+  "wasmtime": "51.0.0",
+  "wasmtime_library": "_libwasmtime.dylib",
+  "wasmtime_library_sha256": "630a2ffb03cd3b07b9a7f0056b338c08d588e5afc4fdf91cee6ee61fd4a33aa7",
+  "pyright": {
+    "version": "1.1.408",
+    "time": "1795974173580",
+    "generalDiagnostics": [],
+    "summary": {
+      "filesAnalyzed": 6,
+      "errorCount": 0,
+      "warningCount": 0,
+      "informationCount": 0,
+      "timeInSec": 0.281
+    }
+  }
+}
