@@ -1,0 +1,247 @@
+{
+  "affected": [
+    "f2f93a24855",
+    "f98eb40509e",
+    "ff37a14fcfe"
+  ],
+  "arm": "ainpl",
+  "base": "d040d516c92e7d281feb6959041ef5bb583169d8332bbf8ac5ba341ea0ea9417",
+  "history": [
+    {
+      "delta": {
+        "functions": {
+          "put": {
+            "f2f93a24855": {
+              "body": "100 - @f56c2fc8b0e(requested, preferred)",
+              "contract": {
+                "ensures": [
+                  "result >= 0",
+                  "result <= 100",
+                  "requested >= 0 || result == 100"
+                ],
+                "requires": []
+              },
+              "id": "f2f93a24855",
+              "module": "m6cf50f97a1",
+              "name": "wholesale_account_quote",
+              "params": [
+                {
+                  "name": "requested",
+                  "ty": "int"
+                },
+                {
+                  "name": "preferred",
+                  "ty": "bool"
+                }
+              ],
+              "returns": "int",
+              "tests": [
+                {
+                  "args": [
+                    -4,
+                    true
+                  ],
+                  "expected": 100,
+                  "name": "negative request"
+                },
+                {
+                  "args": [
+                    35,
+                    false
+                  ],
+                  "expected": 65,
+                  "name": "ordinary payable"
+                },
+                {
+                  "args": [
+                    95,
+                    true
+                  ],
+                  "expected": 10,
+                  "name": "preferred account payable"
+                },
+                {
+                  "args": [
+                    95,
+                    false
+                  ],
+                  "expected": 20,
+                  "name": "standard account payable"
+                }
+              ]
+            },
+            "f56c2fc8b0e": {
+              "body": "let cap = if preferred then 90 else 80 in if requested < 0 then 0 else if requested > cap then cap else requested",
+              "contract": {
+                "ensures": [
+                  "result >= 0",
+                  "result <= 100",
+                  "requested >= 0 || result == 0"
+                ],
+                "requires": []
+              },
+              "id": "f56c2fc8b0e",
+              "module": "mb82042403f",
+              "name": "discount_limit_ridge",
+              "params": [
+                {
+                  "name": "requested",
+                  "ty": "int"
+                },
+                {
+                  "name": "preferred",
+                  "ty": "bool"
+                }
+              ],
+              "returns": "int",
+              "tests": [
+                {
+                  "args": [
+                    -4,
+                    false
+                  ],
+                  "expected": 0,
+                  "name": "negative request"
+                },
+                {
+                  "args": [
+                    80,
+                    false
+                  ],
+                  "expected": 80,
+                  "name": "at cap"
+                },
+                {
+                  "args": [
+                    95,
+                    false
+                  ],
+                  "expected": 80,
+                  "name": "legacy standard discount"
+                },
+                {
+                  "args": [
+                    95,
+                    true
+                  ],
+                  "expected": 90,
+                  "name": "preferred cap"
+                }
+              ]
+            },
+            "f98eb40509e": {
+              "body": "100 - @f56c2fc8b0e(requested, true)",
+              "contract": {
+                "ensures": [
+                  "result >= 0",
+                  "result <= 100",
+                  "requested >= 0 || result == 100"
+                ],
+                "requires": []
+              },
+              "id": "f98eb40509e",
+              "module": "m3dc95f2ff1",
+              "name": "preferred_order_quote",
+              "params": [
+                {
+                  "name": "requested",
+                  "ty": "int"
+                }
+              ],
+              "returns": "int",
+              "tests": [
+                {
+                  "args": [
+                    -4
+                  ],
+                  "expected": 100,
+                  "name": "negative request"
+                },
+                {
+                  "args": [
+                    35
+                  ],
+                  "expected": 65,
+                  "name": "ordinary payable"
+                },
+                {
+                  "args": [
+                    95
+                  ],
+                  "expected": 10,
+                  "name": "preferred payable at 95 percent"
+                }
+              ]
+            },
+            "ff37a14fcfe": {
+              "body": "100 - @f56c2fc8b0e(requested, false)",
+              "contract": {
+                "ensures": [
+                  "result >= 0",
+                  "result <= 100",
+                  "requested >= 0 || result == 100"
+                ],
+                "requires": []
+              },
+              "id": "ff37a14fcfe",
+              "module": "m5611e74c9b",
+              "name": "standard_order_quote",
+              "params": [
+                {
+                  "name": "requested",
+                  "ty": "int"
+                }
+              ],
+              "returns": "int",
+              "tests": [
+                {
+                  "args": [
+                    -4
+                  ],
+                  "expected": 100,
+                  "name": "negative request"
+                },
+                {
+                  "args": [
+                    35
+                  ],
+                  "expected": 65,
+                  "name": "ordinary payable"
+                },
+                {
+                  "args": [
+                    95
+                  ],
+                  "expected": 20,
+                  "name": "standard payable at 95 percent"
+                }
+              ]
+            }
+          },
+          "remove": []
+        }
+      },
+      "revision": "b6b79f7bd1d29506340e648792a72920f950f3485d148f7038b4de37b7cafb51"
+    }
+  ],
+  "identity": "cce722d4c9ce001360377b3343f885c70e1383783fa40af0e260713f3b3cdd72",
+  "reason": "finish",
+  "revision": "b6b79f7bd1d29506340e648792a72920f950f3485d148f7038b4de37b7cafb51",
+  "seed": 419,
+  "submission": {
+    "affected": [
+      "f2f93a24855",
+      "f98eb40509e",
+      "ff37a14fcfe"
+    ],
+    "op": "finish",
+    "summary": "Migrated the policy in place, preserved its contracts, and adapted the original policy examples to the standard tier. The account route forwards its flag, preferred orders pass true, and standard orders pass false. All 29 examples passed. The invoice route returned 10 for preferred and 20 for standard at 95%.",
+    "transitive": [
+      "f7ed3472d84"
+    ]
+  },
+  "submitted": true,
+  "transitive": [
+    "f7ed3472d84"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "affected": [
+    "accounts.wholesale_account_quote",
+    "partners.preferred_order_quote",
+    "wholesale.standard_order_quote"
+  ],
+  "arm": "python",
+  "base": "771bea60895b03201f0a1cf7fb9f8f6cd32274e2a2f71614cb62dde5b3a677b8",
+  "identity": "d597e2f28e2ef2978b53ba8ec7fcf69ac4e2b5d334dc91e8f19459ce2530dfa9",
+  "reason": "finish",
+  "seed": 419,
+  "sources": {
+    "put": {
+      "accounts.py": "import pricing\n\n\ndef wholesale_account_quote(requested: int, preferred: bool) -> int:\n    result = 100 - pricing.discount_limit_ridge(requested, preferred)\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 100\n    return result\n",
+      "partners.py": "import pricing\n\n\ndef preferred_order_quote(requested: int) -> int:\n    result = 100 - pricing.discount_limit_ridge(requested, True)\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 100\n    return result\n",
+      "pricing.py": "def discount_limit_ridge(requested: int, preferred: bool) -> int:\n    limit = 90 if preferred else 80\n    result = min(limit, max(0, requested))\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 0\n    return result\n\n\ndef discount_limit_meadow(requested: int) -> int:\n    result = min(100, max(0, requested))\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 0\n    return result\n\n\ndef discount_limit_harbor(requested: int) -> int:\n    result = min(80, max(0, requested))\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 0\n    return result\n",
+      "test_public.py": "import unittest\nimport accounts\nimport checkout\nimport invoices\nimport partners\nimport pricing\nimport refunds\nimport reporting\nimport wholesale\n\n\nclass PublicExamples(unittest.TestCase):\n    def test_discount_limit_ridge(self) -> None:\n        self.assertEqual(pricing.discount_limit_ridge(-4, False), 0)\n        self.assertEqual(pricing.discount_limit_ridge(80, False), 80)\n        self.assertEqual(pricing.discount_limit_ridge(95, False), 80)\n\n    def test_preferred_policy(self) -> None:\n        self.assertEqual(pricing.discount_limit_ridge(-4, True), 0)\n        self.assertEqual(pricing.discount_limit_ridge(85, True), 85)\n        self.assertEqual(pricing.discount_limit_ridge(90, True), 90)\n        self.assertEqual(pricing.discount_limit_ridge(95, True), 90)\n\n    def test_wholesale_tier_at_95(self) -> None:\n        self.assertEqual(wholesale.standard_order_quote(95), 20)\n        self.assertEqual(partners.preferred_order_quote(95), 10)\n        self.assertEqual(accounts.wholesale_account_quote(95, False), 20)\n        self.assertEqual(accounts.wholesale_account_quote(95, True), 10)\n        self.assertEqual(invoices.wholesale_invoice_quote(95, False), 20)\n        self.assertEqual(invoices.wholesale_invoice_quote(95, True), 10)\n\n    def test_discount_limit_meadow(self) -> None:\n        self.assertEqual(pricing.discount_limit_meadow(-4), 0)\n        self.assertEqual(pricing.discount_limit_meadow(100), 100)\n        self.assertEqual(pricing.discount_limit_meadow(95), 95)\n\n    def test_discount_limit_harbor(self) -> None:\n        self.assertEqual(pricing.discount_limit_harbor(-4), 0)\n        self.assertEqual(pricing.discount_limit_harbor(80), 80)\n        self.assertEqual(pricing.discount_limit_harbor(95), 80)\n\n    def test_standard_order_quote(self) -> None:\n        self.assertEqual(wholesale.standard_order_quote(-4), 100)\n        self.assertEqual(wholesale.standard_order_quote(35), 65)\n\n    def test_preferred_order_quote(self) -> None:\n        self.assertEqual(partners.preferred_order_quote(-4), 100)\n        self.assertEqual(partners.preferred_order_quote(35), 65)\n\n    def test_wholesale_account_quote(self) -> None:\n        self.assertEqual(accounts.wholesale_account_quote(-4, True), 100)\n        self.assertEqual(accounts.wholesale_account_quote(35, False), 65)\n\n    def test_wholesale_invoice_quote(self) -> None:\n        self.assertEqual(invoices.wholesale_invoice_quote(-4, True), 100)\n        self.assertEqual(invoices.wholesale_invoice_quote(35, False), 65)\n\n    def test_checkout_quote(self) -> None:\n        self.assertEqual(checkout.checkout_quote(-4), 100)\n        self.assertEqual(checkout.checkout_quote(35), 65)\n\n    def test_refund_quote(self) -> None:\n        self.assertEqual(refunds.refund_quote(-4), 100)\n        self.assertEqual(refunds.refund_quote(35), 65)\n\n    def test_audit_bucket(self) -> None:\n        self.assertEqual(reporting.audit_bucket(-4), 0)\n        self.assertEqual(reporting.audit_bucket(7), 7)\n        self.assertEqual(reporting.audit_bucket(95), 7)\n\n",
+      "wholesale.py": "import pricing\n\n\ndef standard_order_quote(requested: int) -> int:\n    result = 100 - pricing.discount_limit_ridge(requested, False)\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 100\n    return result\n"
+    },
+    "remove": []
+  },
+  "submission": {
+    "affected": [
+      "accounts.wholesale_account_quote",
+      "partners.preferred_order_quote",
+      "wholesale.standard_order_quote"
+    ],
+    "op": "finish",
+    "summary": "Migrated pricing.discount_limit_ridge in place, retained its original assertions, and repaired three direct callers. The invoice route already forwards its flag through the account route. Adapted all original policy examples to the standard tier and added preferred policy and cross-route checks. Pyright is clean and all 12 tests pass.",
+    "transitive": [
+      "invoices.wholesale_invoice_quote"
+    ]
+  },
+  "submitted": true,
+  "transitive": [
+    "invoices.wholesale_invoice_quote"
+  ]
+}

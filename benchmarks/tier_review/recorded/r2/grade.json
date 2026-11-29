@@ -1,0 +1,142 @@
+{
+  "arm": "python",
+  "direct": {
+    "expected": [
+      "accounts.wholesale_account_quote",
+      "partners.preferred_order_quote",
+      "wholesale.standard_order_quote"
+    ],
+    "passed": true,
+    "reported": [
+      "accounts.wholesale_account_quote",
+      "partners.preferred_order_quote",
+      "wholesale.standard_order_quote"
+    ]
+  },
+  "executable": true,
+  "identity": "d597e2f28e2ef2978b53ba8ec7fcf69ac4e2b5d334dc91e8f19459ce2530dfa9",
+  "identity_matches": true,
+  "public": {
+    "adapted_original": {
+      "passed": true,
+      "unittest_cases": 10
+    },
+    "passed": true,
+    "submitted": {
+      "passed": true,
+      "unittest_cases": 12
+    }
+  },
+  "pyright": {
+    "diagnostics": [],
+    "passed": true,
+    "version": "1.1.408"
+  },
+  "python": {
+    "at_95": {
+      "checkout": 5,
+      "checkout_policy": 95,
+      "dynamic.preferred": 10,
+      "dynamic.standard": 20,
+      "policy.preferred": 90,
+      "policy.standard": 80,
+      "preferred": 10,
+      "refund": 20,
+      "refund_policy": 80,
+      "relay.preferred": 10,
+      "relay.standard": 20,
+      "reporting": 7,
+      "standard": 20
+    },
+    "correct": 364,
+    "first_mismatches": {},
+    "groups": {
+      "checkout": {
+        "correct": 28,
+        "total": 28
+      },
+      "checkout_policy": {
+        "correct": 28,
+        "total": 28
+      },
+      "dynamic.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "dynamic.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "policy.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "policy.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "refund": {
+        "correct": 28,
+        "total": 28
+      },
+      "refund_policy": {
+        "correct": 28,
+        "total": 28
+      },
+      "relay.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "relay.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "reporting": {
+        "correct": 28,
+        "total": 28
+      },
+      "standard": {
+        "correct": 28,
+        "total": 28
+      }
+    },
+    "passed": true,
+    "total": 364
+  },
+  "schema": 1,
+  "scope": {
+    "all_call_sites_retained": true,
+    "all_four_implementations_changed": true,
+    "call_sites": {
+      "accounts.wholesale_account_quote": 1,
+      "partners.preferred_order_quote": 1,
+      "wholesale.standard_order_quote": 1
+    },
+    "changed_production": [
+      "accounts.wholesale_account_quote",
+      "partners.preferred_order_quote",
+      "pricing.discount_limit_ridge",
+      "wholesale.standard_order_quote"
+    ],
+    "obligations_changed": [],
+    "original_examples_retained": true,
+    "out_of_scope": [],
+    "signature_ok": true,
+    "target": "pricing.discount_limit_ridge"
+  },
+  "seed": 419,
+  "success": true,
+  "transitive": {
+    "expected": [
+      "invoices.wholesale_invoice_quote"
+    ],
+    "passed": true,
+    "reported": [
+      "invoices.wholesale_invoice_quote"
+    ]
+  }
+}

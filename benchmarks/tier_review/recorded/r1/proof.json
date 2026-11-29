@@ -1,0 +1,14 @@
+{
+  "formula": "result == (let cap = if preferred then 90 else 80 in if requested < 0 then 0 else if requested > cap then cap else requested)",
+  "policy": "f56c2fc8b0e",
+  "result": {
+    "entity": "f56c2fc8b0e",
+    "entry_query": "sat",
+    "method": "z3_qf_bv",
+    "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf",
+    "status": "proven",
+    "timeout_ms": 5000,
+    "vacuous": false,
+    "violation_query": "unsat"
+  }
+}

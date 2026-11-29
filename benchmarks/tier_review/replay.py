@@ -11,7 +11,7 @@ import tempfile
 from evidence import (HERE, Native, program_hash, python_tree_hash, read_json, require,
                       save, sha, trace_metrics)
 from cap_review.fixture import write_tree
-from fixture import make_fixture
+from fixture import SEEDS, control_candidate, make_fixture
 from grade import grade_candidate
 
 ROOT = HERE.parents[1]
@@ -144,6 +144,14 @@ def main():
             directory.mkdir(parents=True, exist_ok=False)
         else:
             directory = Path(stack.enter_context(tempfile.TemporaryDirectory(dir=args.temp_dir)))
+        if args.controls and z3:
+            for seed in SEEDS:
+                fixture = make_fixture(seed)
+                path = directory / f"wrong-tier-{seed}.json"
+                save(path, control_candidate(fixture, "ainpl", "wrong-tier"))
+                proof = prove(path, binary, z3, fixture.target_id)
+                print(json.dumps({"control": "wrong-tier", "seed": seed,
+                                  "policy_proof": proof["result"], "migration_accepted": False}))
         for name in [args.attempt] if args.attempt else ["r1", "r2", "r3", "r4"]:
             work = directory / name
             work.mkdir()
