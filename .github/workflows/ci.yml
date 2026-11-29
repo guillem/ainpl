@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - run: rustup default stable
       - run: cargo fmt --all --check
@@ -66,3 +67,12 @@ jobs:
           python3 -I -B benchmarks/protected_tier/python_approval_test.py
           python3 -B benchmarks/tier_approval/run.py replay --out "$RUNNER_TEMP/tier-approval" --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --z3 "$AINPL_Z3"
           python3 -B benchmarks/tier_approval/audit_record.py --replay "$RUNNER_TEMP/tier-approval"
+      - name: Race independent reservation clients against SQLite
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          python3 -B examples/reservations/build.py --out "$RUNNER_TEMP/current-policy.wasm"
+          python3 -B benchmarks/reservations/replay.py --rule confirmed --wasm "$RUNNER_TEMP/current-policy.wasm" --out "$RUNNER_TEMP/current-seats"
+          git worktree add --detach "$RUNNER_TEMP/seat-experiment" 9e53d8a28157f32a3e709bb7688546147badbf84
+          cd "$RUNNER_TEMP/seat-experiment"
+          cargo build --locked --offline --target-dir "$RUNNER_TEMP/seat-compiler"
+          python3 -B benchmarks/reservations/verify.py --out "$RUNNER_TEMP/reservations-replay" --binary "$RUNNER_TEMP/seat-compiler/debug/ainpl" --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright"
