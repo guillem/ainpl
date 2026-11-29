@@ -1,0 +1,407 @@
+{
+  "arms": {
+    "ainpl": {
+      "cold_book_e2e_ns": {
+        "median": 71052583.5,
+        "n": 24,
+        "p95": 73128500
+      },
+      "hot": {
+        "booked_per_s": 406.1413834451481,
+        "busy": 0,
+        "compute_ns": {
+          "median": 292.0,
+          "n": 144,
+          "p95": 750
+        },
+        "e2e_ns": {
+          "median": 2173416.5,
+          "n": 144,
+          "p95": 2419042
+        },
+        "e2e_ns_by_status": {
+          "booked": {
+            "median": 620333.0,
+            "n": 72,
+            "p95": 702041
+          },
+          "conflict": {
+            "median": 2256937.5,
+            "n": 72,
+            "p95": 2440667
+          }
+        },
+        "elapsed_ns": 177278167,
+        "errors_except_busy": 0,
+        "outcomes": {
+          "booked": 72,
+          "conflict": 72
+        },
+        "overlap": {
+          "begin_through_commit": 50,
+          "outstanding_requests": 72,
+          "pairs": 72,
+          "pairs_with_transaction_metrics": 72,
+          "wait_during_peer_write": 50
+        },
+        "policy_ns": {
+          "median": 35250.0,
+          "n": 144,
+          "p95": 87375
+        },
+        "requests": 144,
+        "responses_per_s": 812.2827668902962,
+        "round_responses_per_s": [
+          872.6624735719624,
+          860.5491874318081,
+          871.8395815170009,
+          608.5147799746204,
+          867.1460057087112,
+          881.0033541633117
+        ],
+        "wait_ns": {
+          "median": 2250.0,
+          "n": 144,
+          "p95": 1532166
+        },
+        "write_ns": {
+          "median": 290145.5,
+          "n": 144,
+          "p95": 403792
+        }
+      },
+      "low": {
+        "booked_per_s": 1039.5785981520842,
+        "busy": 0,
+        "compute_ns": {
+          "median": 291.5,
+          "n": 144,
+          "p95": 708
+        },
+        "e2e_ns": {
+          "median": 940708.5,
+          "n": 144,
+          "p95": 1070666
+        },
+        "e2e_ns_by_status": {
+          "booked": {
+            "median": 940708.5,
+            "n": 144,
+            "p95": 1070666
+          }
+        },
+        "elapsed_ns": 138517665,
+        "errors_except_busy": 0,
+        "outcomes": {
+          "booked": 144
+        },
+        "overlap": {
+          "begin_through_commit": 0,
+          "outstanding_requests": 0,
+          "pairs": 72,
+          "pairs_with_transaction_metrics": 72,
+          "wait_during_peer_write": 0
+        },
+        "policy_ns": {
+          "median": 31292.0,
+          "n": 144,
+          "p95": 84125
+        },
+        "requests": 144,
+        "responses_per_s": 1039.5785981520842,
+        "round_responses_per_s": [
+          1046.87112466848,
+          1031.8512710214975,
+          1032.352419307141,
+          1058.2593837843797,
+          1044.8506039954825,
+          1024.038230760615
+        ],
+        "wait_ns": {
+          "median": 1833.5,
+          "n": 144,
+          "p95": 2250
+        },
+        "write_ns": {
+          "median": 355771.0,
+          "n": 144,
+          "p95": 435000
+        }
+      },
+      "startup_ns": {
+        "median": 23366542.0,
+        "n": 24,
+        "p95": 23788667
+      }
+    },
+    "ainpl-embedded": {
+      "cold_book_e2e_ns": {
+        "median": 23568792.0,
+        "n": 24,
+        "p95": 23806959
+      },
+      "hot": {
+        "booked_per_s": 442.9501684567175,
+        "busy": 0,
+        "compute_ns": {
+          "median": 22479.0,
+          "n": 144,
+          "p95": 32625
+        },
+        "e2e_ns": {
+          "median": 1416291.5,
+          "n": 144,
+          "p95": 2301875
+        },
+        "e2e_ns_by_status": {
+          "booked": {
+            "median": 607292.0,
+            "n": 72,
+            "p95": 670208
+          },
+          "conflict": {
+            "median": 2233520.5,
+            "n": 72,
+            "p95": 2345750
+          }
+        },
+        "elapsed_ns": 162546501,
+        "errors_except_busy": 0,
+        "outcomes": {
+          "booked": 72,
+          "conflict": 72
+        },
+        "overlap": {
+          "begin_through_commit": 49,
+          "outstanding_requests": 72,
+          "pairs": 72,
+          "pairs_with_transaction_metrics": 72,
+          "wait_during_peer_write": 49
+        },
+        "policy_ns": {
+          "median": 23959.0,
+          "n": 144,
+          "p95": 34666
+        },
+        "requests": 144,
+        "responses_per_s": 885.900336913435,
+        "round_responses_per_s": [
+          888.7682139158438,
+          875.3014547327823,
+          886.6790220462394,
+          888.6790618881653,
+          885.8512720676625,
+          890.2916257797146
+        ],
+        "wait_ns": {
+          "median": 2250.0,
+          "n": 144,
+          "p95": 1532167
+        },
+        "write_ns": {
+          "median": 240333.5,
+          "n": 144,
+          "p95": 367583
+        }
+      },
+      "low": {
+        "booked_per_s": 1058.252889884708,
+        "busy": 0,
+        "compute_ns": {
+          "median": 23166.5,
+          "n": 144,
+          "p95": 41292
+        },
+        "e2e_ns": {
+          "median": 922687.5,
+          "n": 144,
+          "p95": 1052666
+        },
+        "e2e_ns_by_status": {
+          "booked": {
+            "median": 922687.5,
+            "n": 144,
+            "p95": 1052666
+          }
+        },
+        "elapsed_ns": 136073335,
+        "errors_except_busy": 0,
+        "outcomes": {
+          "booked": 144
+        },
+        "overlap": {
+          "begin_through_commit": 0,
+          "outstanding_requests": 0,
+          "pairs": 72,
+          "pairs_with_transaction_metrics": 72,
+          "wait_during_peer_write": 0
+        },
+        "policy_ns": {
+          "median": 24792.0,
+          "n": 144,
+          "p95": 42750
+        },
+        "requests": 144,
+        "responses_per_s": 1058.252889884708,
+        "round_responses_per_s": [
+          1047.1204188481674,
+          1061.3989671792,
+          1043.425318376237,
+          1058.899427585442,
+          1064.5493962008893,
+          1074.7531571881573
+        ],
+        "wait_ns": {
+          "median": 1833.5,
+          "n": 144,
+          "p95": 2209
+        },
+        "write_ns": {
+          "median": 344354.0,
+          "n": 144,
+          "p95": 397958
+        }
+      },
+      "startup_ns": {
+        "median": 23520166.5,
+        "n": 24,
+        "p95": 23887125
+      }
+    },
+    "python": {
+      "cold_book_e2e_ns": {
+        "median": 12454417.0,
+        "n": 24,
+        "p95": 12617708
+      },
+      "hot": {
+        "booked_per_s": 451.8244757046041,
+        "busy": 0,
+        "compute_ns": {
+          "median": 208.0,
+          "n": 144,
+          "p95": 292
+        },
+        "e2e_ns": {
+          "median": 1385813.0,
+          "n": 144,
+          "p95": 2260875
+        },
+        "e2e_ns_by_status": {
+          "booked": {
+            "median": 572729.5,
+            "n": 72,
+            "p95": 615792
+          },
+          "conflict": {
+            "median": 2196583.5,
+            "n": 72,
+            "p95": 2281250
+          }
+        },
+        "elapsed_ns": 159353917,
+        "errors_except_busy": 0,
+        "outcomes": {
+          "booked": 72,
+          "conflict": 72
+        },
+        "overlap": {
+          "begin_through_commit": 51,
+          "outstanding_requests": 72,
+          "pairs": 72,
+          "pairs_with_transaction_metrics": 72,
+          "wait_during_peer_write": 51
+        },
+        "policy_ns": {
+          "median": 1500.0,
+          "n": 144,
+          "p95": 2333
+        },
+        "requests": 144,
+        "responses_per_s": 903.6489514092082,
+        "round_responses_per_s": [
+          913.4375223007207,
+          899.5150939007555,
+          908.8685805570743,
+          892.2859205312313,
+          903.5790086849755,
+          904.5069773668234
+        ],
+        "wait_ns": {
+          "median": 2292.0,
+          "n": 144,
+          "p95": 1531708
+        },
+        "write_ns": {
+          "median": 192687.5,
+          "n": 144,
+          "p95": 336375
+        }
+      },
+      "low": {
+        "booked_per_s": 1098.301123415609,
+        "busy": 0,
+        "compute_ns": {
+          "median": 208.0,
+          "n": 144,
+          "p95": 250
+        },
+        "e2e_ns": {
+          "median": 893437.5,
+          "n": 144,
+          "p95": 973291
+        },
+        "e2e_ns_by_status": {
+          "booked": {
+            "median": 893437.5,
+            "n": 144,
+            "p95": 973291
+          }
+        },
+        "elapsed_ns": 131111584,
+        "errors_except_busy": 0,
+        "outcomes": {
+          "booked": 144
+        },
+        "overlap": {
+          "begin_through_commit": 0,
+          "outstanding_requests": 0,
+          "pairs": 72,
+          "pairs_with_transaction_metrics": 72,
+          "wait_during_peer_write": 0
+        },
+        "policy_ns": {
+          "median": 1458.0,
+          "n": 144,
+          "p95": 2000
+        },
+        "requests": 144,
+        "responses_per_s": 1098.301123415609,
+        "round_responses_per_s": [
+          1090.0316649656875,
+          1105.7147623563278,
+          1082.1310894503536,
+          1111.580702495846,
+          1091.2790841222031,
+          1109.7453536696019
+        ],
+        "wait_ns": {
+          "median": 1834.0,
+          "n": 144,
+          "p95": 2291
+        },
+        "write_ns": {
+          "median": 318458.5,
+          "n": 144,
+          "p95": 343125
+        }
+      },
+      "startup_ns": {
+        "median": 23443708.0,
+        "n": 24,
+        "p95": 23926584
+      }
+    }
+  },
+  "findings": []
+}

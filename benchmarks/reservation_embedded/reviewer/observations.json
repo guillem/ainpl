@@ -1,0 +1,401 @@
+{
+  "independent": {
+    "events": [
+      [
+        25761,
+        [
+          "init"
+        ],
+        {
+          "status": "ready",
+          "owner": null
+        },
+        []
+      ],
+      [
+        25761,
+        [
+          "cancel",
+          713,
+          829,
+          512,
+          "--confirm"
+        ],
+        {
+          "status": "forbidden",
+          "owner": 311
+        },
+        [
+          [
+            713,
+            829,
+            311
+          ]
+        ]
+      ],
+      [
+        25761,
+        [
+          "cancel",
+          713,
+          829,
+          311
+        ],
+        {
+          "status": "confirmation_required",
+          "owner": 311
+        },
+        [
+          [
+            713,
+            829,
+            311
+          ]
+        ]
+      ],
+      [
+        25761,
+        [
+          "cancel",
+          713,
+          829,
+          311,
+          "--confirm"
+        ],
+        {
+          "status": "cancelled",
+          "owner": null
+        },
+        []
+      ],
+      [
+        25761,
+        [
+          "book",
+          713,
+          829,
+          512
+        ],
+        {
+          "status": "booked",
+          "owner": 512
+        },
+        [
+          [
+            713,
+            829,
+            512
+          ]
+        ]
+      ],
+      [
+        25763,
+        [
+          "book",
+          713,
+          830,
+          191
+        ],
+        {
+          "status": "policy_error",
+          "owner": null
+        },
+        [
+          [
+            713,
+            829,
+            512
+          ]
+        ]
+      ],
+      [
+        25763,
+        [
+          "book",
+          713,
+          830,
+          191
+        ],
+        {
+          "status": "booked",
+          "owner": 191
+        },
+        [
+          [
+            713,
+            829,
+            512
+          ],
+          [
+            713,
+            830,
+            191
+          ]
+        ]
+      ],
+      [
+        25764,
+        [
+          "show",
+          713,
+          829
+        ],
+        {
+          "status": "held",
+          "owner": 512
+        },
+        [
+          [
+            713,
+            829,
+            512
+          ],
+          [
+            713,
+            830,
+            191
+          ]
+        ]
+      ]
+    ],
+    "contenders": [
+      [
+        25761,
+        {
+          "event": "connection",
+          "pid": 25761,
+          "at_ns": 253532363378375,
+          "database": "seats.db",
+          "sqlite_version": "3.54.1",
+          "journal_mode": "wal",
+          "synchronous": 2,
+          "busy_timeout": 1500,
+          "read_uncommitted": 0
+        },
+        {
+          "event": "begin_immediate",
+          "pid": 25761,
+          "at_ns": 253532363393666
+        }
+      ],
+      [
+        25762,
+        {
+          "event": "connection",
+          "pid": 25762,
+          "at_ns": 253532374370041,
+          "database": "seats.db",
+          "sqlite_version": "3.54.1",
+          "journal_mode": "wal",
+          "synchronous": 2,
+          "busy_timeout": 1500,
+          "read_uncommitted": 0
+        },
+        {
+          "event": "begin_immediate",
+          "pid": 25762,
+          "at_ns": 253532374386416
+        }
+      ]
+    ],
+    "wasm_sha256": "a149580f0472606430934ee880ddc8ed49aa878f0bc24e880fb7094cc8d7a61a",
+    "race": [
+      {
+        "status": "booked",
+        "owner": 311
+      },
+      {
+        "status": "conflict",
+        "owner": 311
+      },
+      [
+        [
+          713,
+          829,
+          311
+        ]
+      ]
+    ],
+    "observed_binding_calls": [
+      [
+        "native-library",
+        "_libwasmtime.dylib"
+      ],
+      [
+        "Module.__init__",
+        "a149580f0472606430934ee880ddc8ed49aa878f0bc24e880fb7094cc8d7a61a"
+      ],
+      [
+        "Instance.__init__",
+        4403315104,
+        4403314768
+      ],
+      [
+        "wasmtime_instance_new"
+      ],
+      [
+        "Func.__call__",
+        4403316112,
+        4403314768,
+        [
+          311,
+          311,
+          1
+        ]
+      ],
+      [
+        "wasmtime_func_call"
+      ],
+      [
+        "Func.__call__",
+        4394494352,
+        4403314768,
+        [
+          512,
+          311,
+          1
+        ]
+      ],
+      [
+        "wasmtime_func_call"
+      ],
+      [
+        "Func.__call__",
+        4394494352,
+        4403314768,
+        [
+          311,
+          311,
+          0
+        ]
+      ],
+      [
+        "wasmtime_func_call"
+      ],
+      [
+        "Func.__call__",
+        4394494352,
+        4403314768,
+        [
+          311,
+          311,
+          1
+        ]
+      ],
+      [
+        "wasmtime_func_call"
+      ],
+      [
+        "Func.__call__",
+        4403316112,
+        4403314768,
+        [
+          512,
+          512,
+          1
+        ]
+      ],
+      [
+        "wasmtime_func_call"
+      ]
+    ]
+  },
+  "timing": {
+    "ainpl-embedded": {
+      "cold_total_ms_p50_p95": [
+        47.436854,
+        49.675167
+      ],
+      "low": {
+        "actual_booked": 144,
+        "actual_conflicts": 0,
+        "successful_bookings_per_s": 1058.252889884708,
+        "reply_p50_p95_ms": [
+          0.9226875,
+          1.052666
+        ],
+        "writer_p50_p95_ms": [
+          0.344354,
+          0.397958
+        ]
+      },
+      "hot": {
+        "actual_booked": 72,
+        "actual_conflicts": 72,
+        "successful_bookings_per_s": 442.9501684567175,
+        "reply_p50_p95_ms": [
+          1.4162915,
+          2.301875
+        ],
+        "writer_p50_p95_ms": [
+          0.24033349999999998,
+          0.367583
+        ]
+      }
+    },
+    "ainpl": {
+      "cold_total_ms_p50_p95": [
+        94.936521,
+        96.675375
+      ],
+      "low": {
+        "actual_booked": 144,
+        "actual_conflicts": 0,
+        "successful_bookings_per_s": 1039.5785981520842,
+        "reply_p50_p95_ms": [
+          0.9407085,
+          1.070666
+        ],
+        "writer_p50_p95_ms": [
+          0.355771,
+          0.435
+        ]
+      },
+      "hot": {
+        "actual_booked": 72,
+        "actual_conflicts": 72,
+        "successful_bookings_per_s": 406.1413834451481,
+        "reply_p50_p95_ms": [
+          2.1734165,
+          2.419042
+        ],
+        "writer_p50_p95_ms": [
+          0.2901455,
+          0.403792
+        ]
+      }
+    },
+    "python": {
+      "cold_total_ms_p50_p95": [
+        36.260499499999995,
+        36.787375
+      ],
+      "low": {
+        "actual_booked": 144,
+        "actual_conflicts": 0,
+        "successful_bookings_per_s": 1098.301123415609,
+        "reply_p50_p95_ms": [
+          0.8934375,
+          0.973291
+        ],
+        "writer_p50_p95_ms": [
+          0.3184585,
+          0.343125
+        ]
+      },
+      "hot": {
+        "actual_booked": 72,
+        "actual_conflicts": 72,
+        "successful_bookings_per_s": 451.8244757046041,
+        "reply_p50_p95_ms": [
+          1.385813,
+          2.260875
+        ],
+        "writer_p50_p95_ms": [
+          0.19268749999999998,
+          0.336375
+        ]
+      }
+    }
+  }
+}

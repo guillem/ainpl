@@ -2,6 +2,10 @@
 
 On the measured Apple M6, the median time from launching the service to its first successful booking was **47.27 ms with embedded Wasmtime**, **95.14 ms with a reused Node worker**, and **36.19 ms with Python**. All three used the same persistent interface, SQLite host and confirmed cancellation rule. Wasmtime roughly halved the Node arm’s cold total. Under hot-seat contention, all three produced similar successful booking rates. [Service usage](../examples/reservations/README.md#run-wasm-inside-the-python-service) · [Frozen design](../benchmarks/reservation_embedded/design.md)
 
+**Independent reviewer verdict — ACCEPT.** A fresh session received only this record, a clean checkout of `1f4ab7fa9f3791b91ddbdbbe08a6b4a471a61aef` and the offline tools. It rebuilt the compiler and exact Wasm, installed the hash-pinned wheel into a new environment, reran Pyright and both benchmark suites, and reopened all 144 timing databases. A separate profiler observed the canonical module bytes entering the Wasmtime bindings, one native instance creation, five native function calls and reuse of the same Store and export handles in the host, with child launches blocked. The reviewer also forced two independent writers to overlap, checked both replies against stored ownership and verified rollback and retry after a runtime error. No additional handoff context was needed. [Reviewer’s verdict and findings](../benchmarks/reservation_embedded/reviewer/verdict.md) · [Reviewed source](https://github.com/guillem/ainpl/tree/1f4ab7fa9f3791b91ddbdbbe08a6b4a471a61aef) · [Independent probe and observations](../benchmarks/reservation_embedded/reviewer/observations.json) · [Probe source](../benchmarks/reservation_embedded/reviewer/probe.py)
+
+The reviewer's cold launch-to-first p50/p95 was **47.44/49.68 ms** for embedded, **94.94/96.68 ms** for Node and **36.26/36.79 ms** for Python. True hot-seat booking rates were **443.0**, **406.1** and **451.8/s** respectively. Every arm again booked 72 seats and reported 72 conflicts with zero errors. One Node round ran at 304.3 bookings/s; its other five ranged from 430.3 to 440.5. The underlying cause of that outlier was not established. It is retained in the pooled result. Both runs support the cold-start finding; the small warm differences should be interpreted with the round variability. [Reviewer's raw cold and warm measurements](../benchmarks/reservation_embedded/reviewer)
+
 ## Caller-observed results
 
 | Runtime | Launch to ready, p50 ms | First booking after ready, p50 ms¹ | Total launch to first booking, p50 / p95 ms | Low-load bookings/s | Hot-seat bookings/s | Hot round trip, p50 / p95 ms | Hot writer held, p50 ms |
@@ -38,7 +42,7 @@ The verified starting Git revision was `72408573438b5ceada2cf59f9daf1f07e6ca514d
 
 The measured host was a 12-logical-CPU Apple M6, macOS 27.2.1 ARM64, CPython 3.15.2, Wasmtime 51.0.0, Node 26.13.1 and SQLite 3.54.1. CPU brand was read separately with sysctl. SQLite source ID is in the metadata. The requirement pins official wheel hashes for macOS and glibc Linux on both supported architectures. Provision the matching wheel once with the application's download instructions. The offline review checkout supplies the wheelhouse, an offline Cargo launcher and installed Pyright under the paths below. Elsewhere use your own cached Cargo dependencies, installed Pyright and matching wheelhouse. [Wheel lock](../examples/reservations/requirements-embedded.txt) · [Provisioning and service commands](../examples/reservations/README.md#run-wasm-inside-the-python-service)
 
-From the root of a full checkout, choose a new output directory on a local filesystem supporting SQLite WAL and POSIX pipes, signals and process groups. These commands rebuild from source and install the wheel offline into a fresh virtual environment.
+The exact source reviewed is `1f4ab7fa9f3791b91ddbdbbe08a6b4a471a61aef`. From the root of a full checkout, choose a new output directory on a local filesystem supporting SQLite WAL and POSIX pipes, signals and process groups. These commands rebuild from source and install the wheel offline into a fresh virtual environment.
 
 ```sh
 T="$PWD/target/embedded-tools"
@@ -51,6 +55,8 @@ P="$T/venv/bin/python"
 "$P" -B benchmarks/reservation_embedded/verify.py --binary "$PWD/target/review-build/debug/ainpl" \
   --pyright "$T/node_modules/.bin/pyright" --out "$R"
 "$P" -B benchmarks/reservation_embedded/audit.py benchmarks/reservation_embedded/recorded
+"$P" -B benchmarks/reservation_embedded/audit.py benchmarks/reservation_embedded/reviewer
+"$P" -B benchmarks/reservation_embedded/reviewer/probe.py "$R" "$PWD/target/independent-probe"
 ```
 
 The verifier reopens the timing databases and checks the outcomes. The audit reconstructs latency distributions, throughput, counters and overlap from raw events; it has no speed threshold. The recorded evidence replaces the local scratch-directory prefix with `trial/`. The database files, wheels, virtual environment, executable and generated trap artifacts are reproduced locally. [Offline verifier](../benchmarks/reservation_embedded/verify.py) · [Raw-data audit](../benchmarks/reservation_embedded/audit.py)

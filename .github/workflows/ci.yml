@@ -101,3 +101,5 @@ jobs:
         if: matrix.os == 'ubuntu-24.04'
         run: |
           "$RUNNER_TEMP/embedded-env/bin/python" -B benchmarks/reservation_embedded/verify.py --binary target/debug/ainpl --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --out "$RUNNER_TEMP/embedded-trial" --rounds 1 --pairs 3 --cold-blocks 1
+          "$RUNNER_TEMP/embedded-env/bin/python" -B benchmarks/reservation_embedded/audit.py benchmarks/reservation_embedded/recorded
+          "$RUNNER_TEMP/embedded-env/bin/python" -B benchmarks/reservation_embedded/audit.py benchmarks/reservation_embedded/reviewer
