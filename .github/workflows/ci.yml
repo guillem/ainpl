@@ -65,3 +65,4 @@ jobs:
         run: |
           python3 -I -B benchmarks/protected_tier/python_approval_test.py
           python3 -B benchmarks/tier_approval/run.py replay --out "$RUNNER_TEMP/tier-approval" --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --z3 "$AINPL_Z3"
+          python3 -B benchmarks/tier_approval/audit_record.py --replay "$RUNNER_TEMP/tier-approval"
