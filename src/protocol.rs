@@ -33,6 +33,10 @@ pub enum Op {
     CreateFunction {
         function: Function,
     },
+    ReplaceProjection {
+        id: String,
+        text: String,
+    },
     ReplaceImplementation {
         id: String,
         body: String,
@@ -124,6 +128,7 @@ impl Op {
             Self::CreateModule { .. }
                 | Self::CreateFunction { .. }
                 | Self::ReplaceImplementation { .. }
+                | Self::ReplaceProjection { .. }
                 | Self::RenameSymbol { .. }
                 | Self::MoveSymbol { .. }
                 | Self::UpdateSignature { .. }
@@ -424,6 +429,18 @@ fn edit(op: Op, p: &mut Program) -> Result<()> {
         MoveSymbol { id, module } => {
             p.functions.get_mut(&id).ok_or_else(|| missing(&id))?.module = module
         }
+        ReplaceProjection { id, text } => {
+            let slot = p.functions.get_mut(&id).ok_or_else(|| missing(&id))?;
+            let f = crate::projection::parse(&text)?;
+            if f.id != id {
+                return Err(Error::new(
+                    "PROJECTION_ID",
+                    "Projected function ID must match the selected logical ID",
+                )
+                .details(json!({"expected":id,"actual":f.id})));
+            }
+            *slot = f;
+        }
         ReplaceImplementation { id, body } => {
             p.functions.get_mut(&id).ok_or_else(|| missing(&id))?.body = body
         }
@@ -468,35 +485,6 @@ fn symbol(p: &Program, id: &str) -> Result<Json> {
         _ if p.modules.contains_key(id) => Ok(json!(p.modules[id])),
         _ => Ok(json!(function(p, id)?)),
     }
-}
-
-fn projection(f: &Function) -> String {
-    let params = f
-        .params
-        .iter()
-        .map(|p| format!("{}: {}", p.name, p.ty))
-        .collect::<Vec<_>>()
-        .join(", ");
-    let mut text = format!(
-        "{}::{} @{}({params}) -> {}\n",
-        f.module, f.name, f.id, f.returns
-    );
-    for clause in &f.contract.requires {
-        text.push_str(&format!("  requires {clause}\n"));
-    }
-    for clause in &f.contract.ensures {
-        text.push_str(&format!("  ensures {clause}\n"));
-    }
-    text.push_str(&format!("  = {}", f.body));
-    for case in &f.tests {
-        text.push_str(&format!(
-            "\n  test {} {} => {}",
-            json!(case.name),
-            json!(case.args),
-            json!(case.expected)
-        ));
-    }
-    text
 }
 
 fn call_index(p: &Program, c: &Checked) -> Calls {
@@ -687,11 +675,11 @@ impl Session {
             GetContract { id } => Ok(json!(function(&p, &id)?.contract)),
             GetImplementation { id } => Ok(json!(function(&p, &id)?.body)),
             Project { id } => Ok(json!(match id {
-                Some(id) => projection(function(&p, &id)?),
+                Some(id) => crate::projection::render(function(&p, &id)?),
                 None => p
                     .functions
                     .values()
-                    .map(projection)
+                    .map(crate::projection::render)
                     .collect::<Vec<_>>()
                     .join("\n\n"),
             })),

@@ -31,6 +31,7 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | `apply_edits` | `tx`, `edits` | Apply an ordered array of individual draft-edit objects (each has `op`) in one atomic draft write. Nested selectors, batches, queries, and transaction controls are rejected. On an edit failure, `details.index` identifies the zero-based failing element and the previous draft remains available. The result includes `count`. Commit performs semantic validation. |
 | `create_module` | `tx`, `module:{id,name}` | Edit acknowledgment. |
 | `create_function` | `tx`, `function` | Add a complete function record. Existing function IDs are rejected. |
+| `replace_projection` | `tx`, `id`, `text` | Parse and replace one full projected function record. The projected ID must match the selected ID. [Projection grammar](projection.md) |
 | `replace_implementation` | `tx`, `id`, `body` | Replace one expression, retaining the signature, tests and contract. |
 | `update_signature` | `tx`, `id`, `params`, `returns` | Replace the boundary types and parameter bindings. The body, contract and tests stay attached. Repair any call sites in the same draft. |
 | `update_contract` | `tx`, `id`, `contract` | Replace all entry and exit clauses. |

@@ -60,6 +60,7 @@ The first four-arm calibration completed all 72 scripted reference trials. All 3
 | [Language specification](docs/language.md) | Grammar, evaluation, contracts, proof scope, compiler pipeline and Wasm ABI |
 | [Architecture and storage](docs/architecture.md) | Stable IDs, record schema, revision format, locking and Git workflow |
 | [Agent interface](docs/interface.md) | Request fields, responses, diagnostics and transaction recovery |
+| [Editable projections](docs/projection.md) | Read and replace a full function through a compact textual representation |
 | [Optional integer verifier](docs/smt.md) | Prove call-free contracts with Z3 or replay a counterexample in both runtimes |
 | [Cross-module discovery](docs/discovery.md) | Seeded discount policies, independent fan-out and unrelated code, held-out grading and controls |
 | [Batch edits](docs/batch.md) | Multi-caller migrations, recovery and measured request counts |
