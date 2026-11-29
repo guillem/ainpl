@@ -60,9 +60,10 @@ The first four-arm calibration completed all 72 scripted reference trials. All 3
 | [Language specification](docs/language.md) | Grammar, evaluation, contracts, proof scope, compiler pipeline and Wasm ABI |
 | [Working sum types](docs/sum-types.md) and [migration experiment](docs/sum-migration.md) | Distinguish a missing balance from zero and migrate callers through a recoverable transaction |
 | [Reproducible artifacts](docs/reproducibility.md) | Compare pinned revision, export and Wasm digests across the supported platforms |
+| [Runtime comparison](docs/runtime.md) | Time an import-free Wasm export and equivalent JavaScript against an independent oracle |
 | [Architecture and storage](docs/architecture.md) | Stable IDs, record schema, revision format, locking and Git workflow |
 | [Agent interface](docs/interface.md) | Request fields, responses, diagnostics and transaction recovery |
-| [Editable projections](docs/projection.md) | Read and replace a full function through a compact textual representation |
+| [Editable projections](docs/projection.md) | Read and replace a full function or type declaration through a compact textual representation |
 | [Optional integer verifier](docs/smt.md) | Prove call-free contracts with Z3 or replay a counterexample in both runtimes |
 | [Local-agent pilot](docs/pilot.md) | Controlled offline trials, actual model usage, per-turn transcripts and failure analysis |
 | [Cross-module discovery](docs/discovery.md) | Seeded discount policies, independent fan-out and unrelated code, held-out grading and controls |
