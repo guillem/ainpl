@@ -1,5 +1,6 @@
 //! Elaboration into a checked, typed stack program shared by both execution backends.
 mod execute;
+pub mod smt;
 mod syntax;
 mod verify;
 mod wasm;
