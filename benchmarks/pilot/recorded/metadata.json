@@ -1,0 +1,69 @@
+{
+  "started_utc": "2026-11-29T00:41:26.576140+00:00",
+  "model_repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
+  "model_revision": "ebb2015119c907b064c512bf053e945850b5875f",
+  "model_file": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+  "model_sha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32",
+  "server_version": "version: 1.1.0 (build 12774, commit 171527522)\nbuilt with AppleClang 21.0.0.21000401 for Darwin arm64",
+  "server_flags": [
+    "--offline",
+    "--no-ui",
+    "--device",
+    "none",
+    "-ngl",
+    "0",
+    "-t",
+    "6",
+    "-tb",
+    "6",
+    "-np",
+    "1",
+    "-c",
+    "4096",
+    "--cache-ram",
+    "0"
+  ],
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python_version": "3.15.2",
+  "binary_sha256": "8f8b756feb93680ececa5232ca3ea7019da8e64dc481403de6278b6f276adabe",
+  "inputs_sha256": {
+    "benchmarks/discovery.py": "d3f289403801c13266d35d907daa8daa378a82e2b1d81b909d034c54084d5e3d",
+    "benchmarks/discovery_project.py": "2239e6dc7b2905eaf1c6a3632f637d223e4aedfa70ce112e8c629e023fa0f628",
+    "benchmarks/adapters.py": "727adb45968596c864601f7529ce6b72d66c61b58e198e99d1e5010d6a0795c8",
+    "benchmarks/run.py": "931c6aebbc3d033e353d10b55318ffd32334c3d1bb9cff8005c27585473221e2",
+    "benchmarks/fixtures.py": "4b629d7b1d4e219d7100be80948169f2f213fe9733a07a5e53826791445bab63",
+    "benchmarks/pilot/driver.py": "aa44c0b178fe739ac3899e52679b063b56f7c47436003d6e4f72f1f8df095704",
+    "benchmarks/pilot/run.py": "290974d3914c8388e97789dfcc6ee573b13f179aaadad2dbdb6a78376457e24f"
+  },
+  "settings": {
+    "context": 4096,
+    "input_budget": 24000,
+    "output_budget": 2048,
+    "turn_limit": 16,
+    "call_limit": 12,
+    "trial_seconds": 60,
+    "max_new_tokens": 192,
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "top_k": 40
+  },
+  "seeds": [
+    19,
+    37,
+    61,
+    89
+  ],
+  "arms": [
+    "python-text",
+    "python-semantic",
+    "ainpl-text",
+    "ainpl-semantic"
+  ],
+  "noise": 12,
+  "fanout": 2,
+  "output_formats": [
+    "json",
+    "schema"
+  ]
+}

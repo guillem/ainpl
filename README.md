@@ -62,6 +62,7 @@ The first four-arm calibration completed all 72 scripted reference trials. All 3
 | [Agent interface](docs/interface.md) | Request fields, responses, diagnostics and transaction recovery |
 | [Editable projections](docs/projection.md) | Read and replace a full function through a compact textual representation |
 | [Optional integer verifier](docs/smt.md) | Prove call-free contracts with Z3 or replay a counterexample in both runtimes |
+| [Local-agent pilot](docs/pilot.md) | Controlled offline trials, actual model usage, per-turn transcripts and failure analysis |
 | [Cross-module discovery](docs/discovery.md) | Seeded discount policies, independent fan-out and unrelated code, held-out grading and controls |
 | [Batch edits](docs/batch.md) | Multi-caller migrations, recovery and measured request counts |
 | [Benchmark guide](docs/benchmark.md) | Reproducible experiments, metrics, controls and local driver protocol |

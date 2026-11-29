@@ -31,3 +31,4 @@ jobs:
       - run: python3 -B benchmarks/discovery_test.py
       - run: python3 -B benchmarks/discovery.py --seeds 19 --sizes 0 --fanouts 2
       - run: python3 -B benchmarks/discovery.py --seeds 19 --sizes 0 --fanouts 2 --baseline wrong-target
+      - run: python3 -B benchmarks/pilot/summarize.py
