@@ -1,0 +1,101 @@
+{
+  "race": {
+    "host_pids": [
+      20915,
+      20916
+    ],
+    "winning_customer": 582,
+    "actual_replies": [
+      {
+        "exit": 0,
+        "reply": {
+          "status": "conflict",
+          "owner": 582
+        }
+      },
+      {
+        "exit": 0,
+        "reply": {
+          "status": "booked",
+          "owner": 582
+        }
+      }
+    ],
+    "persisted": [
+      [
+        901,
+        303,
+        582
+      ]
+    ]
+  },
+  "artifact_absent_with_warm_worker": {
+    "before": {
+      "starts": 1,
+      "modules": 1,
+      "instances": 1,
+      "decisions": 1,
+      "worker_pid": 20918,
+      "instance_decisions": 1,
+      "last_compute_ns": null
+    },
+    "after": {
+      "starts": 1,
+      "modules": 1,
+      "instances": 1,
+      "decisions": 5,
+      "worker_pid": 20918,
+      "instance_decisions": 5,
+      "last_compute_ns": null
+    },
+    "persisted": [
+      [
+        901,
+        303,
+        471
+      ]
+    ]
+  },
+  "cancel_during_worker_loss": {
+    "failed_reply": {
+      "exit": 1,
+      "reply": {
+        "status": "policy_error",
+        "owner": null
+      }
+    },
+    "new_runtime": {
+      "starts": 3,
+      "modules": 2,
+      "instances": 2,
+      "decisions": 7,
+      "worker_pid": 20920,
+      "instance_decisions": 2,
+      "last_compute_ns": null
+    },
+    "stored_after_rebook": [
+      [
+        901,
+        303,
+        582
+      ],
+      [
+        901,
+        304,
+        582
+      ]
+    ]
+  },
+  "after_restart": [
+    [
+      901,
+      303,
+      582
+    ],
+    [
+      901,
+      304,
+      582
+    ]
+  ]
+}

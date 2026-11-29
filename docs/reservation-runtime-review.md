@@ -2,6 +2,10 @@
 
 A persistent AINPL reservation session now runs bookings and cancellations in one Node process with one loaded WebAssembly module and instance. On the recorded Apple M6, it served **485.4 successful hot-seat bookings/s**, up from **7.6** with a fresh Node process per decision. In-process Python served **497.8**. Each successful hot-seat booking was paired with a correctly reported conflict. [Service entry point](../examples/reservations/README.md#reuse-one-wasm-instance-across-requests) · [Frozen design](../benchmarks/reservation_runtime/design.md)
 
+**Independent reviewer verdict — ACCEPT.** A fresh reviewer rebuilt clean checkout `d8e965ce93fc331ff0facb514e77191ba7a3e519`, ran the full six-round comparison and audited both sets of raw data. Their hot successful bookings/s were **7.8** for spawn, **475.6** for reused Wasm and **495.7** for Python. Warm Wasm reached 95.9% of Python on replay versus 97.5% in the recorded run. Again every arm had 72 hot bookings, 72 conflicts and zero busy or error replies. Median writer-held times were 59.856, 0.301 and 0.170 ms respectively. They found no material discrepancy. [Reviewed source](https://github.com/guillem/ainpl/tree/d8e965ce93fc331ff0facb514e77191ba7a3e519) · [Reviewer's raw timings and summary](../benchmarks/reservation_runtime/reviewer)
+
+In a separate live probe, the reviewer observed both clients reach BEGIN IMMEDIATE behind another writer. Customer 582 won, the loser received a conflict naming 582, and reopened SQLite state agreed. Moving the Wasm file out of its configured path allowed the reviewer to distinguish retaining an instance from reloading it on each request. The same worker and instance completed four more booking and cancellation decisions. Killing the worker during an in-flight confirmed cancellation preserved the customer's hold and released the writer. After the file was restored the same service completed cancellation and rebooking on a replacement instance. EOF reaped both workers; a new host read the persisted owner without starting Node. [Independent probe](../benchmarks/reservation_runtime/reviewer/probe.py) · [Observed replies, counters and state](../benchmarks/reservation_runtime/reviewer/observations.json)
+
 ## Measured result
 
 | Runtime | Low load bookings/s | Hot replies/s | Hot bookings/s | Hot round-trip p50 / p95, ms | Hot writer held p50, ms |
@@ -39,7 +43,7 @@ The independent state machine checked replies against reopened ownership, includ
 
 ## Offline replay
 
-Start from a full checkout containing the baseline. Supply a cached Rust toolchain and Cargo dependencies, CPython 3.11+ with SQLite, Node and installed Pyright 1.1.408. The clean reviewer checkout includes the offline tools under the paths below. On another machine select your local Cargo and Pyright executables. Run on a local filesystem with SQLite WAL support and choose a new output directory. The failure checks use POSIX pipes, process groups and signals. No model, network service or production environment is required.
+Start from a full checkout containing the baseline. Check out `d8e965ce93fc331ff0facb514e77191ba7a3e519` for the exact independently reviewed implementation. Supply a cached Rust toolchain and Cargo dependencies, CPython 3.11+ with SQLite, Node and installed Pyright 1.1.408. The clean reviewer checkout includes the offline tools under the paths below. On another machine select your local Cargo and Pyright executables. Run on a local filesystem with SQLite WAL support and choose a new output directory. The failure checks use POSIX pipes, process groups and signals. No model, network service or production environment is required.
 
 ```sh
 C=./target/runtime-tools/bin/cargo
