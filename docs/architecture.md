@@ -1,0 +1,67 @@
+# Architecture and persistent representation
+
+## Layers
+
+| Component | Responsibility |
+| --- | --- |
+| `src/model.rs` | Typed semantic records and diagnostic payloads |
+| `src/store.rs` | Content verification, snapshots, draft persistence, writer serialization and publication |
+| `src/protocol.rs` | Semantic operations, snapshot selection, structural checks, example tests and evidence policy |
+| `src/lang/syntax.rs` | Parse and print the small expression language |
+| `src/lang.rs` | Resolve bindings and stable-ID calls, check types and acyclicity, elaborate checked instructions |
+| `src/lang/execute.rs`, `verify.rs`, `wasm.rs` | Interpret instructions, check finite obligations and lower to core Wasm |
+| `src/main.rs` | CLI shortcuts, JSONL framing and binary output |
+
+The compiler consumes a logical program snapshot. Persistence handles revision and draft IDs. An exported program can be moved to a different store and imported without rewriting calls. Drafts can hold unresolved calls, incomplete migrations or type errors that the committed graph excludes.
+
+## Logical schema
+
+A program has ordered maps named `modules` and `functions`. Each map key equals the enclosed record's `id`. IDs are globally unique across functions, modules and the reserved primitive types `int` and `bool`. The author chooses an ASCII identifier once. A name is also an ASCII identifier and must be unique in its namespace. Function names are scoped by module. The language uses the stable ID after `@` in expressions. Tests, contracts and implementations belong to the function and have separate fields. Clause locations are field names and indexes within a specific immutable revision.
+
+```json
+{
+  "id": "f_17",
+  "name": "square",
+  "module": "main",
+  "params": [{"name": "x", "ty": "int"}],
+  "returns": "int",
+  "body": "x * x",
+  "contract": {"requires": [], "ensures": ["result == x * x"]},
+  "tests": [{"name": "negative", "args": [-3], "expected": 9}]
+}
+```
+
+A module record has `id` and `name`. Parameter order, test order and contract-clause order are significant. Primitive types are referenced by their fixed IDs even if the CLI rendering changes. The first version supports no user-defined types. Function references resolve in the selected snapshot. Selecting another revision can change behavior transitively while leaving every caller's own record identical.
+
+## Store layout
+
+```text
+program.ain/
+  HEAD                         current revision digest and LF
+  revisions/<sha256>.json      immutable manifest with parent and ID-to-content maps
+  entities/<sha256>.json       immutable module or function record
+  .gitignore                   local-state exclusions
+  drafts/tx-…                  mutable base revision plus a full candidate snapshot
+  write.lock                   advisory lock for cooperating writers
+```
+
+Canonical records are UTF-8 JSON, serialized with ordered maps, the schema's field order, two-space indent and one trailing LF. A record digest is lowercase SHA-256 of those bytes. Expressions in a published program have canonical spacing and parentheses. Reproducibility requires the same toolchain and format. The revision digest includes its parent, so identical histories give identical revisions. Distinct histories can converge on byte-identical Wasm even when their revision digests differ. A no-op commit reuses HEAD. There are no timestamps, random IDs or local paths in a revision or Wasm module. Draft IDs are random and stay outside history.
+
+Format 2 manifests have fields `format`, `parent`, `modules`, `functions` and `calls`. The last maps each function ID to a sorted array of its direct callee IDs. Format 1 manifests remain readable and derive their graph on demand. Direct function-call edges are derived by static checking the body **and** clauses. A scoped committed read loads the manifest and required records. Reverse reachability can be calculated using the manifest alone. This saves body I/O and bounds response size by the chosen context. The manifest itself grows with the number of entities and edges. Draft edits currently write a full candidate snapshot. Draft graph queries, whole-program validation, verification and building still process the candidate or committed program as a whole.
+
+## Commit protocol
+
+1. Begin pins the current revision and returns a private draft handle. A restart of the local tool preserves completed draft edits.
+2. Mutations take the local writer lock and atomically replace the draft. Readers choose a draft or resolve one committed revision once per request.
+3. Commit holds the writer lock, checks the base against HEAD, and validates the candidate, including its normalized published form. Static errors, failed stored examples and observed contract violations block publication. A general contract with incomplete positive evidence can be committed with an explicit `unverified` status.
+4. The writer installs immutable content and a revision manifest before replacing HEAD by same-directory rename. Readers see the old or new graph. A process interrupted before publication can leave unreachable immutable files. Existing committed revisions remain addressable.
+5. If the final directory sync fails after HEAD replacement, `HEAD_DURABILITY_UNKNOWN` reports the published digest and `published:true`. Read HEAD to reconcile before retrying.
+6. On a stale base the API returns `TX_CONFLICT`. The draft survives for inspection and explicit replay into a new transaction. Rollback discards the chosen draft.
+
+Use a local filesystem supporting advisory file locks and atomic same-directory rename. Direct file writers bypass that coordination. Content hashes detect corruption when objects are read. They provide integrity within a given digest, and assume a trusted HEAD and working directory.
+
+## Working with Git
+
+Add the store's HEAD, manifests, entities and generated .gitignore to your Git repository. Clone or check out those files to reproduce the snapshot. The tool recreates local draft infrastructure when needed. To review a change, pass the old and new HEAD digests to `diff_revisions`, then request changed fields in each revision. For example, replacing a function body while preserving its contract yields `fields:["body"]`. An independent edit to an ensures clause records `contract` as changed. A comparison against a mutable draft uses its current expression strings and can include unnormalized whitespace. Retained objects permit browsing both versions from the same store.
+
+Git merging divergent HEAD files is an explicit semantic decision. Start from one revision, inspect the other, replay the desired changes in a draft, then validate and commit. There is no automatic graph merge or garbage collector in this milestone. A plain logical export is also suitable for human review, distribution and the benchmark's file-editing arm.

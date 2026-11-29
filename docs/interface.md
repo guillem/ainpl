@@ -1,0 +1,66 @@
+# Agent and CLI interface
+
+Run `ainpl --store PATH api` and exchange UTF-8 JSON Lines over stdin/stdout. Send one object per line. The server processes requests sequentially and flushes a response after every line. Use separate processes and separate transaction IDs for concurrent agents. The only state needed across requests is the store and the IDs returned by the API.
+
+```json
+{"op":"get_context","id":"f_pay"}
+```
+
+`ok:true` carries a `result`. A failure has `ok:false` and `error` with a stable `code`, explanatory `message`, and optional structured `details`. A failed request leaves the server available for the next line. A response to `validate` uses `ok:true` when validation ran, even when the program is invalid. Inspect `result.valid`. A rejected commit returns `ok:false`.
+
+Omit selectors for a committed HEAD read. Add `"tx":"…"` to inspect a draft or `"revision":"…"` to inspect a specific immutable revision. Selectors are mutually exclusive. Edits require a transaction. Obtain a revision digest from `head` or a successful commit. A transaction ID is an opaque local handle.
+
+## Operations
+
+The fields below are in addition to `op` and any snapshot selector. A question mark marks an optional field.
+
+| Operation | Fields | Result |
+| --- | --- | --- |
+| `init`, `head` | | Current revision in `revision`. Init creates a `main` module on first use. |
+| `begin_transaction` | | `tx` and its immutable `base` revision. |
+| `commit_transaction`, `rollback_transaction` | `tx` | Published revision or rollback acknowledgment. |
+| `list_modules`, `list_types` | | Module records or built-in type descriptors. |
+| `search_symbols` | `query?`, `module?` | IDs, names and kinds. Case-sensitive substring match on ID or name. A module ID restricts the search to its functions. |
+| `inspect_symbol` | `id` | Complete function, module or primitive type descriptor. |
+| `get_signature` | `id` | Parameters, result, module and empty effects list. |
+| `get_contract`, `get_implementation` | `id` | Contract record or body expression string. |
+| `get_context` | `id` | Target function and direct callee signatures, including callees used in clauses. |
+| `get_dependencies` | `id` | Sorted unique IDs of direct callees. |
+| `get_dependents`, `get_callers` | `id` | Sorted unique IDs of immediate callers. Calls are the only inter-function edge in this language version. |
+| `get_impact` | `id` | `id` and `affected`, the transitive callers plus the function itself, sorted. Reachability is conservative across conditional branches. |
+| `create_module` | `tx`, `module:{id,name}` | Edit acknowledgment. |
+| `create_function` | `tx`, `function` | Add a complete function record. Existing function IDs are rejected. |
+| `replace_implementation` | `tx`, `id`, `body` | Replace one expression, retaining the signature, tests and contract. |
+| `update_signature` | `tx`, `id`, `params`, `returns` | Replace the boundary types and parameter bindings. The body, contract and tests stay attached. Repair any call sites in the same draft. |
+| `update_contract` | `tx`, `id`, `contract` | Replace all entry and exit clauses. |
+| `rename_symbol` | `tx`, `id`, `name` | Rename a function or module. |
+| `move_symbol` | `tx`, `id`, `module` | Move a function to the module with this ID. |
+| `add_test` | `tx`, `id`, `test:{name,args,expected}` | Append a stored example. Each test name in a function is unique. |
+| `export_program`, `import_program` | For import, `tx` and `program` | Get or replace the full logical snapshot. A full import can stage signature edits and removals together with caller repairs. |
+| `project` | `id?` | Readable function projection or all functions in stable ID order. |
+| `diff_revisions` | `from`, optionally `to` **or** `tx` | Compare the starting revision with a revision, a draft, or HEAD. `changes` contains entity kind, ID, change kind and changed field names. Inspect either revision to retrieve values. |
+| `validate` | | Static status, structured diagnostics, stored test outcomes and verification reports for declared contracts. |
+| `verify` | `id` | Contract evidence with method, scope and witness when found. |
+| `run` | `id`, `args` | A JSON integer or Boolean. Runtime failure details include the failing function and clause. |
+| `compile` | | Wasm bytes as a JSON integer array. The CLI build command writes the binary directly. |
+
+### Editing with feedback
+
+Begin a draft, retrieve `get_context`, replace the body, inspect `get_impact`, then validate. For example an integer result produced by a Boolean body yields a diagnostic with `code:"E_TYPE"`, `location:"body@0"`, `expected:"int"` and `actual:"bool"`. Offsets apply to the retrieved expression. A test that expects an incorrect output yields `TEST_FAILED` with expected and actual results. A failed proof obligation reports a reproducible argument list under `counterexample`. Correct the same draft and retry, or roll it back.
+
+`TX_CONFLICT` includes the original and current revision digests. The losing draft stays inspectable. Compare its base with HEAD, start a fresh transaction, replay the intended operations, and validate again. No implicit merging takes place. Each agent should own its draft. Operations on a deliberately shared draft are serialized edits to the same mutable state.
+
+### Shell usage
+
+`ainpl [--store PATH] OP 'JSON_OBJECT'` accepts the same fields as JSONL. Omit the JSON object for commands with no fields. CLI responses use indented JSON by default and compact JSON with `--compact`. The `project` shortcut prints expression text. A failing single-shot request returns a nonzero process status. JSONL clients inspect each envelope independently.
+
+```sh
+ainpl --store demo.ain init
+ainpl --store demo.ain import examples/discount.json
+ainpl --store demo.ain project f_pay
+ainpl --store demo.ain --compact get_dependencies '{"id":"f_pay"}'
+ainpl --store demo.ain run f_pay 95
+ainpl --store demo.ain build discount.wasm
+```
+
+`import FILE` stages a full snapshot and commits it atomically. A rejected import returns the draft ID in the error details for inspection or rollback. `build` reads one committed revision and writes to a path ending in `.wasm`. The executable example in the repository demonstrates the JSONL sequence and a failed commit.
