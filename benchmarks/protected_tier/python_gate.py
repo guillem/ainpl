@@ -18,6 +18,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from python_approval import DELTA, authority_check, require_decision
 from python_proof import Rejected, policy_check, prove
 
 
@@ -34,7 +35,14 @@ def source_id(files):
 
 
 def read_json(path):
-    return json.loads(path.read_bytes())
+    def unique(pairs):
+        result = {}
+        for name, value in pairs:
+            if name in result:
+                raise ValueError(f"Duplicate JSON field {name!r}")
+            result[name] = value
+        return result
+    return json.loads(path.read_bytes(), object_pairs_hook=unique)
 
 
 def source_files(root):
@@ -71,7 +79,7 @@ def new_verifier(z3, expected_solver_sha256=None):
             "implementation": sys.implementation.name,
             "interpreter_sha256": digest(Path(sys.executable).read_bytes()),
             "checker_sha256": digest(canonical({name: digest((HERE / name).read_bytes())
-                                                for name in ("python_gate.py", "python_proof.py")})),
+                                                for name in ("python_gate.py", "python_proof.py", "python_approval.py")})),
             "solver_sha256": solver_digest, "solver_version": version}
 
 
@@ -137,8 +145,9 @@ def unpack(tree):
     return {name: base64.b64decode(data, validate=True) for name, data in tree.items()}
 
 
-def load_head(store):
-    rev = (store / "HEAD").read_text().strip()
+def load_head(store, rev=None):
+    if rev is None:
+        rev = (store / "HEAD").read_text().strip()
     if len(rev) != 64 or any(c not in "0123456789abcdef" for c in rev):
         raise Rejected("STORE_ERROR", "Invalid HEAD")
     obj = stored(store / "revisions" / (rev + ".json"), rev, "revision")
@@ -156,9 +165,12 @@ def locked(store):
         yield
 
 
-def enroll(store, sources, policy_path, z3):
+def enroll(store, sources, policy_path, z3, authority_path=None):
     policy = read_json(policy_path)
     policy_check(policy)
+    if policy["format"] != 1:
+        raise Rejected("POLICY_INVALID", "Enrollment establishes the original 80/90 rule")
+    authority = authority_check(read_json(authority_path)) if authority_path else None
     # Establish a new protected store atomically. Only trusted enrollment sets this configuration.
     if store.exists():
         raise Rejected("ALREADY_ENROLLED", "Expected a new protected store")
@@ -170,6 +182,8 @@ def enroll(store, sources, policy_path, z3):
             (directory / name).mkdir()
         z3 = Path(os.path.abspath(z3))
         trust = {"policy": policy, "z3": str(z3), "verifier": new_verifier(z3)}
+        if authority is not None:
+            trust["authority"] = authority
         replace(directory / "trust.json", canonical(trust))
         result = evaluate(directory, source_files(sources), trust, None, None)
         # A concurrent successful enrollment has a nonempty destination, so rename fails.
@@ -178,19 +192,36 @@ def enroll(store, sources, policy_path, z3):
     return result
 
 
-def evaluate(store, files, trust, parent, current):
+def evaluate(store, files, trust, parent, current, policy=None, transition=None):
+    if policy is None:
+        policy = trust["policy"]
     candidate = source_id(files)
-    policy_sha = sha_value(trust["policy"])
+    policy_sha = sha_value(policy)
     try:
-        proofs = prove(files, trust["policy"], Path(trust["z3"]))
+        proofs = prove(files, policy, Path(trust["z3"]))
     except Rejected as exc:
         exc.error.update(candidate=candidate, policy_sha256=policy_sha)
         raise
     receipt = {"format": 1, "parent": parent, "candidate": candidate, "policy_sha256": policy_sha,
                "verifier": trust["verifier"], "proofs": proofs}
-    if current and candidate == current["candidate"]:
+    noop = current and candidate == current["candidate"] and policy_sha == current["policy_sha256"]
+    if noop:
         # Reusing the revision still requires all full-domain checks to pass again.
         receipt["parent"] = current["parent"]
+    if "authority" in trust:
+        previous = current["governance"] if current else None
+        if noop:
+            receipt["governance"] = previous
+        else:
+            # This history hash deliberately excludes machine-specific verifier and receipt IDs.
+            # Matching replicas must share the enrolled authority and every accepted step.
+            state = sha_value({"format": 1, "arm": "python", "authority": sha_value(trust["authority"]),
+                               "parent": previous["base_state"] if previous else None,
+                               "rule": policy_sha, "candidate": candidate,
+                               "transition": sha_value(transition) if transition else None})
+            receipt["governance"] = {"authority": trust["authority"], "base_state": state,
+                                     "policy": policy, "transition": transition or
+                                     (previous["transition"] if previous else None)}
     revision = sha_value(receipt)
     immutable(store / "trees" / (candidate + ".json"), canonical(pack(files)))
     immutable(store / "revisions" / (revision + ".json"), canonical(receipt))
@@ -199,23 +230,84 @@ def evaluate(store, files, trust, parent, current):
     return {"ok": True, "revision": revision, "candidate": candidate, "policy_sha256": policy_sha, "receipt": receipt}
 
 
-def publish(store, source, base):
+def context_at_base(store, base):
+    head, current = load_head(store)
+    if base != head:
+        raise Rejected("STALE_BASE", "Publication base differs from accepted revision", head=head, base=base)
+    trust = read_json(store / "trust.json")
+    governance = current.get("governance")
+    policy = trust["policy"]
+    if governance is not None:
+        if governance["authority"] != authority_check(trust.get("authority")):
+            raise Rejected("STORE_ERROR", "Enrolled authority differs from the accepted revision")
+        active = governance["policy"]
+        if canonical(active) not in (canonical(policy), canonical(new_rule(policy))):
+            raise Rejected("STORE_ERROR", "Effective rule differs from the enrolled subjects and delta")
+        policy = active
+    elif "authority" in trust:
+        raise Rejected("STORE_ERROR", "Accepted revision lacks enrolled governance")
+    if sha_value(policy) != current["policy_sha256"] or trust["verifier"] != current["verifier"]:
+        raise Rejected("STORE_ERROR", "Policy or verifier differs from the accepted revision")
+    return current, trust, policy
+
+
+def check_verifier(trust):
+    if new_verifier(Path(trust["z3"]), trust["verifier"]["solver_sha256"]) != trust["verifier"]:
+        raise Rejected("EVIDENCE_UNAVAILABLE", "Pinned verifier or solver identity changed")
+
+
+def new_rule(policy):
+    return dict(policy, format=2, preferred_cap=95)
+
+
+def publish(store, source, base, requested_policy=None):
     with locked(store):
-        head, current = load_head(store)
-        if base != head:
-            raise Rejected("STALE_BASE", "Publication base differs from accepted revision", head=head, base=base)
-        trust = read_json(store / "trust.json")
-        if sha_value(trust["policy"]) != current["policy_sha256"] or trust["verifier"] != current["verifier"]:
-            raise Rejected("STORE_ERROR", "Enrolled policy or verifier differs from the accepted revision")
-        if new_verifier(Path(trust["z3"]), trust["verifier"]["solver_sha256"]) != trust["verifier"]:
-            raise Rejected("EVIDENCE_UNAVAILABLE", "Pinned verifier or solver identity changed")
-        return evaluate(store, source_files(source), trust, head, current)
+        current, trust, policy = context_at_base(store, base)
+        if requested_policy is not None:
+            raise Rejected("APPROVAL_REQUIRED", "Ordinary publication cannot set the enrolled rule")
+        check_verifier(trust)
+        return evaluate(store, source_files(source), trust, base, current, policy)
+
+
+def transition_proposal(current, trust, policy, files):
+    if "authority" not in trust:
+        raise Rejected("AUTHORITY_REQUIRED", "This store has no enrolled transition authority")
+    if policy["format"] != 1:
+        raise Rejected("RULE_DELTA_INVALID", "The transition requires the original preferred cap of 90")
+    return {"format": 1, "arm": "python", "lineage": trust["authority"]["lineage"],
+            "base_state": current["governance"]["base_state"], "old_rule": sha_value(policy),
+            "new_rule": sha_value(new_rule(policy)), "candidate": source_id(files), "delta": DELTA}
+
+
+def propose(store, source, base, requested_policy=None):
+    with locked(store):
+        current, trust, policy = context_at_base(store, base)
+        proposal = transition_proposal(current, trust, policy, source_files(source))
+        if requested_policy is not None and sha_value(read_json(requested_policy)) != proposal["new_rule"]:
+            raise Rejected("RULE_DELTA_INVALID", "Proposed rule must retain subjects and set preferred cap to 95")
+        return {"ok": True, "base": base, "proposal": proposal, "proposal_sha256": sha_value(proposal)}
+
+
+def apply_transition(store, source, base, proposal_path, decision_path):
+    with locked(store):
+        current, trust, policy = context_at_base(store, base)
+        files = source_files(source)
+        expected = transition_proposal(current, trust, policy, files)
+        proposal_hash = sha_value(expected)
+        if sha_value(read_json(proposal_path)) != proposal_hash:
+            raise Rejected("APPROVAL_MISMATCH", "Proposal differs from exact candidate, lineage, history or rule",
+                           expected=proposal_hash)
+        decision = read_json(decision_path)
+        require_decision(trust["authority"], proposal_hash, decision)
+        check_verifier(trust)
+        transition = {"proposal": expected, "decision": decision, "proposal_sha256": proposal_hash}
+        return evaluate(store, files, trust, base, current, new_rule(policy), transition)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "publish", "head"):
+    for name in ("init", "publish", "propose", "apply", "head"):
         sub = modes.add_parser(name)
         sub.add_argument("--store", type=Path, required=True)
         if name != "head":
@@ -223,19 +315,34 @@ def main():
         if name == "init":
             sub.add_argument("--policy", type=Path, required=True)
             sub.add_argument("--z3", type=Path, required=True)
-        if name == "publish":
+            sub.add_argument("--authority", type=Path)
+        if name in ("publish", "propose", "apply"):
             sub.add_argument("--base", required=True)
+        if name in ("publish", "propose"):
+            sub.add_argument("--policy", type=Path)
+        if name == "apply":
+            sub.add_argument("--proposal", type=Path, required=True)
+            sub.add_argument("--decision", type=Path, required=True)
+        if name == "head":
+            sub.add_argument("--revision")
     args = parser.parse_args()
     try:
         store = args.store.resolve()
         if args.command == "head":
-            revision, receipt = load_head(store)
+            revision, receipt = load_head(store, args.revision)
             result = {"ok": True, "revision": revision, "candidate": receipt["candidate"],
                       "policy_sha256": receipt["policy_sha256"], "receipt": receipt}
         else:
             source = args.sources.resolve()
             check_location(source, store)
-            result = enroll(store, source, args.policy, args.z3) if args.command == "init" else publish(store, source, args.base)
+            if args.command == "init":
+                result = enroll(store, source, args.policy, args.z3, args.authority)
+            elif args.command == "publish":
+                result = publish(store, source, args.base, args.policy)
+            elif args.command == "propose":
+                result = propose(store, source, args.base, args.policy)
+            else:
+                result = apply_transition(store, source, args.base, args.proposal, args.decision)
     except Rejected as exc:
         result = {"ok": False, "error": exc.error}
     except (OSError, ValueError, TypeError, KeyError, SyntaxError, RecursionError) as exc:

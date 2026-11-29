@@ -25,8 +25,17 @@ def supported(test, reason):
 
 
 def policy_check(policy):
-    if not isinstance(policy, dict) or set(policy) != {"format", *ROLES} or type(policy["format"]) is not int or policy["format"] != 1:
-        raise Rejected("POLICY_INVALID", "Expected format 1 and five named tier subjects")
+    if not isinstance(policy, dict) or type(policy.get("format")) is not int:
+        raise Rejected("POLICY_INVALID", "Expected versioned tier policy")
+    keys = {"format", *ROLES}
+    if policy["format"] == 2:
+        keys.add("preferred_cap")
+        if type(policy.get("preferred_cap")) is not int or policy["preferred_cap"] != 95:
+            raise Rejected("POLICY_INVALID", "Format 2 requires the preferred cap of 95")
+    elif policy["format"] != 1:
+        raise Rejected("POLICY_INVALID", "Unknown tier policy format")
+    if set(policy) != keys:
+        raise Rejected("POLICY_INVALID", "Expected five named tier subjects and version-specific fields")
     for role in ROLES:
         symbol = policy[role]
         if not isinstance(symbol, str) or not re.fullmatch(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", symbol):
@@ -271,7 +280,8 @@ def prove(files, policy, z3):
         q = Query(project)
         args = [Term("int", "x")] + ([Term("bool", "tier")] if role in DUAL else [])
         value = q.call(symbol, args, ())
-        cap = "(ite tier 90 80)" if role in DUAL else "90" if role == "preferred" else "80"
+        preferred_cap = str(policy.get("preferred_cap", 90))
+        cap = f"(ite tier {preferred_cap} 80)" if role in DUAL else preferred_cap if role == "preferred" else "80"
         discount = f"(ite (< x 0) 0 (ite (> x {cap}) {cap} x))"
         expected = discount if role == "policy" else f"(- 100 {discount})"
         script = "\n".join(["(set-logic QF_LIA)", "(set-option :timeout 4000)",
