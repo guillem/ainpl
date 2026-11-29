@@ -73,6 +73,7 @@ The local-model trials show where the scripted results stop generalizing. On the
 | [Protected publication](docs/protected-tier-review.md) | Cross-call proof at AINPL commit, a Python protected publisher and a Pyright-only comparison |
 | [Approved policy transitions](docs/tier-approval-review.md) | Replay an independently signed 90% to 95% cap change and inspect both publishers’ evidence |
 | [Local seat reservation service](examples/reservations/README.md) | Run AINPL/Wasm or Python with SQLite, then reproduce competing clients and inspect persisted ownership |
+| [Reservation runtime reuse](docs/reservation-runtime-review.md) | Compare warm Wasm, per-decision Node and in-process Python under real SQLite contention |
 | [Cross-module discovery](docs/discovery.md) | Seeded discount policies, independent fan-out and unrelated code, held-out grading and controls |
 | [Ranked symbol retrieval](docs/retrieval.md) | Compare natural-language queries and literal symbol lookup against known targets and controls |
 | [Validation feedback](docs/validation-feedback.md) | Reproduce an invalid edit, inspect its diagnostic and repair it in each of the four discovery interfaces |
