@@ -63,6 +63,6 @@ The first four-arm calibration completed all 72 scripted reference trials. All 3
 | [Benchmark guide](docs/benchmark.md) | Reproducible experiments, metrics, controls and local driver protocol |
 | [Roadmap](docs/roadmap.md) and [agent conventions](AGENTS.md) | Next experiments, acceptance criteria and repository conventions |
 
-**Naming and licensing are provisional.** AINPL is the proposed working name, short for AI-Native Programming Language. The proposed permissive license is MIT. Adoption of the name and license awaits owner approval. [MIT license text](https://opensource.org/license/mit)
+AINPL stands for AI-Native Programming Language. The project is licensed under the [MIT License](LICENSE).
 
 The release build and end-to-end tests were exercised on macOS ARM64 with stable Rust 1.100.1, and the test suite also passed on Rust 1.89.0. Cross-target type checks passed for Intel macOS and for Linux on x86-64 and ARM64. The [CI workflow](.github/workflows/ci.yml) is configured to run the tests natively on all four targets when hosted.

@@ -11,4 +11,4 @@ The first milestone delivers an executable pure language, semantic editing, stan
 | 5 | Prototype bit-vector SMT verification for total, loop-free integer expressions. | Replay solver witnesses in both runtimes. Include overflow, contradictory preconditions and timeouts. Keep `unknown` and unsupported encodings visible. |
 | 6 | Add stable user-declared sum types and exhaustive matching, beginning with Option and Result. | Demonstrate a typed interface migration with stable constructor references and a specified Wasm ABI. Measure any increase in context and repair iterations. |
 
-Effectful host capabilities, multi-target lowering, expression-level permanent IDs and collaborative graph merging require motivating workloads. Preserve the pure execution baseline when evaluating them. Owner approval of the project name and license precedes a public release.
+Effectful host capabilities, multi-target lowering, expression-level permanent IDs and collaborative graph merging require motivating workloads. Preserve the pure execution baseline when evaluating them.
