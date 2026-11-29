@@ -80,7 +80,7 @@ CMP = {ast.Lt: operator.lt, ast.LtE: operator.le, ast.Gt: operator.gt,
        ast.GtE: operator.ge, ast.Eq: operator.eq, ast.NotEq: operator.ne}
 
 
-def expression(src, imported_name=None):
+def expression(src, imported_name=None, detailed=False):
     tree = ast.parse(src, mode="eval").body
     nodes = list(ast.walk(tree))
     if len(nodes) > 128:
@@ -100,6 +100,13 @@ def expression(src, imported_name=None):
             continue
         if isinstance(node, (ast.IfExp, ast.Load)) or type(node) in CMP:
             continue
+        if detailed:
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in arities:
+                raise ValueError(f"{node.func.id} expects {arities[node.func.id]} positional arguments")
+            if isinstance(node, ast.Name):
+                raise ValueError(f"unknown expression name {node.id!r}; use the input parameter or a declared function")
+            raise ValueError(f"unsupported {type(node).__name__}; use integer literals, the input parameter, "
+                             "comparisons, conditionals, min/max or the declared imported function")
         raise ValueError("unsupported Python expression in discovery fixture")
     return tree
 
@@ -124,10 +131,11 @@ def scalar(node, requested, calls):
 
 
 class Project:
-    def __init__(self, arm, root, binary, fixture):
+    def __init__(self, arm, root, binary, fixture, validation_feedback=False):
         self.fixture = fixture
         self.python = fixture.python
         self.text = arm.endswith("-text")
+        self.validation_feedback = validation_feedback
         self.files = root / "sources"
         self.files.mkdir()
         self.by_path = {path: key for key, path in fixture.paths.items()}
@@ -186,6 +194,10 @@ class Project:
 
     def apply(self, action):
         op = action["op"]
+        if op == "validate" and self.validation_feedback:
+            if set(action) != {"op"}:
+                raise ValueError("validate takes no arguments")
+            return self.validate()
         if self.text:
             if op == "search":
                 query = action["query"]
@@ -229,6 +241,82 @@ class Project:
                 return True
         raise ValueError("unsupported operation")
 
+    def validate(self):
+        if self.python:
+            diagnostics = []
+            for key, path in self.fixture.paths.items():
+                handle = path if self.text else key
+                try:
+                    fn = self.parsed_python(key)
+                except SyntaxError as exc:
+                    diagnostics.append({"code": "PY_SYNTAX", "entity": handle,
+                                        "location": f"line {exc.lineno}, column {exc.offset}", "message": exc.msg})
+                    continue
+                except ValueError as exc:
+                    diagnostics.append({"code": "PY_STRUCTURE", "entity": handle, "message": str(exc),
+                                        "suggestion": "Keep the imports, annotated signature, assertions and return. "
+                                                      "Edit only the expression assigned to result."})
+                    continue
+                ref = self.fixture.callees[key]
+                name = self.baseline[ref]["name"] if ref else None
+                try:
+                    tree = expression(fn["body"], name, detailed=True)
+                    actual = python_type(tree)
+                    if actual != fn["returns"]:
+                        diagnostics.append({"code": "PY_TYPE", "entity": handle, "location": "body",
+                                            "expected": fn["returns"], "actual": actual,
+                                            "message": "the result expression must match the annotated return type"})
+                except ValueError as exc:
+                    diagnostics.append({"code": "PY_EXPRESSION", "entity": handle, "location": "body",
+                                        "message": str(exc)})
+            return {"valid": not diagnostics, "diagnostics": diagnostics}
+        if self.text:
+            definitions = {}
+            diagnostics = []
+            for path, key in self.by_path.items():
+                try:
+                    definitions[key] = json.loads(self.source(path))
+                except json.JSONDecodeError as exc:
+                    diagnostics.append({"code": "JSON_SYNTAX", "entity": path,
+                                        "location": f"line {exc.lineno}, column {exc.colno}", "message": exc.msg})
+            if diagnostics:
+                return {"valid": False, "diagnostics": diagnostics}
+            # Text files are the working draft. Stage a preview without changing the driver's transaction.
+            preview = self.native.call("begin_transaction")["tx"]
+            try:
+                program = {"modules": self.fixture.modules, "functions": definitions}
+                try:
+                    self.native.call("import_program", tx=preview, program=program)
+                except ValueError as exc:
+                    # Deserialize each record with the same Rust schema to locate a malformed source file.
+                    if json.loads(str(exc)).get("code") != "INVALID_REQUEST":
+                        raise
+                    for path, key in self.by_path.items():
+                        single = {"modules": self.fixture.modules, "functions": {key: definitions[key]}}
+                        try:
+                            self.native.call("import_program", tx=preview, program=single)
+                        except ValueError as record_exc:
+                            error = json.loads(str(record_exc))
+                            if error.get("code") != "INVALID_REQUEST":
+                                raise
+                            diagnostics.append({"code": "INVALID_RECORD", "entity": path, "message": error["message"]})
+                    if not diagnostics:
+                        raise
+                    return {"valid": False, "diagnostics": diagnostics}
+                report = self.native.call("validate", tx=preview)
+            finally:
+                self.native.call("rollback_transaction", tx=preview)
+        else:
+            report = self.native.call("validate", tx=self.tx)
+        # Keep the compiler's relevant errors. A valid response need not disclose a project inventory.
+        fields = ("code", "entity", "location", "message", "expected", "actual", "suggestion")
+        diagnostics = [{k: item[k] for k in fields if k in item} for item in report["diagnostics"]]
+        if self.text:
+            for item in diagnostics:
+                if item.get("entity") in self.fixture.paths:
+                    item["entity"] = self.fixture.paths[item["entity"]]
+        return {"valid": report["valid"], "diagnostics": diagnostics}
+
     def candidate(self):
         if self.python:
             return {key: self.parsed_python(key) for key in self.baseline}
@@ -255,6 +343,27 @@ class Project:
             return result
 
         return [invoke(key, x) for _, key, x, _ in vectors]
+
+
+def python_type(node):
+    """Check scalar use after the expression has passed the discovery AST allowlist."""
+    if isinstance(node, ast.Constant) or isinstance(node, ast.Name) and node.id == "requested":
+        return "int"
+    if isinstance(node, ast.Compare):
+        python_type(node.left)
+        python_type(node.comparators[0])
+        return "bool"
+    if isinstance(node, ast.IfExp):
+        python_type(node.test)  # Python permits a scalar truth value as the condition.
+        left, right = python_type(node.body), python_type(node.orelse)
+        if left != right:
+            raise ValueError("the two conditional branches must return the same scalar type")
+        return left
+    if isinstance(node, ast.Call):
+        if any(python_type(arg) != "int" for arg in node.args):
+            raise ValueError(f"{node.func.id} expects integer arguments")
+        return "int"
+    raise ValueError("expected a scalar value; call imported functions, min or max with arguments")
 
 
 def grade(project, report):

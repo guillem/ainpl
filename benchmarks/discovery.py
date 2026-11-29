@@ -29,13 +29,15 @@ SEM_TOOLS = ["search_symbols(query) returns matching {id,name,kind,module?}",
              "replace_implementation(id,body) sets the whole expression"]
 
 
-def envelope(arm):
+def envelope(arm, validation_feedback=False):
     textual = arm.endswith("-text")
     syntax = ("Python policy bodies are integer expressions with min, max and conditionals."
               if arm.startswith("python") else
               "AINPL uses @id(args) for calls, let x = value in expr, and if cond then yes else no.")
     return {"protocol": "discount-discovery-v1", "arm": arm, "prompt": PROMPT, "language": syntax,
-            "tools": (TEXT_TOOLS if textual else SEM_TOOLS) + ["finish(affected)"],
+            "tools": (TEXT_TOOLS if textual else SEM_TOOLS) + (
+                ["validate() checks the current draft and returns {valid,diagnostics}"] if validation_feedback else []
+            ) + ["finish(affected)"],
             "handles": "project file paths" if textual else "semantic entity IDs"}
 
 
@@ -84,12 +86,40 @@ def reference(arm, channel):
     yield {"op": "finish", "affected": affected}
 
 
+def checked_reference(stages, arm, inject_error):
+    """Exercise validation at finish, optionally staging a bad edit and repairing it first."""
+    action = next(stages)
+    while action["op"] != "finish":
+        if inject_error and action["op"] in ("edit", "replace_implementation"):
+            invalid = "requested >= 0" if arm.startswith("python-") else "if requested < 90 then requested else"
+            text = action["op"] == "edit"
+            broken = {**action, ("new" if text else "body"): invalid}
+            yield broken
+            report = (yield {"op": "validate"})["result"]
+            handle = action["file" if text else "id"]
+            if report["valid"] or not any(d.get("entity") == handle for d in report["diagnostics"]):
+                raise ValueError("validation did not diagnose the staged bad edit")
+            if text:
+                action = {**action, "old": invalid}
+            inject_error = False
+        action = stages.send((yield action))
+    if inject_error:
+        raise ValueError("reference omitted its deliberate invalid edit")
+    report = (yield {"op": "validate"})["result"]
+    if not report["valid"]:
+        raise ValueError("repaired draft still has diagnostics: " + wire(report["diagnostics"]))
+    yield action
+
+
 def trial(args, arm, seed, noise, fanout, trace):
-    task = envelope(arm)
+    feedback = getattr(args, "validation_feedback", False)
+    task = envelope(arm, feedback)
     row = {"version": 1, "arm": arm, "seed": seed, "unrelated_functions": noise, "wholesale_callers": fanout,
            "driver": Path(args.driver).name if args.driver else args.baseline, "tool_calls": 0,
            "tool_errors": 0, "search_queries": 0, "search_hits": 0, "caller_queries": 0,
            "write_calls": 0, "prompt_bytes": measure(task), "action_bytes": 0, "response_bytes": 0}
+    if feedback:
+        row.update(validation_feedback=True, validation_calls=0, invalid_reports=0)
     transcript = []
     reads = set()
 
@@ -102,10 +132,12 @@ def trial(args, arm, seed, noise, fanout, trace):
 
     fixture = Fixture(seed, noise, fanout, arm.startswith("python-"))
     with tempfile.TemporaryDirectory(prefix="ainpl-discovery-", dir=args.temp_dir) as temp:
-        project = Project(arm, Path(temp), args.binary, fixture)
+        project = Project(arm, Path(temp), args.binary, fixture, validation_feedback=feedback)
         stages = (external(args.driver, task, args.driver_timeout) if args.driver else
                   iter([{"op": "finish", "affected": []}]) if args.baseline == "unchanged" else
                   reference(arm, "checkout" if args.baseline == "wrong-target" else "wholesale"))
+        if feedback and not args.driver:
+            stages = checked_reference(stages, arm, args.baseline == "validation-repair")
         log("prompt", task)
         start = time.monotonic()
         try:
@@ -131,6 +163,9 @@ def trial(args, arm, seed, noise, fanout, trace):
                         row["caller_queries"] += 1
                     elif op in ("edit", "replace_implementation"):
                         row["write_calls"] += 1
+                    elif op == "validate" and feedback:
+                        row["validation_calls"] += 1
+                        row["invalid_reports"] += int(not result["valid"])
                 except (KeyError, ValueError, TypeError, SyntaxError, OSError) as exc:
                     reply = {"ok": False, "error": str(exc)}
                     row["tool_errors"] += 1
@@ -171,7 +206,9 @@ def main():
     p.add_argument("--fanouts", nargs="+", type=int, default=[1, 8], help="actual wholesale policy callers")
     driver = p.add_mutually_exclusive_group()
     driver.add_argument("--driver", help="local JSONL driver executable")
-    driver.add_argument("--baseline", choices=["reference", "unchanged", "wrong-target"], default="reference")
+    driver.add_argument("--baseline", choices=["reference", "unchanged", "wrong-target", "validation-repair"],
+                        default="reference")
+    p.add_argument("--validation-feedback", action="store_true", help="expose validation of the current draft")
     p.add_argument("--max-calls", type=int, default=32)
     p.add_argument("--driver-timeout", type=float, default=120)
     p.add_argument("--trace", type=Path)
@@ -181,6 +218,8 @@ def main():
     args.binary = args.binary.resolve()
     if min(args.sizes) < 0 or min(args.fanouts) < 1 or args.driver_timeout <= 0 or args.max_calls < 0:
         p.error("expected nonnegative sizes, positive fan-outs and timeout, nonnegative call limit")
+    if args.baseline == "validation-repair" and not args.validation_feedback:
+        p.error("the validation-repair control needs --validation-feedback")
     good = True
     trace = args.trace.open("w", encoding="utf-8") if args.trace else None
     try:
@@ -190,7 +229,7 @@ def main():
                     for arm in args.arms:
                         row = trial(args, arm, seed, noise, fanout, trace)
                         print(wire(row), flush=True)
-                        expected = bool(args.driver) or args.baseline == "reference"
+                        expected = bool(args.driver) or args.baseline in ("reference", "validation-repair")
                         good = good and row["success"] == expected
                         if args.baseline in ("wrong-target", "unchanged"):
                             # A broken driver or grader cannot count as a valid negative control.

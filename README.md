@@ -70,6 +70,7 @@ The local-model trials show where the scripted results stop generalizing. On the
 | [Local-agent pilot](docs/pilot.md) | Controlled offline trials, actual model usage, per-turn transcripts and failure analysis |
 | [Cross-module discovery](docs/discovery.md) | Seeded discount policies, independent fan-out and unrelated code, held-out grading and controls |
 | [Ranked symbol retrieval](docs/retrieval.md) | Compare natural-language queries and literal symbol lookup against known targets and controls |
+| [Validation feedback](docs/validation-feedback.md) | Reproduce an invalid edit, inspect its diagnostic and repair it in each of the four discovery interfaces |
 | [Language-server and projection comparison](docs/lsp.md) | Real Pyright call hierarchy and compact AINPL files on the same discovery task |
 | [Batch edits](docs/batch.md) | Multi-caller migrations, recovery and measured request counts |
 | [Benchmark guide](docs/benchmark.md) | Reproducible experiments, metrics, controls and local driver protocol |

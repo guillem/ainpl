@@ -31,7 +31,7 @@ The runtime benchmark now measures cold build, initialization and warm execution
 | Priority | Goal | Evidence needed |
 | --- | --- | --- |
 | 1 | Separate finding the code from making a correct edit. | Give a model the location for a positive-control task, then repeat with discovery required. Grade the change, the caller report and preserved behavior independently. |
-| 2 | Measure the value of retrieval and diagnostic feedback in a complete edit. | On new task families and model checkpoints, pair equivalent Python and AINPL interfaces, randomize condition order, and report success, repair calls, time limits and tokens per successful change. A successful search alone does not meet the endpoint. |
+| 2 | Measure the value of retrieval and diagnostic feedback in a complete edit. | An opt-in validation tool now supports a scripted error and repair in all four interfaces. On new task families and model checkpoints, pair equivalent Python and AINPL interfaces, randomize condition order, and report success, repair calls, time limits and tokens per successful change. [Feedback condition](validation-feedback.md) |
 | 3 | Decide whether to optimize storage, compilation or representation next. | Measure draft I/O, validation, emitted code and runtime separately on larger multi-module programs. Extend the type system when an application supplies a concrete need for a nested or generic value. |
 
 Effectful host capabilities, multi-target lowering, expression-level permanent IDs and collaborative graph merging require motivating workloads. Preserve the pure execution baseline when evaluating them.

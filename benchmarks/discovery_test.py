@@ -5,11 +5,91 @@ import unittest
 from pathlib import Path
 
 from adapters import wire
-from discovery import envelope
+from discovery import ROOT, checked_reference, envelope, reference
 from discovery_project import Fixture, Project, expression, grade
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_opt_in_menu_only_adds_zero_argument_validate(self):
+        for arm in ("ainpl-semantic", "ainpl-text", "python-semantic", "python-text"):
+            old = envelope(arm)
+            new = envelope(arm, validation_feedback=True)
+            self.assertTrue(new["tools"][-2].startswith("validate()"))
+            del new["tools"][-2]
+            self.assertEqual(old, new)
+
+    def test_invalid_draft_repair_and_private_grade_all_arms(self):
+        for arm in ("python-text", "python-semantic", "ainpl-text", "ainpl-semantic"):
+            with self.subTest(arm=arm), tempfile.TemporaryDirectory() as temp:
+                fixture = Fixture(19, 2, 2, arm.startswith("python"))
+                p = Project(arm, Path(temp), ROOT / "target/debug/ainpl", fixture, validation_feedback=True)
+                if p.native:
+                    base = p.native.call("head")
+                    draft = p.native.call("export_program", tx=p.tx)
+                    open_drafts = set((Path(temp) / "store/drafts").iterdir())
+                self.assertEqual(p.apply({"op": "validate"}), {"valid": True, "diagnostics": []})
+                with self.assertRaisesRegex(ValueError, "no arguments"):
+                    p.apply({"op": "validate", "id": "x"})
+                stages = checked_reference(reference(arm, "wholesale"), arm, inject_error=True)
+                action = next(stages)
+                reports = []
+                while action["op"] != "finish":
+                    result = p.apply(action)
+                    if action["op"] == "validate":
+                        reports.append(result)
+                        self.assertEqual(set(result), {"valid", "diagnostics"})
+                        if p.native:
+                            self.assertEqual(p.native.call("head"), base)
+                            self.assertEqual(set((Path(temp) / "store/drafts").iterdir()), open_drafts)
+                            if p.text:
+                                self.assertEqual(p.native.call("export_program", tx=p.tx), draft)
+                    action = stages.send({"ok": True, "result": result})
+                self.assertEqual([r["valid"] for r in reports], [False, True])
+                self.assertEqual(reports[0]["diagnostics"][0]["code"], "PY_TYPE" if p.python else "E_PARSE")
+                self.assertTrue(grade(p, action["affected"])["success"])
+
+    def test_python_syntax_shape_and_unreachable_unsupported_expression(self):
+        fixture = Fixture(19, 0, 1, True)
+        key = fixture.policies["refund"]
+        file = fixture.paths[key]
+        with tempfile.TemporaryDirectory() as temp:
+            p = Project("python-text", Path(temp), None, fixture, validation_feedback=True)
+            original = p.source(file)
+            for old, new, expected in [
+                ("min(80,", "min((80,", "PY_SYNTAX"),
+                ("-> int", "-> bool", "PY_STRUCTURE"),
+                ("min(80, max(0, requested))", "0 if 1 else requested.__class__", "PY_EXPRESSION"),
+            ]:
+                p.apply({"op": "edit", "file": file, "old": old, "new": new})
+                diagnostic, = p.apply({"op": "validate"})["diagnostics"]
+                self.assertEqual((diagnostic["code"], diagnostic["entity"]), (expected, file))
+                p.apply({"op": "edit", "file": file, "old": new, "new": old})
+            self.assertEqual(p.source(file), original)
+        with tempfile.TemporaryDirectory() as temp:
+            p = Project("python-semantic", Path(temp), None, fixture, validation_feedback=True)
+            before = p.apply({"op": "inspect_symbol", "id": key})
+            with self.assertRaises(SyntaxError):
+                p.apply({"op": "replace_implementation", "id": key, "body": "min(80,"})
+            self.assertEqual(p.apply({"op": "inspect_symbol", "id": key}), before)
+            self.assertEqual(p.apply({"op": "validate"}), {"valid": True, "diagnostics": []})
+
+    def test_json_syntax_and_rust_record_schema_report_source_path(self):
+        fixture = Fixture(19, 0, 1, False)
+        file = fixture.paths[fixture.policies["refund"]]
+        with tempfile.TemporaryDirectory() as temp:
+            p = Project("ainpl-text", Path(temp), ROOT / "target/debug/ainpl", fixture, validation_feedback=True)
+            for old, new, expected in [
+                ('"returns": "int"', '"returns": ,', "JSON_SYNTAX"),
+                ('"returns": "int"', '"returns": 12', "INVALID_RECORD"),
+            ]:
+                p.apply({"op": "edit", "file": file, "old": old, "new": new})
+                report = p.apply({"op": "validate"})
+                self.assertFalse(report["valid"])
+                diag, = report["diagnostics"]
+                self.assertEqual((diag["code"], diag["entity"]), (expected, file))
+                p.apply({"op": "edit", "file": file, "old": new, "new": old})
+            self.assertEqual(p.apply({"op": "validate"}), {"valid": True, "diagnostics": []})
+
     def test_seed_and_independent_growth(self):
         base = Fixture(19, 0, 1, True)
         larger = Fixture(19, 32, 8, True)
