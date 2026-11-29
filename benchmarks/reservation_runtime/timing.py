@@ -19,7 +19,10 @@ import sys
 from threading import Barrier
 import time
 
-from client import Client
+if __package__:
+    from .client import Client
+else:
+    from client import Client
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -164,30 +167,38 @@ def summarize(events, elapsed_ns):
     }
 
 
-def check_stats(arm, stats, pairs):
+def check_stats(arm, stats, pairs, hosts):
     for i, snapshots in enumerate(stats):
         for key, decisions in (("warm", 5), ("final", 5 + pairs)):
             reading = snapshots[key]
-            count = {"ainpl-spawn": decisions, "ainpl": 1, "python": 0}[arm]
-            for metric, expected in (("starts", count), ("instances", count), ("modules", count),
+            count = {"ainpl-spawn": decisions, "ainpl": 1, "ainpl-embedded": 1, "python": 0}[arm]
+            starts = 0 if arm == "ainpl-embedded" else count
+            for metric, expected in (("starts", starts), ("instances", count), ("modules", count),
                                      ("decisions", decisions)):
                 if reading.get(metric) != expected:
                     raise ValueError(f"peer {i} {key}: expected {metric}={expected}, observed {reading}")
             if arm == "ainpl" and (not reading["worker_pid"] or reading["instance_decisions"] != decisions):
                 raise ValueError(f"peer {i} {key}: inconsistent reused instance: {reading}")
+            if arm == "ainpl-embedded" and (reading["worker_pid"] is not None
+                    or reading["engine_pid"] != hosts[i]["pid"] or reading["instance_decisions"] != decisions):
+                raise ValueError(f"peer {i} {key}: inconsistent embedded instance: {reading}")
         if arm == "ainpl" and snapshots["warm"]["worker_pid"] != snapshots["final"]["worker_pid"]:
             raise ValueError(f"peer {i} changed worker during steady-state measurement")
     if arm == "ainpl" and stats[0]["final"]["worker_pid"] == stats[1]["final"]["worker_pid"]:
         raise ValueError("independent hosts share a worker PID")
 
 
-def run_cell(arm, workload, round_number, pairs, wasm, out):
-    label = {"arm": arm, "workload": workload, "round": round_number}
-    db_path = out / "databases" / f"{round_number}-{workload}-{arm}.db"
+def initialize(arm, db_path, wasm):
     initialized = output(sys.executable, "-B", APP / "service.py", "--arm", arm,
                          "--db", db_path, "--wasm", wasm, "init")
     if json.loads(initialized) != {"owner": None, "status": "ready"}:
         raise ValueError(f"could not initialize {db_path}: {initialized}")
+
+
+def run_cell(arm, workload, round_number, pairs, wasm, out):
+    label = {"arm": arm, "workload": workload, "round": round_number}
+    db_path = out / "databases" / f"{round_number}-{workload}-{arm}.db"
+    initialize(arm, db_path, wasm)
     history = []
     with ExitStack() as stack:
         clients = []
@@ -238,7 +249,7 @@ def run_cell(arm, workload, round_number, pairs, wasm, out):
             "db_file": db_path.relative_to(out).as_posix(), "findings": []}
     try:
         cell["persisted"] = grade(history, db_path)
-        check_stats(arm, stats, pairs)
+        check_stats(arm, stats, pairs, hosts)
         expected = {"booked": pairs, "conflict": pairs} if workload == "hot" else {"booked": 2 * pairs}
         if cell["steady"]["outcomes"] != expected:
             raise ValueError(f"expected workload outcomes {expected}, saw {cell['steady']['outcomes']}")
@@ -272,12 +283,16 @@ def main():
     metadata = {"environment": environment(wasm), "pairs_per_cell": args.pairs, "arm_orders": orders,
                 "workload_orders": [("low", "hot") if i % 2 == 0 else ("hot", "low") for i in range(len(orders))]}
     save(out / "metadata.json", metadata)
+    run_warm(ARMS, wasm, out, metadata)
+
+
+def run_warm(arms, wasm, out, metadata):
     cells, events = [], []
     with (out / "requests.jsonl").open("w") as requests, (out / "cells.jsonl").open("w") as reports:
-        for i, order in enumerate(orders):
+        for i, order in enumerate(metadata["arm_orders"]):
             for workload in metadata["workload_orders"][i]:
                 for arm in order:
-                    cell, raw = run_cell(arm, workload, i + 1, args.pairs, wasm, out)
+                    cell, raw = run_cell(arm, workload, i + 1, metadata["pairs_per_cell"], wasm, out)
                     for entry in raw:
                         requests.write(json.dumps(entry, separators=(",", ":")) + "\n")
                     reports.write(json.dumps(cell, separators=(",", ":")) + "\n")
@@ -288,7 +303,7 @@ def main():
                     print(f"round {i+1} {workload} {arm}: {cell['steady']['responses_per_s']:.1f} responses/s"
                           + (f" {cell['findings']}" if cell["findings"] else ""), flush=True)
     summary = {}
-    for arm in ARMS:
+    for arm in arms:
         arm_cells = [c for c in cells if c["arm"] == arm]
         summary[arm] = {
             "startup_ns": distribution(host["startup_ns"] for c in arm_cells for host in c["hosts"]),

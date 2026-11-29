@@ -100,13 +100,18 @@ def check_cell(c, events, pairs, sqlite_version):
         for phase, sample in (("warm", warm), ("final", history)):
             stats = snapshots[phase]
             expect(stats["decisions"], len(sample), f"{phase} decisions")
-            instances = {"ainpl": 1, "ainpl-spawn": len(sample), "python": 0}[c["arm"]]
-            for key in ("starts", "modules", "instances"):
+            instances = {"ainpl": 1, "ainpl-embedded": 1, "ainpl-spawn": len(sample), "python": 0}[c["arm"]]
+            expect(stats["starts"], 0 if c["arm"] == "ainpl-embedded" else instances, f"{phase} starts")
+            for key in ("modules", "instances"):
                 expect(stats[key], instances, f"{phase} {key}")
             expect(stats["last_compute_ns"], sample[-1]["metrics"]["compute_ns"], "last decision")
             if c["arm"] == "ainpl":
                 expect(stats["instance_decisions"], len(sample), "reused instance decisions")
                 expect(stats["worker_pid"], snapshots["warm"]["worker_pid"], "stable worker")
+            elif c["arm"] == "ainpl-embedded":
+                expect(stats["worker_pid"], None, "no child worker")
+                expect(stats["engine_pid"], host["pid"], "embedded engine executes in service host")
+                expect(stats["instance_decisions"], len(sample), "reused embedded instance decisions")
             else:
                 expect((stats["worker_pid"], stats["instance_decisions"]), (None, None), "no live worker")
     if c["arm"] == "ainpl":
@@ -120,7 +125,7 @@ def check_cell(c, events, pairs, sqlite_version):
     return steady, summary, overlap
 
 
-def audit(path):
+def audit(path, expected_arms=ARMS):
     def json_lines(name):
         return [json.loads(line) for line in (path / name).read_text().splitlines() if line.strip()]
 
@@ -131,7 +136,7 @@ def audit(path):
     for event in json_lines("requests.jsonl"):
         groups[event["round"], event["workload"], event["arm"]].append(event)
     arms = meta["arm_orders"]
-    expect(arms, [list(order) for order in permutations(ARMS)][:len(arms)], "rotated arm order")
+    expect(arms, [list(order) for order in permutations(expected_arms)][:len(arms)], "rotated arm order")
     workloads = [["low", "hot"] if i % 2 == 0 else ["hot", "low"] for i in range(len(arms))]
     expect(meta["workload_orders"], workloads, "alternating workload order")
     order = [(i + 1, w, a) for i, run in enumerate(arms) for w in workloads[i] for a in run]
@@ -152,8 +157,8 @@ def audit(path):
 
     print("arm         load    n  book conflict busy err  replies/s bookings/s  p50 ms  p95 ms  waiting-during-write/pairs")
     expect(recorded["findings"], [], "summary findings")
-    expect(set(recorded["arms"]), set(ARMS), "summary arms")
-    for arm in ARMS:
+    expect(set(recorded["arms"]), set(expected_arms), "summary arms")
+    for arm in expected_arms:
         arm_report = recorded["arms"][arm]
         expect(dist(startup[arm]), arm_report["startup_ns"], f"{arm} startup")
         expect(dist(cold[arm]), arm_report["cold_book_e2e_ns"], f"{arm} cold booking")

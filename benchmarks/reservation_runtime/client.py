@@ -19,7 +19,7 @@ class Client:
             command.append("--metrics")
         if trace:
             command.append("--trace")
-        started = time.monotonic_ns()
+        self.started_ns = time.monotonic_ns()
         self.proc = subprocess.Popen([*command, "serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE if trace else None, bufsize=0,
                                      start_new_session=True)
@@ -27,7 +27,8 @@ class Client:
         self.pending = {self.proc.stdout: bytearray(), self.proc.stderr: bytearray()}
         try:
             self.ready = self.recv()
-            self.startup_ns = time.monotonic_ns() - started
+            self.ready_ns = time.monotonic_ns()
+            self.startup_ns = self.ready_ns - self.started_ns
             if self.ready.get("ready") is not True or self.ready["pid"] != self.pid:
                 raise RuntimeError(f"invalid startup handshake: {self.ready}")
         except BaseException:
