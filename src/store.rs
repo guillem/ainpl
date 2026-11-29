@@ -1,5 +1,7 @@
 //! Immutable entity records, revision manifests and an atomically replaced head.
+mod governance;
 mod protection;
+pub use governance::{Authority, Decision, Proposal};
 use protection::Protection;
 
 use crate::model::{Function, Module, Program, SumType};

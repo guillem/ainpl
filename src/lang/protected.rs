@@ -29,6 +29,8 @@ pub struct TierPolicy {
     pub preferred: String,
     pub dynamic: String,
     pub relay: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preferred_cap: Option<u8>,
 }
 
 type Proof<T> = Result<T, Json>;
@@ -212,8 +214,12 @@ impl Role {
     fn has_flag(self) -> bool {
         matches!(self, Self::Policy | Self::Dynamic | Self::Relay)
     }
-    fn expected(self, requested: i32, preferred: bool) -> i32 {
-        let cap = if preferred { 90 } else { 80 };
+    fn expected(self, requested: i32, preferred: bool, preferred_cap: u8) -> i32 {
+        let cap = if preferred {
+            i32::from(preferred_cap)
+        } else {
+            80
+        };
         let discount = requested.clamp(0, cap);
         if matches!(self, Self::Policy) {
             discount
@@ -227,6 +233,7 @@ fn root_proof(
     checked: &Checked,
     function: &Function,
     role: Role,
+    preferred_cap: u8,
     solver: &Path,
     deadline: Instant,
 ) -> Proof<Json> {
@@ -251,7 +258,7 @@ fn root_proof(
         "false"
     };
     let returned = enc.call(checked.ids[&function.id], args, "true", 0)?;
-    let cap = enc.define(BV, format!("(ite {tier} #x0000005a #x00000050)"));
+    let cap = enc.define(BV, format!("(ite {tier} #x{preferred_cap:08x} #x00000050)"));
     let discount = enc.define(
         BV,
         format!("(ite (bvslt p0 {ZERO}) {ZERO} (ite (bvsgt p0 {cap}) {cap} p0))"),
@@ -291,7 +298,7 @@ fn root_proof(
     } else {
         matches!(role, Role::Preferred)
     };
-    let expected = role.expected(request, flag);
+    let expected = role.expected(request, flag, preferred_cap);
     let observed = match checked.run(&function.id, &args) {
         Ok(value) if value == Value::Int(expected) => {
             return Err(inconclusive("witness_replay_mismatch"));
@@ -315,13 +322,17 @@ pub fn verify(program: &Program, policy: &TierPolicy, z3: &Path) -> Proof<Json> 
         (Role::Dynamic, &policy.dynamic),
         (Role::Relay, &policy.relay),
     ];
-    if policy.format != 1
-        || roots
-            .iter()
-            .map(|(_, id)| *id)
-            .collect::<BTreeSet<_>>()
-            .len()
-            != roots.len()
+    let preferred_cap = match (policy.format, policy.preferred_cap) {
+        (1, None) => 90,
+        (2, Some(95)) => 95,
+        _ => return Err(inconclusive("invalid_policy")),
+    };
+    if roots
+        .iter()
+        .map(|(_, id)| *id)
+        .collect::<BTreeSet<_>>()
+        .len()
+        != roots.len()
     {
         return Err(inconclusive("invalid_policy"));
     }
@@ -346,7 +357,7 @@ pub fn verify(program: &Program, policy: &TierPolicy, z3: &Path) -> Proof<Json> 
                 json!({"status":"unverified","reason":"changed_signature","role":role.name(),"entity":id}),
             );
         }
-        match root_proof(&checked, f, role, z3, deadline) {
+        match root_proof(&checked, f, role, preferred_cap, z3, deadline) {
             Ok(report) => reports.push(report),
             Err(mut err) => {
                 err["entity"] = json!(id);

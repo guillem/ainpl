@@ -1,6 +1,9 @@
 //! An opted-in store inherits its immutable publication rule from its current revision.
 //! Policy, local solver selection and proof receipts are outside the editable Program.
-use super::{Error, Result, Store, digest, encode, replace};
+use super::governance::{DELTA, Governance, Transition, canonical_hash};
+use super::{
+    Authority, Calls, Decision, Draft, Error, Proposal, Result, Store, digest, encode, replace,
+};
 use crate::lang::protected::{self, TierPolicy, VERIFIER_ID};
 use crate::model::Program;
 use crate::protocol::{call_index, checked, type_index};
@@ -39,6 +42,8 @@ struct Trust {
     verifier: String,
     verifier_sha256: String,
     solver_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    authority: Option<Authority>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -51,6 +56,8 @@ struct Receipt {
     verifier_sha256: String,
     solver_sha256: String,
     evidence: Value,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    governance: Option<Governance>,
 }
 
 fn unavailable(message: impl Into<String>) -> Error {
@@ -151,13 +158,23 @@ impl Trust {
             verifier_sha256: self.verifier_sha256.clone(),
             solver_sha256: self.solver_sha256.clone(),
             evidence,
+            governance: None,
         })
     }
 }
 
 impl Store {
-    /// Local administrative command. There is deliberately no policy mutator in the transaction protocol.
+    /// Local administrative enrollment for a project with a fixed rule.
     pub fn protect_tier(&self, policy: TierPolicy, solver: &Path) -> Result<Value> {
+        self.enroll_tier(policy, solver, None)
+    }
+
+    pub fn enroll_tier(
+        &self,
+        policy: TierPolicy,
+        solver: &Path,
+        authority: Option<Authority>,
+    ) -> Result<Value> {
         let _lock = self.lock()?;
         let base = self.head()?;
         let manifest = self.manifest(&base)?;
@@ -166,6 +183,15 @@ impl Store {
                 "ALREADY_PROTECTED",
                 "This store already has a trusted publication rule",
             ));
+        }
+        if policy.format != 1 || policy.preferred_cap.is_some() {
+            return Err(Error::new(
+                "TIER_ENROLLMENT_INVALID",
+                "Only the original 80/90 rule can be enrolled",
+            ));
+        }
+        if let Some(authority) = &authority {
+            authority.validate()?;
         }
         if !solver.is_absolute() {
             return Err(unavailable(
@@ -188,9 +214,21 @@ impl Store {
             verifier: VERIFIER_ID.to_owned(),
             verifier_sha256: verifier_hash()?,
             solver_sha256: artifact_hash(&solver)?,
+            authority,
         };
         let trust_id = digest(&encode(&trust)?);
-        let receipt = trust.prove(&program, &trust_id, &solver)?;
+        let mut receipt = trust.prove(&program, &trust_id, &solver)?;
+        if let Some(authority) = &trust.authority {
+            receipt.governance = Some(Governance {
+                state: authority.state(
+                    None,
+                    &trust.policy_sha256,
+                    &receipt.candidate_sha256,
+                    None,
+                )?,
+                transition: None,
+            });
+        }
         let validated = checked(&program).map_err(|diagnostics| {
             Error::new("VALIDATION_FAILED", "The enrollment base is invalid")
                 .details(json!({"diagnostics":diagnostics}))
@@ -227,10 +265,28 @@ impl Store {
             || receipt.verifier_sha256 != trust.verifier_sha256
             || receipt.solver_sha256 != trust.solver_sha256
             || receipt.evidence["status"] != "proven"
+            || trust.authority.is_some() != receipt.governance.is_some()
         {
             return Err(unavailable(
                 "The revision's receipt does not bind its exact program, trust and verifier",
             ));
+        }
+        if let Some(g) = &receipt.governance {
+            if !super::is_digest(&g.state) || (trust.policy.format == 2) != g.transition.is_some() {
+                return Err(unavailable(
+                    "The governed state has an inconsistent approval history",
+                ));
+            }
+            if let Some(id) = &g.transition {
+                let transition: Transition = self.get(DIR, id).map_err(fetch_error)?;
+                if transition.proposal.new_rule != trust.policy_sha256
+                    || transition.proposal_id != canonical_hash(&transition.proposal)?
+                    || transition.decision.proposal != transition.proposal_id
+                    || transition.decision.decision != "approve"
+                {
+                    return Err(unavailable("The archived decision does not bind this rule"));
+                }
+            }
         }
         Ok((trust, receipt))
     }
@@ -241,16 +297,127 @@ impl Store {
         base: &Program,
         candidate: &Program,
     ) -> Result<Protection> {
-        let (trust, _) = self.protection_records(anchor, base)?;
-        let local = fs::read(self.path(SOLVER_PATH))
-            .map_err(|err| unavailable(format!("Read local solver path: {err}")))?;
-        let solver: PathBuf = serde_json::from_slice(&local)
-            .map_err(|err| unavailable(format!("Invalid local solver path: {err}")))?;
-        let receipt = trust.prove(candidate, &anchor.trust_sha256, &solver)?;
+        let (trust, prior) = self.protection_records(anchor, base)?;
+        let mut receipt = trust.prove(candidate, &anchor.trust_sha256, &self.local_solver()?)?;
+        if let (Some(authority), Some(mut history)) = (&trust.authority, prior.governance) {
+            if prior.candidate_sha256 != receipt.candidate_sha256 {
+                history.state = authority.state(
+                    Some(&history.state),
+                    &trust.policy_sha256,
+                    &receipt.candidate_sha256,
+                    None,
+                )?;
+            }
+            receipt.governance = Some(history);
+        }
         Ok(Protection {
             trust_sha256: anchor.trust_sha256.clone(),
             receipt_sha256: self.put(DIR, &receipt)?,
         })
+    }
+
+    fn local_solver(&self) -> Result<PathBuf> {
+        let local = fs::read(self.path(SOLVER_PATH))
+            .map_err(|err| unavailable(format!("Read local solver path: {err}")))?;
+        serde_json::from_slice(&local)
+            .map_err(|err| unavailable(format!("Invalid local solver path: {err}")))
+    }
+
+    // Caller holds the writer lock and has validated and normalized the complete draft.
+    fn prepare_transition(&self, draft: &Draft) -> Result<(Proposal, Trust)> {
+        self.ensure_current(&draft.base)?;
+        let manifest = self.manifest(&draft.base)?;
+        let unauthorized = || {
+            Error::new(
+                "TIER_TRANSITION_UNAVAILABLE",
+                "This revision is not enrolled in the governed 90 to 95 transition",
+            )
+        };
+        let anchor = manifest.protection.as_ref().ok_or_else(unauthorized)?;
+        let (mut trust, receipt) =
+            self.protection_records(anchor, &self.load_records(&manifest)?)?;
+        let authority = trust.authority.as_ref().ok_or_else(unauthorized)?;
+        let history = receipt.governance.ok_or_else(unauthorized)?;
+        if trust.policy.format != 1 || trust.policy.preferred_cap.is_some() {
+            return Err(unauthorized());
+        }
+        trust.policy.format = 2;
+        trust.policy.preferred_cap = Some(95);
+        let new_rule = digest(&encode(&trust.policy)?);
+        let proposal = Proposal {
+            format: 1,
+            arm: "ainpl".into(),
+            lineage: authority.lineage.clone(),
+            base_state: history.state,
+            old_rule: trust.policy_sha256,
+            new_rule: new_rule.clone(),
+            candidate: digest(&encode(&draft.program)?),
+            delta: DELTA.into(),
+        };
+        trust.policy_sha256 = new_rule;
+        Ok((proposal, trust))
+    }
+
+    pub(crate) fn propose_tier_change(&self, draft: &Draft) -> Result<Value> {
+        let (proposal, _) = self.prepare_transition(draft)?;
+        Ok(json!({"proposal_id":canonical_hash(&proposal)?,"proposal":proposal}))
+    }
+
+    pub(crate) fn apply_tier_change(
+        &self,
+        tx: &str,
+        draft: &Draft,
+        indexes: (Calls, Calls),
+        submitted: Proposal,
+        decision: Decision,
+    ) -> Result<Value> {
+        let (proposal, trust) = self.prepare_transition(draft)?;
+        let proposal_id = canonical_hash(&proposal)?;
+        if submitted != proposal {
+            return Err(Error::new(
+                "TIER_PROPOSAL_MISMATCH",
+                "Submitted proposal differs from the current exact transition",
+            )
+            .details(json!({"expected":proposal_id,"submitted":canonical_hash(&submitted)?})));
+        }
+        let authority = trust
+            .authority
+            .as_ref()
+            .expect("prepared governed transition");
+        authority.verify(&proposal_id, &decision)?;
+        let trust_id = digest(&encode(&trust)?);
+        let mut receipt = trust.prove(&draft.program, &trust_id, &self.local_solver()?)?;
+        let state = authority.state(
+            Some(&proposal.base_state),
+            &proposal.new_rule,
+            &proposal.candidate,
+            Some(&proposal_id),
+        )?;
+        let transition = Transition {
+            old_revision: draft.base.clone(),
+            old_state: proposal.base_state.clone(),
+            new_state: state.clone(),
+            proposal,
+            proposal_id: proposal_id.clone(),
+            decision,
+        };
+        receipt.governance = Some(Governance {
+            state,
+            transition: Some(self.put(DIR, &transition)?),
+        });
+        let anchor = Protection {
+            trust_sha256: self.put(DIR, &trust)?,
+            receipt_sha256: self.put(DIR, &receipt)?,
+        };
+        let revision = self.publish(
+            Some(&draft.base),
+            &draft.program,
+            indexes.0,
+            indexes.1,
+            Some(anchor),
+        )?;
+        let _ = self.rollback(tx);
+        Ok(json!({"revision":revision,"proposal_id":proposal_id}))
     }
 
     pub(crate) fn protection_report(&self, revision: &str) -> Result<Value> {
@@ -259,9 +426,11 @@ impl Store {
             return Ok(json!({"protected":false,"revision":revision}));
         };
         let (trust, receipt) = self.protection_records(anchor, &self.load_records(&manifest)?)?;
-        Ok(
-            json!({"protected":true,"revision":revision,"trust_sha256":anchor.trust_sha256,
-                  "receipt_sha256":anchor.receipt_sha256,"trust":trust,"receipt":receipt}),
-        )
+        let mut report = json!({"protected":true,"revision":revision,"trust_sha256":anchor.trust_sha256,
+                  "receipt_sha256":anchor.receipt_sha256,"trust":trust,"receipt":receipt});
+        if let Some(id) = receipt.governance.and_then(|g| g.transition) {
+            report["transition"] = self.get(DIR, &id)?;
+        }
+        Ok(report)
     }
 }

@@ -57,6 +57,7 @@ fn fixture() -> (Program, TierPolicy) {
         preferred: "preferred_quote".into(),
         dynamic: "dynamic".into(),
         relay: "relay".into(),
+        preferred_cap: None,
     };
     (program, policy)
 }

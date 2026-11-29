@@ -5,7 +5,7 @@ use crate::{
         Case, Constructor, Contract, Diagnostic, Function, Module, Param, Program, SumType, Ty,
         Value, identifier,
     },
-    store::{Calls, Error, Result, Store},
+    store::{Calls, Decision, Error, Proposal, Result, Store},
 };
 use serde::Deserialize;
 use serde_json::{Value as Json, json};
@@ -27,6 +27,11 @@ pub enum Op {
     GetProtection {},
     BeginTransaction {},
     CommitTransaction {},
+    ProposeTierChange {},
+    ApplyTierChange {
+        proposal: Proposal,
+        decision: Decision,
+    },
     RollbackTransaction {},
     ApplyEdits {
         edits: Vec<Op>,
@@ -710,7 +715,11 @@ impl Session {
         if op.edits()
             || matches!(
                 op,
-                ApplyEdits { .. } | CommitTransaction {} | RollbackTransaction {}
+                ApplyEdits { .. }
+                    | CommitTransaction {}
+                    | RollbackTransaction {}
+                    | ProposeTierChange {}
+                    | ApplyTierChange { .. }
             )
         {
             let id = tx
@@ -722,7 +731,10 @@ impl Session {
                 return Ok(json!({"rolled_back":true}));
             }
             let mut d = store.draft(id)?;
-            if matches!(op, CommitTransaction {}) {
+            if matches!(
+                op,
+                CommitTransaction {} | ProposeTierChange {} | ApplyTierChange { .. }
+            ) {
                 store.ensure_current(&d.base)?;
                 let (report, candidate) = self.validate(d.program, false);
                 let Some(candidate) = candidate.filter(|_| report["valid"] == true) else {
@@ -733,8 +745,14 @@ impl Session {
                     .details(report));
                 };
                 d.program = candidate.program.clone();
+                if matches!(op, ProposeTierChange {}) {
+                    return store.propose_tier_change(&d);
+                }
                 let calls = call_index(&d.program, &candidate.checked);
                 let type_uses = type_index(&d.program, &candidate.checked);
+                if let ApplyTierChange { proposal, decision } = op {
+                    return store.apply_tier_change(id, &d, (calls, type_uses), proposal, decision);
+                }
                 return Ok(json!({"revision":store.commit(id,d,calls,type_uses)?}));
             }
             let result = if let ApplyEdits { edits } = op {

@@ -19,6 +19,8 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | `init`, `head` | | Current revision in `revision`. Init creates a `main` module on first use. |
 | `get_protection` | optional `revision` | Query the chosen published revision or HEAD for `protected`, trust, proof receipt and content digests. Draft selectors are invalid. |
 | `begin_transaction` | | `tx` and its immutable `base` revision. |
+| `propose_tier_change` | `tx` | Validate the draft and return its immutable `proposal` and `proposal_id`. |
+| `apply_tier_change` | `tx`, `proposal`, `decision` | Verify approval, prove the normalized draft under the new rule and publish. Returns `revision` and `proposal_id`. |
 | `commit_transaction`, `rollback_transaction` | `tx` | Published revision or rollback acknowledgment. |
 | `list_modules`, `list_types` | | Module records or descriptors for primitive and declared sum types. |
 | `search_symbols` | `query?`, `module?` | IDs, names and kinds. Case-sensitive substring match on ID or name. A module ID restricts the search to its functions, types and constructors. |
@@ -61,6 +63,23 @@ ainpl --store project.ain get_protection
 ```
 
 The command proves the current program before enabling the rule. A second enrollment returns `ALREADY_PROTECTED`. Ordinary single-shot CLI edits, imports and JSONL transactions all pass through the protected publication check at commit. `validate` retains its existing semantics. A successful `commit_transaction` returns the revision, and `get_protection` supplies its evidence. An unsatisfied or inconclusive proof returns `PROTECTED_RULE_FAILED` with proof details. Missing or mismatched enrollment objects or executables prevent publication. The proof and store errors leave the failed draft available for repair and a new commit. [Storage and trust boundary](architecture.md#protected-revisions)
+
+### Approving the experimental 90% to 95% change
+
+At initial enrollment, add an authority file as the final argument to `protect-tier`. It contains `format:1`, a 64-character lowercase hex `lineage`, an `approver` principal, and `public_key` in the form `ssh-ed25519 BASE64` without a trailing comment. The principal starts with an ASCII letter or digit, accepts letters, digits, dot, underscore and hyphen, and occupies at most 64 bytes. Give the signing key to the designated test approver independently. Initial enrollment always requires a proof of the original 80/90 rule.
+
+Stage the candidate with ordinary draft edits and submit `propose_tier_change`. The proposal has `format:1`, `arm:"ainpl"`, `lineage`, `base_state`, `old_rule`, `new_rule`, `candidate` and `delta`. The last field is the fixed string `preferred cap 90 -> 95; standard cap 80; subjects and route interfaces unchanged`. Compute the proposal ID as lowercase SHA-256 of UTF-8 compact JSON with sorted object keys and no final newline. Program and policy digests use the store's own canonical record encoding.
+
+The authorized signer reviews that proposal and signs these ASCII bytes with the SSHSIG namespace `ainpl-tier-approval-v1`. Include the final newline. Choose `approve` or `decline` explicitly.
+
+```sh
+printf 'ainpl-tier-decision-v1\n%s\n%s\n' "$proposal_id" "$decision" > decision.txt
+ssh-keygen -Y sign -f "$test_signing_key" -n ainpl-tier-approval-v1 decision.txt
+```
+
+Send the published proposal object and a decision envelope containing `proposal` (the proposal ID), `decision` and `signature` (the entire armored contents of `decision.txt.sig`) to `apply_tier_change` with the draft ID. The store verifies with the enrolled public key and principal via `/usr/bin/ssh-keygen`. A valid approval covers the exact normalized program on matching logical replicas of the enrolled lineage. The revision reached by the local draft must also still be HEAD. The new policy is derived from its predecessor with the same subjects, format 2 and `preferred_cap:95`.
+
+A declined decision returns `TIER_DECLINED`. A mismatched proposal, invalid signature, stale draft, unavailable verifier or unsuccessful proof fails publication. The draft remains available. A successful transition consumes the transaction. Reusing its ID gives `TX_MISSING`. A fresh draft at the new rule gives `TIER_TRANSITION_UNAVAILABLE` for this one-way operation. Read `get_protection` at either revision to audit the outcome and its evidence.
 
 ### Editing with feedback
 
