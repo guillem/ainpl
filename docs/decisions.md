@@ -23,3 +23,7 @@ In the original four-arm calibration, the native editing protocol could replace 
 ## 006 • Flat named sums
 
 An integer sentinel makes an absent value easy to confuse with a legitimate zero. Give each declared type and case its own logical ID, require exhaustive matches, and use one tagged 64-bit value for the Wasm boundary. A declaration can express a concrete Option or Result without adding type parameters, heap allocation, or a new host dependency. The case ID survives a rename or move. Its numerical Wasm tag depends on declaration order, so an external host must use the declarations for its compiled revision. Changing a type declaration currently invalidates the session cache. [Language semantics and ABI](language.md) · [Working example](sum-types.md)
+
+## 007 • Lexical discovery alongside exact lookup
+
+The local 3B model supplied business-language phrases to an operation that searched for a literal substring. Preserve that operation for known names and reproducible prior experiments. Add a separate lookup that splits identifiers and weighs matches to entity and enclosing names. A returned stable ID can be inspected or followed through its call graph. On 15 calibration graphs the wholesale phrase ranked the public entry first every time, but its underlying policy was absent from the first three hits. The measurements distinguish reaching an entry from identifying a dependency or completing the edit. [Retrieval experiment](retrieval.md)

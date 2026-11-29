@@ -1,0 +1,82 @@
+{
+  "schedule": [
+    [
+      113,
+      "literal"
+    ],
+    [
+      113,
+      "ranked"
+    ],
+    [
+      137,
+      "ranked"
+    ],
+    [
+      137,
+      "literal"
+    ]
+  ],
+  "settings": {
+    "context": 4096,
+    "input_budget": 24000,
+    "output_budget": 2048,
+    "turn_limit": 16,
+    "call_limit": 12,
+    "trial_seconds": 60,
+    "max_new_tokens": 192,
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "top_k": 40
+  },
+  "flags": [
+    "--offline",
+    "--no-ui",
+    "--device",
+    "none",
+    "-ngl",
+    "0",
+    "-t",
+    "6",
+    "-tb",
+    "6",
+    "-np",
+    "1",
+    "-c",
+    "4096",
+    "--cache-ram",
+    "0"
+  ],
+  "model_revision": "f74adce6aa16316c625447af059dbebe4983757c",
+  "model_sha256": "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7",
+  "binary_sha256": "22016de891c24ea6d3b23935ae38ee1899fd8e6e20fdf44f39f6d3e19367105e",
+  "binary_revision": "b65bed23aa9a2a422786c2e164eb2df6040b0579",
+  "search_source_sha256": "8bbe60a05e09c1af89399f075677da6ff8121c7a44f11a0a86c10e5f78390721",
+  "inputs_sha256": {
+    "benchmarks/discovery.py": "d3f289403801c13266d35d907daa8daa378a82e2b1d81b909d034c54084d5e3d",
+    "benchmarks/discovery_project.py": "2239e6dc7b2905eaf1c6a3632f637d223e4aedfa70ce112e8c629e023fa0f628",
+    "benchmarks/adapters.py": "727adb45968596c864601f7529ce6b72d66c61b58e198e99d1e5010d6a0795c8",
+    "benchmarks/run.py": "931c6aebbc3d033e353d10b55318ffd32334c3d1bb9cff8005c27585473221e2",
+    "benchmarks/fixtures.py": "4b629d7b1d4e219d7100be80948169f2f213fe9733a07a5e53826791445bab63",
+    "benchmarks/pilot/driver.py": "aa44c0b178fe739ac3899e52679b063b56f7c47436003d6e4f72f1f8df095704",
+    "benchmarks/pilot/run.py": "290974d3914c8388e97789dfcc6ee573b13f179aaadad2dbdb6a78376457e24f"
+  },
+  "server_version": "version: 1.1.0 (build 12774, commit 171527522)\nbuilt with AppleClang 21.0.0.21000401 for Darwin arm64",
+  "server_sha256": "54c1f3203047021a980dbda10f817aaaf937771a8c9ec5be677a59fec6fcf706",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.15.2",
+  "study_sha256": {
+    "study.py": "895540d49be5ffe58548fa87ab4fefea1e35fcc03e9d229d87cb90cd15ef653c",
+    "collect.py": "62eeefa172a9ea7ce876ef0fb0a31f4191756c83beba69ff957f16e2484596de",
+    "design.md": "dc3f76d46bea8960f095bef37b5cb7977756ecac993ddd670ea1a21f73b796d1",
+    "inputs.json.gz": "e7e8938ac004580c2a1562cd3cd8efd955c2c68418a392174ea5b941f31b5106"
+  },
+  "started_utc": "2026-11-29T01:03:25.237339+00:00",
+  "resumed_utc": "2026-11-29T01:07:30.180108+00:00",
+  "resumed_observer_sha256": {
+    "study.py": "2438852a9ca535e055f18deb0c89a68b8a3622f6ef0bd03d6cb15163cb584706",
+    "collect.py": "980210eb0f77dfb64377bf56b318d6e907d405027f5cfe38788e2ca87a8d70f7",
+    "design.md": "dc3f76d46bea8960f095bef37b5cb7977756ecac993ddd670ea1a21f73b796d1",
+    "inputs.json.gz": "e7e8938ac004580c2a1562cd3cd8efd955c2c68418a392174ea5b941f31b5106"
+  }
+}

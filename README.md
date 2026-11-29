@@ -52,6 +52,8 @@ python3 -B benchmarks/run.py --sizes 0 --baseline unchanged
 
 The first four-arm calibration completed all 72 scripted reference trials. All 36 unchanged controls failed as expected. For one targeted repair, scripted action and response bytes stayed constant as 32 unrelated functions were added in every arm. A follow-up changed the native signature edit from a whole-program round trip to a scoped operation. Its scripted exchange stayed at **451 wire tokens** with 0, 32 and 128 unrelated functions using the same tokenizer. The original path grew from 628 to 17,268 tokens over those sizes. The [benchmark methodology and results](docs/benchmark.md) give the counts, tools, controls and limitations.
 
+The local-model trials show where the scripted results stop generalizing. On the original discovery task, a 0.5B checkpoint passed 0/32 trials and a 3B checkpoint passed 0/16. In a four-trial follow-up, ranked search surfaced the right public entry point in both ranked trials. In both ranked trials the model edited the public entry, left its policy dependency unchanged, and produced a draft that failed to parse. No condition demonstrated a lower cost per successful model edit. [Pilot results](docs/pilot.md) · [Matched retrieval trial](docs/retrieval-pilot.md)
+
 ## Continue development
 
 | Read | Purpose |
