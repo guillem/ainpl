@@ -36,7 +36,8 @@ jobs:
       - run: python3 -B benchmarks/retrieval.py --seeds 19 --sizes 0
       - run: python3 -B benchmarks/discovery.py --seeds 19 --sizes 0 --fanouts 2
       - run: python3 -B benchmarks/discovery.py --seeds 19 --sizes 0 --fanouts 2 --baseline wrong-target
-      - run: python3 -B benchmarks/pilot/summarize.py
+      - run: python3 -B benchmarks/pilot/summarize.py --regrade target/debug/ainpl
+      - run: python3 -B benchmarks/pilot/summarize.py benchmarks/pilot/recorded-3b --regrade target/debug/ainpl
       - name: Compare Pyright and AINPL projections
         if: matrix.os == 'ubuntu-24.04'
         run: |

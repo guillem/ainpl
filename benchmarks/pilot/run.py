@@ -70,11 +70,15 @@ def trials(environment, out, endpoint, snapshot, binary, mode):
             end = records[-1]
             if end["event"] != "end" or end["usage"] != row.get("driver_reported_usage"):
                 raise RuntimeError(f"Incomplete token accounting: {trial_id}")
-            if end["reason"] in ("inference_error", "token_count_mismatch"):
+            is_deadline = (end["reason"] == "inference_error" and any(
+                event["event"] == "inference_error" and event["detail"] in ("timed out", "trial deadline")
+                for event in records))
+            if end["reason"] in ("inference_error", "token_count_mismatch") and not is_deadline:
                 raise RuntimeError(f"Inference infrastructure failure: {trial_id}: {end}")
             turns = [record for record in records if record["event"] == "turn"]
             row.update(block=index + 1, position=position + 1, model_seed=seed, output_format=mode,
-                       model_turns=len(turns), termination=end["reason"],
+                       model_turns=len(turns), termination="time_limit" if is_deadline else end["reason"],
+                       usage_complete=not is_deadline,
                        model_trace_sha256=sha256(events),
                        wire_trace_sha256=sha256(out / f"{trial_id}.wire.jsonl"))
             with (out / "results.jsonl").open("a", encoding="utf-8") as rows:
