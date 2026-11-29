@@ -2,6 +2,14 @@
 
 A wholesale customer requesting a 95% discount should pay 20% of the list price. The original policy allowed a 100% discount and charged 5%. This change caps the **allowed discount** at 80%. Each wholesale route already subtracts that discount from 100. Negative requests still receive zero discount. Checkout retains its 100% discount cap and refunds retain 80%.
 
+**Independent reviewer verdict — ACCEPT.** A fresh reviewer received a clean checkout at `a898d99eeb99aa62288cf6d1d05a649e133637c7` and this record. The reviewer regenerated both bases, inspected the exact production and test edits, confirmed all three reported callers, rebuilt both standalone Wasm modules and reproduced their digests. All four candidate grades, twelve controls and both exact-policy proofs reproduced. The reviewer needed no information from the implementing sessions. [Reviewed snapshot](https://github.com/guillem/ainpl/tree/a898d99eeb99aa62288cf6d1d05a649e133637c7)
+
+The reviewer ran the following command after provisioning dependencies in that checkout. The rebuilt Rust debug executable had a different binary digest from the original trial executable. Both builds produced the same two Wasm artifacts and grades. The trace timestamps reproduce the gateway timing. Whole-session timing and model usage come from the archived session counters.
+
+```sh
+python3 -B benchmarks/cap_review/replay.py --controls --pyright ./target/cap-review-tools/node_modules/.bin/pyright --z3 ./target/cap-review-tools/bin/z3 --out ./target/independent-cap-review
+```
+
 The experiment began from toolchain commit `1396e3b710d987703d3fa5866fce5840964319c0`. The fixture and acceptance design were frozen at `de678751b7f68879daba49214e78809778b18b33`, and the grader and participant gateway at `1fcdce1388f6c175559509e21a8cfd192419e9d0`, before any implementer received a project. Each pair used the same generated call graph in AINPL and Python, six unrelated functions and three wholesale production callers. Each session could inspect diagnostics and add tests. The discovery pair received the business request without a target name. [Frozen design](../benchmarks/cap_review/design.md) · [Participant brief](../benchmarks/cap_review/participant.md) · [Fixture generator](../benchmarks/cap_review/fixture.py)
 
 ## Reproduce independently
