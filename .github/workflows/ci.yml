@@ -76,11 +76,28 @@ jobs:
           cd "$RUNNER_TEMP/seat-experiment"
           cargo build --locked --offline --target-dir "$RUNNER_TEMP/seat-compiler"
           python3 -B benchmarks/reservations/verify.py --out "$RUNNER_TEMP/reservations-replay" --binary "$RUNNER_TEMP/seat-compiler/debug/ainpl" --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Provision the platform's hash-pinned embedded Wasmtime wheel
+        run: |
+          python3 -m venv "$RUNNER_TEMP/embedded-env"
+          "$RUNNER_TEMP/embedded-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r examples/reservations/requirements-embedded.txt
       - name: Verify persistent Wasm recovery and compare independent session lifecycles
         if: matrix.os == 'ubuntu-24.04'
         run: |
-          "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" examples/reservations/*.py
+          "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --pythonpath "$RUNNER_TEMP/embedded-env/bin/python" examples/reservations/*.py
           python3 -B benchmarks/reservation_runtime/correctness.py --wasm "$RUNNER_TEMP/current-policy.wasm" --out "$RUNNER_TEMP/session-correctness"
           python3 -B benchmarks/reservation_runtime/timing.py --wasm "$RUNNER_TEMP/current-policy.wasm" --out "$RUNNER_TEMP/session-timing" --rounds 1 --pairs 3
           python3 -B benchmarks/reservation_runtime/audit.py "$RUNNER_TEMP/session-timing"
           python3 -B benchmarks/reservation_runtime/audit.py benchmarks/reservation_runtime/recorded
+      - name: Check the native binding, trapped writes and independent SQLite clients
+        if: matrix.os != 'ubuntu-24.04'
+        run: |
+          P="$RUNNER_TEMP/embedded-env/bin/python"
+          "$P" -B examples/reservations/build.py --out "$RUNNER_TEMP/embedded-policy.wasm"
+          "$P" -B benchmarks/reservation_embedded/correctness.py --binary target/debug/ainpl --wasm "$RUNNER_TEMP/embedded-policy.wasm" --out "$RUNNER_TEMP/embedded-checks"
+      - name: Verify embedded, Node and Python cold and warm service behavior
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          "$RUNNER_TEMP/embedded-env/bin/python" -B benchmarks/reservation_embedded/verify.py --binary target/debug/ainpl --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --out "$RUNNER_TEMP/embedded-trial" --rounds 1 --pairs 3 --cold-blocks 1
