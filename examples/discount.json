@@ -1,0 +1,30 @@
+{
+  "modules": {
+    "main": {"id": "main", "name": "main"}
+  },
+  "functions": {
+    "f_cap": {
+      "id": "f_cap",
+      "name": "discount_percent",
+      "module": "main",
+      "params": [{"name": "x", "ty": "int"}],
+      "returns": "int",
+      "body": "if x < 0 then 0 else if x > 100 then 100 else x",
+      "contract": {"requires": [], "ensures": ["result >= 0 && result <= 100"]},
+      "tests": [
+        {"name": "negative", "args": [-4], "expected": 0},
+        {"name": "ordinary", "args": [35], "expected": 35}
+      ]
+    },
+    "f_pay": {
+      "id": "f_pay",
+      "name": "payable_percent",
+      "module": "main",
+      "params": [{"name": "x", "ty": "int"}],
+      "returns": "int",
+      "body": "let discount = @f_cap(x) in 100 - discount",
+      "contract": {"requires": [], "ensures": []},
+      "tests": []
+    }
+  }
+}
