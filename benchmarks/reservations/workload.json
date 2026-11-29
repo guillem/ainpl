@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "key": ["performance", "seat"],
+  "active": "one row holding the current owner",
+  "race_barrier": "Hold an independent SQLite BEGIN IMMEDIATE while both live service processes trace their own BEGIN IMMEDIATE, then release the blocker. Match complete replies and committed rows to a legal ordering.",
+  "database": {"journal_mode": "wal", "synchronous": 2, "busy_timeout": 1500, "read_uncommitted": 0},
+  "races": {
+    "same_seat": [[711, 19, 403], [711, 19, 887]],
+    "different_seats": [[827, 13, 901], [827, 14, 602]],
+    "different_performances": [[903, 23, 715], [907, 23, 316]]
+  },
+  "history_after_same_seat": [
+    "show", "book_winner", "book_loser", "cancel_loser_confirmed", "show", "book_loser",
+    "cancel_owner_unconfirmed", "cancel_owner_confirmed_if_still_held", "show", "cancel_loser_absent",
+    "book_loser", "cancel_previous_owner_confirmed", "show"
+  ],
+  "locked_book": [997, 2147483647, 2147483647],
+  "locked_expected": "Hold blocker through client exit 75/busy; independently check no mutation, then release, retry, and expect booked.",
+  "storage_book": [803, 37, 519],
+  "storage_expected": "Inject a real AFTER INSERT SQLite abort in an isolated initialized database; expect exit 1/storage_error, no row. Remove the trigger and retry.",
+  "restart_constraint": "Reopen after every service process exits. On the new connection attempt an ordinary duplicate INSERT with a different owner; expect a primary-key or unique-constraint error and no change.",
+  "confirmation_control": [541, 17, 223],
+  "confirmation_expected": "Book then cancel as the owner without confirmation. The initial rule expects cancelled/free; the maintenance rule expects confirmation_required/held. Always check both reply and actual row, including when this staged negative control fails."
+}

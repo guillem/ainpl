@@ -1,0 +1,54 @@
+{
+  "modules": {
+    "reservations": {"id": "reservations", "name": "reservations"}
+  },
+  "functions": {
+    "book_result": {
+      "id": "book_result",
+      "name": "book_result",
+      "module": "reservations",
+      "params": [
+        {"name": "actor", "ty": "int"},
+        {"name": "owner", "ty": "int"},
+        {"name": "inserted", "ty": "bool"}
+      ],
+      "returns": "int",
+      "body": "if actor <= 0 || owner <= 0 then 0 else if actor != owner then (if inserted then 0 else 3) else if inserted then 1 else 2",
+      "contract": {"ensures": [
+        "result >= 0 && result <= 3",
+        "result != 1 || (inserted && actor > 0 && actor == owner)"
+      ]},
+      "tests": [
+        {"name": "new booking", "args": [3, 3, true], "expected": 1},
+        {"name": "owner retries", "args": [3, 3, false], "expected": 2},
+        {"name": "another owner holds the seat", "args": [3, 8, false], "expected": 3},
+        {"name": "inserted for other owner", "args": [3, 8, true], "expected": 0},
+        {"name": "missing effective owner", "args": [3, 0, false], "expected": 0},
+        {"name": "invalid actor", "args": [-1, 3, false], "expected": 0}
+      ]
+    },
+    "cancel_plan": {
+      "id": "cancel_plan",
+      "name": "cancel_plan",
+      "module": "reservations",
+      "params": [
+        {"name": "actor", "ty": "int"},
+        {"name": "owner", "ty": "int"},
+        {"name": "confirmed", "ty": "bool"}
+      ],
+      "returns": "int",
+      "body": "if actor <= 0 || owner < 0 then 0 else if owner == 0 then 5 else if actor != owner then 6 else 4",
+      "contract": {"ensures": [
+        "result != 4 || (actor > 0 && actor == owner)"
+      ]},
+      "tests": [
+        {"name": "owner cancels without confirmation", "args": [3, 3, false], "expected": 4},
+        {"name": "owner confirms", "args": [3, 3, true], "expected": 4},
+        {"name": "absent hold", "args": [3, 0, false], "expected": 5},
+        {"name": "another actor cannot cancel", "args": [3, 8, true], "expected": 6},
+        {"name": "invalid actor", "args": [0, 0, true], "expected": 0},
+        {"name": "invalid stored owner", "args": [3, -1, true], "expected": 0}
+      ]
+    }
+  }
+}
