@@ -58,3 +58,10 @@ jobs:
         run: |
           python3 -I -B benchmarks/protected_tier/python_gate_test.py
           python3 -B benchmarks/protected_tier/compare.py --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --z3 "$AINPL_Z3"
+      - name: Replay the signed 90 to 95 transition with archived public decisions
+        if: matrix.os == 'ubuntu-24.04'
+        env:
+          AINPL_Z3: ${{ runner.temp }}/ainpl-z3/bin/z3
+        run: |
+          python3 -I -B benchmarks/protected_tier/python_approval_test.py
+          python3 -B benchmarks/tier_approval/run.py replay --out "$RUNNER_TEMP/tier-approval" --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --z3 "$AINPL_Z3"
