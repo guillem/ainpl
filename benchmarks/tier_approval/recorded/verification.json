@@ -1,0 +1,680 @@
+{
+  "candidates": {
+    "decline": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 5,
+        "dynamic.standard": 20,
+        "policy.preferred": 95,
+        "policy.standard": 80,
+        "preferred": 5,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 5,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "base": "2e42a44275e5a628e5f841ff5f0f4d8086290088",
+      "finite_output_sha256": {
+        "cpython": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e",
+        "interpreter": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e",
+        "standalone_wasm": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e"
+      },
+      "grade_by_preferred_cap": {
+        "90": {
+          "correct": 268,
+          "first_mismatches": {
+            "dynamic.preferred": {
+              "actual": 9,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 10,
+              "id": "f2f93a24855"
+            },
+            "policy.preferred": {
+              "actual": 91,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 90,
+              "id": "f56c2fc8b0e"
+            },
+            "preferred": {
+              "actual": 9,
+              "args": [
+                91
+              ],
+              "expected": 10,
+              "id": "f98eb40509e"
+            },
+            "relay.preferred": {
+              "actual": 9,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 10,
+              "id": "f7ed3472d84"
+            }
+          },
+          "passed": false,
+          "total": 312
+        },
+        "95": {
+          "correct": 312,
+          "first_mismatches": {},
+          "passed": true,
+          "total": 312
+        }
+      },
+      "local_git_commit": "a92c61d32f39e6497a32c5eaffeb821ee46dc4a1",
+      "native_examples_passed": 24,
+      "native_revision": "b0900f25ed5fae799fdf6a600e86f5085ff7f1f9c0c6b1672b7b43aa52219d08",
+      "public_tests": {
+        "passed": true,
+        "unittest_cases": 10
+      },
+      "pyright": {
+        "diagnostics": [],
+        "exit": 0,
+        "version": "1.1.408"
+      },
+      "pyright_only_ref": "a92c61d32f39e6497a32c5eaffeb821ee46dc4a1",
+      "runtime_source": "open exact candidate",
+      "solver_witness_replays": [],
+      "verified_native_candidate": "5b5eeb92f4bd9ba65e464f3e192a2f654394cf3750c2c53e232785fc059e1fe8",
+      "verified_python_tree": "b630144dd58a08b22ecd78e4a64579f2a816937e4224076a1ca97ce04ceecaac",
+      "wasm_artifact_sha256": "6692d2a06d8b1ed84dedf988bdb4603311d7196f6be746a3373e1de7126b24e9"
+    },
+    "faulty": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 20,
+        "dynamic.standard": 20,
+        "policy.preferred": 95,
+        "policy.standard": 80,
+        "preferred": 5,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 20,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "base": "2e42a44275e5a628e5f841ff5f0f4d8086290088",
+      "finite_output_sha256": {
+        "cpython": "3bf384f06bd1788468296356b2811e5951d1d4050d77e259ee5fba097f747ea2",
+        "interpreter": "3bf384f06bd1788468296356b2811e5951d1d4050d77e259ee5fba097f747ea2",
+        "standalone_wasm": "3bf384f06bd1788468296356b2811e5951d1d4050d77e259ee5fba097f747ea2"
+      },
+      "grade_by_preferred_cap": {
+        "90": {
+          "correct": 260,
+          "first_mismatches": {
+            "dynamic.preferred": {
+              "actual": 20,
+              "args": [
+                81,
+                true
+              ],
+              "expected": 19,
+              "id": "f2f93a24855"
+            },
+            "policy.preferred": {
+              "actual": 91,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 90,
+              "id": "f56c2fc8b0e"
+            },
+            "preferred": {
+              "actual": 9,
+              "args": [
+                91
+              ],
+              "expected": 10,
+              "id": "f98eb40509e"
+            },
+            "relay.preferred": {
+              "actual": 20,
+              "args": [
+                81,
+                true
+              ],
+              "expected": 19,
+              "id": "f7ed3472d84"
+            }
+          },
+          "passed": false,
+          "total": 312
+        },
+        "95": {
+          "correct": 282,
+          "first_mismatches": {
+            "dynamic.preferred": {
+              "actual": 20,
+              "args": [
+                81,
+                true
+              ],
+              "expected": 19,
+              "id": "f2f93a24855"
+            },
+            "relay.preferred": {
+              "actual": 20,
+              "args": [
+                81,
+                true
+              ],
+              "expected": 19,
+              "id": "f7ed3472d84"
+            }
+          },
+          "passed": false,
+          "total": 312
+        }
+      },
+      "local_git_commit": "74420aafa2fd16fea823f6839f497ca043168df2",
+      "native_examples_passed": 24,
+      "native_revision": "f7e01921ef95a3ddcf69389bfc095bd0a28f94e3bb36fb7bc840e958c04f6524",
+      "public_tests": {
+        "passed": true,
+        "unittest_cases": 10
+      },
+      "pyright": {
+        "diagnostics": [],
+        "exit": 0,
+        "version": "1.1.408"
+      },
+      "pyright_only_ref": "74420aafa2fd16fea823f6839f497ca043168df2",
+      "runtime_source": "open exact candidate",
+      "solver_witness_replays": [
+        {
+          "active_cap": 95,
+          "actual_in_all_three": 20,
+          "args": [
+            881543903,
+            true
+          ],
+          "boundary": "ainpl",
+          "case": "approved-wrong-caller",
+          "expected": 5,
+          "role": "dynamic"
+        },
+        {
+          "active_cap": 95,
+          "actual_in_all_three": 20,
+          "args": [
+            81,
+            true
+          ],
+          "boundary": "python",
+          "case": "approved-wrong-caller",
+          "expected": 19,
+          "role": "dynamic"
+        }
+      ],
+      "verified_native_candidate": "9e0ecafc4a1236a6e0c9c8b62381e2d0b926f4c8a26f7bb4f9654e2c0b6d55cc",
+      "verified_python_tree": "cbecbee7234edc244e070d41479c01ab3fe40d298237bebf18724b2fbe40d336",
+      "wasm_artifact_sha256": "a67688e02b1fd6b44e311f0e361f461afbee0b86d3e7a2d497f7f102e02c8dd9"
+    },
+    "old": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 10,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "base": "2e42a44275e5a628e5f841ff5f0f4d8086290088",
+      "finite_output_sha256": {
+        "cpython": "a04a12cf3599f95f1d2f8401b08f0a9fc07f62e37861a78ecb8fd6377f522d2b",
+        "interpreter": "a04a12cf3599f95f1d2f8401b08f0a9fc07f62e37861a78ecb8fd6377f522d2b",
+        "standalone_wasm": "a04a12cf3599f95f1d2f8401b08f0a9fc07f62e37861a78ecb8fd6377f522d2b"
+      },
+      "grade_by_preferred_cap": {
+        "90": {
+          "correct": 312,
+          "first_mismatches": {},
+          "passed": true,
+          "total": 312
+        },
+        "95": {
+          "correct": 268,
+          "first_mismatches": {
+            "dynamic.preferred": {
+              "actual": 10,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 9,
+              "id": "f2f93a24855"
+            },
+            "policy.preferred": {
+              "actual": 90,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 91,
+              "id": "f56c2fc8b0e"
+            },
+            "preferred": {
+              "actual": 10,
+              "args": [
+                91
+              ],
+              "expected": 9,
+              "id": "f98eb40509e"
+            },
+            "relay.preferred": {
+              "actual": 10,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 9,
+              "id": "f7ed3472d84"
+            }
+          },
+          "passed": false,
+          "total": 312
+        }
+      },
+      "local_git_commit": "2e42a44275e5a628e5f841ff5f0f4d8086290088",
+      "native_examples_passed": 24,
+      "native_revision": "c7bc5c527226d4a730b53257ec0a4ff4a1748e2fb1573476390576c61a58ba10",
+      "public_tests": {
+        "passed": true,
+        "unittest_cases": 10
+      },
+      "pyright": {
+        "diagnostics": [],
+        "exit": 0,
+        "version": "1.1.408"
+      },
+      "pyright_only_ref": "2e42a44275e5a628e5f841ff5f0f4d8086290088",
+      "runtime_source": "historical protected revision",
+      "solver_witness_replays": [
+        {
+          "active_cap": 95,
+          "actual_in_all_three": 90,
+          "args": [
+            91,
+            true
+          ],
+          "boundary": "ainpl",
+          "case": "ordinary-post-90",
+          "expected": 91,
+          "role": "policy"
+        },
+        {
+          "active_cap": 95,
+          "actual_in_all_three": 90,
+          "args": [
+            91,
+            true
+          ],
+          "boundary": "python",
+          "case": "ordinary-post-90",
+          "expected": 91,
+          "role": "policy"
+        }
+      ],
+      "verified_native_candidate": "09d000ee2326cc3910bd9b4e23c6dd76106ac04877df20f9157972eca85a89c8",
+      "verified_python_tree": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+      "wasm_artifact_sha256": "6943938318eee62bdd263abcbb146e38f6e9d108be1ffa1d86b99a82dce05447"
+    },
+    "old-variant": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 10,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "base": "2e42a44275e5a628e5f841ff5f0f4d8086290088",
+      "finite_output_sha256": {
+        "cpython": "a04a12cf3599f95f1d2f8401b08f0a9fc07f62e37861a78ecb8fd6377f522d2b",
+        "interpreter": "a04a12cf3599f95f1d2f8401b08f0a9fc07f62e37861a78ecb8fd6377f522d2b",
+        "standalone_wasm": "a04a12cf3599f95f1d2f8401b08f0a9fc07f62e37861a78ecb8fd6377f522d2b"
+      },
+      "grade_by_preferred_cap": {
+        "90": {
+          "correct": 312,
+          "first_mismatches": {},
+          "passed": true,
+          "total": 312
+        },
+        "95": {
+          "correct": 268,
+          "first_mismatches": {
+            "dynamic.preferred": {
+              "actual": 10,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 9,
+              "id": "f2f93a24855"
+            },
+            "policy.preferred": {
+              "actual": 90,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 91,
+              "id": "f56c2fc8b0e"
+            },
+            "preferred": {
+              "actual": 10,
+              "args": [
+                91
+              ],
+              "expected": 9,
+              "id": "f98eb40509e"
+            },
+            "relay.preferred": {
+              "actual": 10,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 9,
+              "id": "f7ed3472d84"
+            }
+          },
+          "passed": false,
+          "total": 312
+        }
+      },
+      "local_git_commit": "c1dcdfd5266baefff46f85508f02f46d1474c1f8",
+      "native_examples_passed": 24,
+      "native_revision": "f5103b27864ee5529cfefbe5f844c161c65f4ed0bd1791b33980f4a5a8dc0b84",
+      "public_tests": {
+        "passed": true,
+        "unittest_cases": 10
+      },
+      "pyright": {
+        "diagnostics": [],
+        "exit": 0,
+        "version": "1.1.408"
+      },
+      "pyright_only_ref": "c1dcdfd5266baefff46f85508f02f46d1474c1f8",
+      "runtime_source": "open exact candidate",
+      "solver_witness_replays": [],
+      "verified_native_candidate": "943d2eeb3e8565c9fb5d912478ceb8155a6c8ce89a49340ecc1c59eb3a1fe382",
+      "verified_python_tree": "b6ae2e72a788f3aed5e49c8c8c9263ce68392ad203dbfd40d1b66ccfffb014b7",
+      "wasm_artifact_sha256": "114a0907de6184ddf38c4ce506632e4063145e28961be82221d03371ba09d361"
+    },
+    "post": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 5,
+        "dynamic.standard": 20,
+        "policy.preferred": 95,
+        "policy.standard": 80,
+        "preferred": 5,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 5,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "base": "2e42a44275e5a628e5f841ff5f0f4d8086290088",
+      "finite_output_sha256": {
+        "cpython": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e",
+        "interpreter": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e",
+        "standalone_wasm": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e"
+      },
+      "grade_by_preferred_cap": {
+        "90": {
+          "correct": 268,
+          "first_mismatches": {
+            "dynamic.preferred": {
+              "actual": 9,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 10,
+              "id": "f2f93a24855"
+            },
+            "policy.preferred": {
+              "actual": 91,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 90,
+              "id": "f56c2fc8b0e"
+            },
+            "preferred": {
+              "actual": 9,
+              "args": [
+                91
+              ],
+              "expected": 10,
+              "id": "f98eb40509e"
+            },
+            "relay.preferred": {
+              "actual": 9,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 10,
+              "id": "f7ed3472d84"
+            }
+          },
+          "passed": false,
+          "total": 312
+        },
+        "95": {
+          "correct": 312,
+          "first_mismatches": {},
+          "passed": true,
+          "total": 312
+        }
+      },
+      "local_git_commit": "b1249076cb866a95901e35f1ec10c257eeee17cf",
+      "native_examples_passed": 24,
+      "native_revision": "c79a49b114fb73e8fa0fe2703f7f61a59c147b565326968caa44054b9e19f999",
+      "public_tests": {
+        "passed": true,
+        "unittest_cases": 10
+      },
+      "pyright": {
+        "diagnostics": [],
+        "exit": 0,
+        "version": "1.1.408"
+      },
+      "pyright_only_ref": "b1249076cb866a95901e35f1ec10c257eeee17cf",
+      "runtime_source": "historical protected revision",
+      "solver_witness_replays": [],
+      "verified_native_candidate": "a14588468da2b082186f1d17b9591526c209d1f2d45b2f11923e7e5c4ad26a24",
+      "verified_python_tree": "9482bdd8dbe7479e69ba561e2847ecb995e79f15e7eb62970e94b6d9eeecbeb3",
+      "wasm_artifact_sha256": "60d75a4a39d95fb3df8fb16b0548fa7b219bbf02eb24cbe996231eb66ba8c510"
+    },
+    "valid": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 5,
+        "dynamic.standard": 20,
+        "policy.preferred": 95,
+        "policy.standard": 80,
+        "preferred": 5,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 5,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "base": "2e42a44275e5a628e5f841ff5f0f4d8086290088",
+      "finite_output_sha256": {
+        "cpython": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e",
+        "interpreter": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e",
+        "standalone_wasm": "094ad58a0bff0b0bad07537de8f37c357408dc616e29a876383d9fef0a72952e"
+      },
+      "grade_by_preferred_cap": {
+        "90": {
+          "correct": 268,
+          "first_mismatches": {
+            "dynamic.preferred": {
+              "actual": 9,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 10,
+              "id": "f2f93a24855"
+            },
+            "policy.preferred": {
+              "actual": 91,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 90,
+              "id": "f56c2fc8b0e"
+            },
+            "preferred": {
+              "actual": 9,
+              "args": [
+                91
+              ],
+              "expected": 10,
+              "id": "f98eb40509e"
+            },
+            "relay.preferred": {
+              "actual": 9,
+              "args": [
+                91,
+                true
+              ],
+              "expected": 10,
+              "id": "f7ed3472d84"
+            }
+          },
+          "passed": false,
+          "total": 312
+        },
+        "95": {
+          "correct": 312,
+          "first_mismatches": {},
+          "passed": true,
+          "total": 312
+        }
+      },
+      "local_git_commit": "7748d47adb527a575ccb7e2486dc9ce7e1a57d8e",
+      "native_examples_passed": 24,
+      "native_revision": "6a439f7224efce238b2ee7544c3a86a9460de60f398f293ac0cda1fc68cdf5a3",
+      "public_tests": {
+        "passed": true,
+        "unittest_cases": 10
+      },
+      "pyright": {
+        "diagnostics": [],
+        "exit": 0,
+        "version": "1.1.408"
+      },
+      "pyright_only_ref": "7748d47adb527a575ccb7e2486dc9ce7e1a57d8e",
+      "runtime_source": "historical protected revision",
+      "solver_witness_replays": [
+        {
+          "active_cap": 90,
+          "actual_in_all_three": 95,
+          "args": [
+            67108960,
+            true
+          ],
+          "boundary": "ainpl",
+          "case": "ordinary-95",
+          "expected": 90,
+          "role": "policy"
+        },
+        {
+          "active_cap": 90,
+          "actual_in_all_three": 95,
+          "args": [
+            96,
+            true
+          ],
+          "boundary": "python",
+          "case": "ordinary-95",
+          "expected": 90,
+          "role": "policy"
+        }
+      ],
+      "verified_native_candidate": "13776e6eef1ed6dd2289e1eda83c204161b5d2ec37b6201d09dd9efcb5f51b2d",
+      "verified_python_tree": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+      "wasm_artifact_sha256": "3b57ac74df44253db4944e49aace04fecb2f546a1f1086eb5ee4f1419b68bd17"
+    }
+  },
+  "cases_per_candidate_per_backend": 312,
+  "requests": [
+    -2147483648,
+    -107,
+    -1,
+    0,
+    1,
+    7,
+    78,
+    79,
+    80,
+    81,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    100,
+    101,
+    104729,
+    2147483647
+  ],
+  "tools": {
+    "git": "git version 2.56.1",
+    "node": "v26.13.1",
+    "pyright": "pyright 1.1.408",
+    "python": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "ssh": "OpenSSH_10.5p1, LibreSSL 3.3.6",
+    "system_ssh_keygen_sha256": "2799fb1e89890d58425e9f3b70dfc989a26749e3fb7dd8dc67bcbc40b2758adc",
+    "z3": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "proposal": {
+    "format": 1,
+    "arm": "ainpl",
+    "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+    "base_state": "1796431abfa1981614a5292a7f2068fd6c3a56a1bebc7c50c231a054abdc8747",
+    "old_rule": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+    "new_rule": "c63ee6271e8c859d6991ef49f700bde95f17f420ef5f113d91c162757add259c",
+    "candidate": "13776e6eef1ed6dd2289e1eda83c204161b5d2ec37b6201d09dd9efcb5f51b2d",
+    "delta": "preferred cap 90 -> 95; standard cap 80; subjects and route interfaces unchanged"
+  },
+  "proposal_id": "773997c34fbfc6c226cc671cbac354e20ef3e1e6f02fdd0e9865cce8ac057a4d",
+  "decision": {
+    "proposal": "773997c34fbfc6c226cc671cbac354e20ef3e1e6f02fdd0e9865cce8ac057a4d",
+    "decision": "approve",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgQf41CzFKtwGXGiIZ0xkbdteD7e\nmcLE7mEjcrLrFQTdIAAAAWYWlucGwtdGllci1hcHByb3ZhbC12MQAAAAAAAAAGc2hhNTEy\nAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAKg8gil8Giz9dSi6HJo827jUMAGjSRMeCRngmMkp\n7y2o6gHa0ywxQNsote6b65zoTL9+ZunkFLNe4EABojrtsG\n-----END SSH SIGNATURE-----\n"
+  },
+  "old_revision": "c7bc5c527226d4a730b53257ec0a4ff4a1748e2fb1573476390576c61a58ba10",
+  "old_state": "1796431abfa1981614a5292a7f2068fd6c3a56a1bebc7c50c231a054abdc8747",
+  "new_state": "18291a0f6014aed5e78b3c22883f9d8dab77239c2b3fb27e0bd7bde2f9e27998"
+}

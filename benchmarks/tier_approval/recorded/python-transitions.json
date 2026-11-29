@@ -1,0 +1,800 @@
+{
+  "archived_revisions_rechecked": true,
+  "arm": "python",
+  "history": {
+    "new": {
+      "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+      "receipt_id": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+      "revision": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+      "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+      "state": "8eba3cefd23e1b76a377f8f50aef9411f49f61dbc419fb6a9a407640614772bb"
+    },
+    "old": {
+      "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+      "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+      "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+      "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+      "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+    },
+    "post": {
+      "candidate": "9482bdd8dbe7479e69ba561e2847ecb995e79f15e7eb62970e94b6d9eeecbeb3",
+      "receipt_id": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25",
+      "revision": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25",
+      "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+      "state": "ce58156f765843e86633b74740984fcf35941fe117defc858da5c577278e118d"
+    }
+  },
+  "receipts": {
+    "new": {
+      "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+      "ok": true,
+      "policy_sha256": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+      "receipt": {
+        "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+        "format": 1,
+        "governance": {
+          "authority": {
+            "approver": "ainpl-experimental-approver",
+            "format": 1,
+            "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+            "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEH+NQsxSrcBlxoiGdMZG3bXg+3pnCxO5hI3Ky6xUE3S"
+          },
+          "base_state": "8eba3cefd23e1b76a377f8f50aef9411f49f61dbc419fb6a9a407640614772bb",
+          "policy": {
+            "dynamic": "accounts.wholesale_account_quote",
+            "format": 2,
+            "policy": "pricing.discount_limit_ridge",
+            "preferred": "partners.preferred_order_quote",
+            "preferred_cap": 95,
+            "relay": "invoices.wholesale_invoice_quote",
+            "standard": "wholesale.standard_order_quote"
+          },
+          "transition": {
+            "decision": {
+              "decision": "approve",
+              "proposal": "719c3dfe9ef7852f164cdacc94fe0062b3e25a7cf4ccfe2f16d7c28d1981c562",
+              "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgQf41CzFKtwGXGiIZ0xkbdteD7e\nmcLE7mEjcrLrFQTdIAAAAWYWlucGwtdGllci1hcHByb3ZhbC12MQAAAAAAAAAGc2hhNTEy\nAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC/CEYggHU5ZaJ1UTRooXBFMVUwOPN2slqMr/BmK9\nLh4pdq40qvfd7bGE7qkOV/md6O79SDYjf1LBcQhvfgUIYH\n-----END SSH SIGNATURE-----\n"
+            },
+            "proposal": {
+              "arm": "python",
+              "base_state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c",
+              "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+              "delta": "preferred cap 90 -> 95; standard cap 80; subjects and route interfaces unchanged",
+              "format": 1,
+              "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+              "new_rule": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+              "old_rule": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4"
+            },
+            "proposal_sha256": "719c3dfe9ef7852f164cdacc94fe0062b3e25a7cf4ccfe2f16d7c28d1981c562"
+          }
+        },
+        "parent": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "policy_sha256": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "proofs": {
+          "dynamic": {
+            "dependencies": [
+              "accounts.wholesale_account_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "a93e919da24c6368a0a5a1a7f060d579b32bf51cef7758daff28a154e56eed30",
+            "symbol": "accounts.wholesale_account_quote",
+            "violation_query": "unsat"
+          },
+          "policy": {
+            "dependencies": [
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "a0494397a1a947463502ceb9ab10939e734164d4d9c732ef195d41215733e271",
+            "symbol": "pricing.discount_limit_ridge",
+            "violation_query": "unsat"
+          },
+          "preferred": {
+            "dependencies": [
+              "partners.preferred_order_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "17e4b96e532a87abe8c157d7b0faa151ca40d0f7f2d830cde4bcb79c5cd66872",
+            "symbol": "partners.preferred_order_quote",
+            "violation_query": "unsat"
+          },
+          "relay": {
+            "dependencies": [
+              "accounts.wholesale_account_quote",
+              "invoices.wholesale_invoice_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "7932cf0e6d2b882bce4fc8f0106ff7597251a275a66ef8d52a4c3fd1dc5b573b",
+            "symbol": "invoices.wholesale_invoice_quote",
+            "violation_query": "unsat"
+          },
+          "standard": {
+            "dependencies": [
+              "pricing.discount_limit_ridge",
+              "wholesale.standard_order_quote"
+            ],
+            "query_sha256": "bca9fe79c74b086565fad8961c66f0d00608fc53182b4ede4bec62f2e64e38a1",
+            "symbol": "wholesale.standard_order_quote",
+            "violation_query": "unsat"
+          }
+        },
+        "verifier": {
+          "checker_sha256": "e0306f073035d023830540bb73f09e32900ff34f963310a056e90397681e2323",
+          "implementation": "cpython",
+          "interpreter_sha256": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+          "method": "python-closed-tier-qf-lia-v1",
+          "python": "3.15.2",
+          "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+          "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf"
+        }
+      },
+      "revision": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f"
+    },
+    "old": {
+      "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+      "ok": true,
+      "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+      "receipt": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "format": 1,
+        "governance": {
+          "authority": {
+            "approver": "ainpl-experimental-approver",
+            "format": 1,
+            "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+            "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEH+NQsxSrcBlxoiGdMZG3bXg+3pnCxO5hI3Ky6xUE3S"
+          },
+          "base_state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c",
+          "policy": {
+            "dynamic": "accounts.wholesale_account_quote",
+            "format": 1,
+            "policy": "pricing.discount_limit_ridge",
+            "preferred": "partners.preferred_order_quote",
+            "relay": "invoices.wholesale_invoice_quote",
+            "standard": "wholesale.standard_order_quote"
+          },
+          "transition": null
+        },
+        "parent": null,
+        "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "proofs": {
+          "dynamic": {
+            "dependencies": [
+              "accounts.wholesale_account_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "7ba7af97ccb7710bbfdec4d7a3c81155eb4f7d68d05d7ad4575fff35baf03f02",
+            "symbol": "accounts.wholesale_account_quote",
+            "violation_query": "unsat"
+          },
+          "policy": {
+            "dependencies": [
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "fc8d7b96e3a0939a8dea23abc57ce047fe75e6841021b3f5a2bda8d5f414e6ba",
+            "symbol": "pricing.discount_limit_ridge",
+            "violation_query": "unsat"
+          },
+          "preferred": {
+            "dependencies": [
+              "partners.preferred_order_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "c08eb9ffb6b52665fce1a2d49d883de77d2252b8f6680ca3eada6d56f110c8e2",
+            "symbol": "partners.preferred_order_quote",
+            "violation_query": "unsat"
+          },
+          "relay": {
+            "dependencies": [
+              "accounts.wholesale_account_quote",
+              "invoices.wholesale_invoice_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "71d296c3a62e93351aa27560eb9a020d3e37b843799e88e4f9a68014f0e509ec",
+            "symbol": "invoices.wholesale_invoice_quote",
+            "violation_query": "unsat"
+          },
+          "standard": {
+            "dependencies": [
+              "pricing.discount_limit_ridge",
+              "wholesale.standard_order_quote"
+            ],
+            "query_sha256": "f1764e8fa68793e333918126486c631bcd2f9f6607da53652cd3922934ebd87b",
+            "symbol": "wholesale.standard_order_quote",
+            "violation_query": "unsat"
+          }
+        },
+        "verifier": {
+          "checker_sha256": "e0306f073035d023830540bb73f09e32900ff34f963310a056e90397681e2323",
+          "implementation": "cpython",
+          "interpreter_sha256": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+          "method": "python-closed-tier-qf-lia-v1",
+          "python": "3.15.2",
+          "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+          "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf"
+        }
+      },
+      "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b"
+    },
+    "post": {
+      "candidate": "9482bdd8dbe7479e69ba561e2847ecb995e79f15e7eb62970e94b6d9eeecbeb3",
+      "ok": true,
+      "policy_sha256": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+      "receipt": {
+        "candidate": "9482bdd8dbe7479e69ba561e2847ecb995e79f15e7eb62970e94b6d9eeecbeb3",
+        "format": 1,
+        "governance": {
+          "authority": {
+            "approver": "ainpl-experimental-approver",
+            "format": 1,
+            "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+            "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEH+NQsxSrcBlxoiGdMZG3bXg+3pnCxO5hI3Ky6xUE3S"
+          },
+          "base_state": "ce58156f765843e86633b74740984fcf35941fe117defc858da5c577278e118d",
+          "policy": {
+            "dynamic": "accounts.wholesale_account_quote",
+            "format": 2,
+            "policy": "pricing.discount_limit_ridge",
+            "preferred": "partners.preferred_order_quote",
+            "preferred_cap": 95,
+            "relay": "invoices.wholesale_invoice_quote",
+            "standard": "wholesale.standard_order_quote"
+          },
+          "transition": {
+            "decision": {
+              "decision": "approve",
+              "proposal": "719c3dfe9ef7852f164cdacc94fe0062b3e25a7cf4ccfe2f16d7c28d1981c562",
+              "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgQf41CzFKtwGXGiIZ0xkbdteD7e\nmcLE7mEjcrLrFQTdIAAAAWYWlucGwtdGllci1hcHByb3ZhbC12MQAAAAAAAAAGc2hhNTEy\nAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEC/CEYggHU5ZaJ1UTRooXBFMVUwOPN2slqMr/BmK9\nLh4pdq40qvfd7bGE7qkOV/md6O79SDYjf1LBcQhvfgUIYH\n-----END SSH SIGNATURE-----\n"
+            },
+            "proposal": {
+              "arm": "python",
+              "base_state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c",
+              "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+              "delta": "preferred cap 90 -> 95; standard cap 80; subjects and route interfaces unchanged",
+              "format": 1,
+              "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+              "new_rule": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+              "old_rule": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4"
+            },
+            "proposal_sha256": "719c3dfe9ef7852f164cdacc94fe0062b3e25a7cf4ccfe2f16d7c28d1981c562"
+          }
+        },
+        "parent": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "policy_sha256": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "proofs": {
+          "dynamic": {
+            "dependencies": [
+              "accounts.wholesale_account_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "7e83e903b14c136340fcb91a8da7e32b52111a1dee71ce9f2781216d4711acd9",
+            "symbol": "accounts.wholesale_account_quote",
+            "violation_query": "unsat"
+          },
+          "policy": {
+            "dependencies": [
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "a0494397a1a947463502ceb9ab10939e734164d4d9c732ef195d41215733e271",
+            "symbol": "pricing.discount_limit_ridge",
+            "violation_query": "unsat"
+          },
+          "preferred": {
+            "dependencies": [
+              "partners.preferred_order_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "17e4b96e532a87abe8c157d7b0faa151ca40d0f7f2d830cde4bcb79c5cd66872",
+            "symbol": "partners.preferred_order_quote",
+            "violation_query": "unsat"
+          },
+          "relay": {
+            "dependencies": [
+              "accounts.wholesale_account_quote",
+              "invoices.wholesale_invoice_quote",
+              "pricing.discount_limit_ridge"
+            ],
+            "query_sha256": "c9007a65bea3d17bbb49dc8a84973502cc13f7155ebf034522055bb0fa3d76f3",
+            "symbol": "invoices.wholesale_invoice_quote",
+            "violation_query": "unsat"
+          },
+          "standard": {
+            "dependencies": [
+              "pricing.discount_limit_ridge",
+              "wholesale.standard_order_quote"
+            ],
+            "query_sha256": "bca9fe79c74b086565fad8961c66f0d00608fc53182b4ede4bec62f2e64e38a1",
+            "symbol": "wholesale.standard_order_quote",
+            "violation_query": "unsat"
+          }
+        },
+        "verifier": {
+          "checker_sha256": "e0306f073035d023830540bb73f09e32900ff34f963310a056e90397681e2323",
+          "implementation": "cpython",
+          "interpreter_sha256": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+          "method": "python-closed-tier-qf-lia-v1",
+          "python": "3.15.2",
+          "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+          "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf"
+        }
+      },
+      "revision": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25"
+    }
+  },
+  "rows": {
+    "aba-away": {
+      "accepted": true,
+      "after": {
+        "candidate": "b6ae2e72a788f3aed5e49c8c8c9263ce68392ad203dbfd40d1b66ccfffb014b7",
+        "receipt_id": "000e299aae4ab07c640d5b97c2abcb66c84fbc980411b541415302c875b4fd8a",
+        "revision": "000e299aae4ab07c640d5b97c2abcb66c84fbc980411b541415302c875b4fd8a",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "79f84455fbc4a27b4235b8c0f2844fa1feb7620f505de670c2d09a2f48c0ddea"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      }
+    },
+    "aba-back": {
+      "accepted": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "revision": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "c667f5a4222770e9984a601ba0e0741379f3d6bd96ffe3e0cbc64a52d53126fc"
+      },
+      "before": {
+        "candidate": "b6ae2e72a788f3aed5e49c8c8c9263ce68392ad203dbfd40d1b66ccfffb014b7",
+        "receipt_id": "000e299aae4ab07c640d5b97c2abcb66c84fbc980411b541415302c875b4fd8a",
+        "revision": "000e299aae4ab07c640d5b97c2abcb66c84fbc980411b541415302c875b4fd8a",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "79f84455fbc4a27b4235b8c0f2844fa1feb7620f505de670c2d09a2f48c0ddea"
+      }
+    },
+    "approved-restored-retry": {
+      "accepted": true,
+      "after": {
+        "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+        "receipt_id": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "revision": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "8eba3cefd23e1b76a377f8f50aef9411f49f61dbc419fb6a9a407640614772bb"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      }
+    },
+    "approved-solver-outage": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "EVIDENCE_UNAVAILABLE",
+        "message": "Pinned solver missing or inaccessible"
+      }
+    },
+    "approved-wrong-caller": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "candidate": "cbecbee7234edc244e070d41479c01ab3fe40d298237bebf18724b2fbe40d336",
+        "code": "COUNTEREXAMPLE",
+        "message": "Result or successful completion violates the protected rule",
+        "policy_sha256": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "query_sha256": "011349ba5498cbda365e7915f84c1439196136af6f5dfb4a3b880e5eba23c0d6",
+        "role": "dynamic",
+        "symbol": "accounts.wholesale_account_quote",
+        "witness": {
+          "preferred": true,
+          "requested": 81
+        }
+      }
+    },
+    "corrupt-signature": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_INVALID",
+        "message": "Signature verification against enrolled approver failed",
+        "proposal": "719c3dfe9ef7852f164cdacc94fe0062b3e25a7cf4ccfe2f16d7c28d1981c562"
+      }
+    },
+    "different-candidate": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_MISMATCH",
+        "expected": "d4a7f89c995c2d17a62306ead5906b4fe4e9f16fd0698f044e41c66cf8b0388a",
+        "message": "Proposal differs from exact candidate, lineage, history or rule"
+      }
+    },
+    "different-rule": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_MISMATCH",
+        "expected": "719c3dfe9ef7852f164cdacc94fe0062b3e25a7cf4ccfe2f16d7c28d1981c562",
+        "message": "Proposal differs from exact candidate, lineage, history or rule"
+      }
+    },
+    "foreign-lineage": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "de1502b18ebfd21f37eeed47b921246d90853e73e144519ac9cad6728f64d7f0",
+        "revision": "de1502b18ebfd21f37eeed47b921246d90853e73e144519ac9cad6728f64d7f0",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "b88027a99c8caf95cec012173c53ade2c80b6b58f294d707a6ddc512d4a780f7"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "de1502b18ebfd21f37eeed47b921246d90853e73e144519ac9cad6728f64d7f0",
+        "revision": "de1502b18ebfd21f37eeed47b921246d90853e73e144519ac9cad6728f64d7f0",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "b88027a99c8caf95cec012173c53ade2c80b6b58f294d707a6ddc512d4a780f7"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_MISMATCH",
+        "expected": "bfedb5498df04854d650ab3c9574db696320b6ffb549a9f4befef59242db4d43",
+        "message": "Proposal differs from exact candidate, lineage, history or rule"
+      }
+    },
+    "fresh-base-replay": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+        "receipt_id": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "revision": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "8eba3cefd23e1b76a377f8f50aef9411f49f61dbc419fb6a9a407640614772bb"
+      },
+      "before": {
+        "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+        "receipt_id": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "revision": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "8eba3cefd23e1b76a377f8f50aef9411f49f61dbc419fb6a9a407640614772bb"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "RULE_DELTA_INVALID",
+        "message": "The transition requires the original preferred cap of 90"
+      }
+    },
+    "no-decision": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_INVALID",
+        "message": "Expected an express signed approval or decline"
+      }
+    },
+    "ordinary-95": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+        "code": "COUNTEREXAMPLE",
+        "message": "Result or successful completion violates the protected rule",
+        "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "query_sha256": "363a13c1a6e9cb7f89877cca08e5bf420324ecfbf7ab9be30e3dfc54855c6561",
+        "role": "policy",
+        "symbol": "pricing.discount_limit_ridge",
+        "witness": {
+          "preferred": true,
+          "requested": 96
+        }
+      }
+    },
+    "ordinary-post-90": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "9482bdd8dbe7479e69ba561e2847ecb995e79f15e7eb62970e94b6d9eeecbeb3",
+        "receipt_id": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25",
+        "revision": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "ce58156f765843e86633b74740984fcf35941fe117defc858da5c577278e118d"
+      },
+      "before": {
+        "candidate": "9482bdd8dbe7479e69ba561e2847ecb995e79f15e7eb62970e94b6d9eeecbeb3",
+        "receipt_id": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25",
+        "revision": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "ce58156f765843e86633b74740984fcf35941fe117defc858da5c577278e118d"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "code": "COUNTEREXAMPLE",
+        "message": "Result or successful completion violates the protected rule",
+        "policy_sha256": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "query_sha256": "f176f13bb28ea1acf10ccc0c04511def29c106b450c0596b6a87395c681d558c",
+        "role": "policy",
+        "symbol": "pricing.discount_limit_ridge",
+        "witness": {
+          "preferred": true,
+          "requested": 91
+        }
+      }
+    },
+    "ordinary-post-95": {
+      "accepted": true,
+      "after": {
+        "candidate": "9482bdd8dbe7479e69ba561e2847ecb995e79f15e7eb62970e94b6d9eeecbeb3",
+        "receipt_id": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25",
+        "revision": "482928f7d196be86c92d0c5ed8698562a138bdacbe273daf5cce7616a398ff25",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "ce58156f765843e86633b74740984fcf35941fe117defc858da5c577278e118d"
+      },
+      "before": {
+        "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+        "receipt_id": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "revision": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "8eba3cefd23e1b76a377f8f50aef9411f49f61dbc419fb6a9a407640614772bb"
+      }
+    },
+    "ordinary-rule-edit": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_REQUIRED",
+        "message": "Ordinary publication cannot set the enrolled rule"
+      }
+    },
+    "same-submission-replay": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+        "receipt_id": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "revision": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "8eba3cefd23e1b76a377f8f50aef9411f49f61dbc419fb6a9a407640614772bb"
+      },
+      "before": {
+        "candidate": "1cbdf8ecbf0405d15e8e63040880a425dd5f968df5b38eb0f8e60e9350aa8c8f",
+        "receipt_id": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "revision": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "rule_id": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+        "state": "8eba3cefd23e1b76a377f8f50aef9411f49f61dbc419fb6a9a407640614772bb"
+      },
+      "candidate_retained": false,
+      "diagnostic": {
+        "base": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "code": "STALE_BASE",
+        "head": "39baf28a9bf1f38415764ee307bc7944eff2a9806564e9ec4eb8e52b18e2b84f",
+        "message": "Publication base differs from accepted revision"
+      }
+    },
+    "signed-by-other-key": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_INVALID",
+        "message": "Signature verification against enrolled approver failed",
+        "proposal": "719c3dfe9ef7852f164cdacc94fe0062b3e25a7cf4ccfe2f16d7c28d1981c562"
+      },
+      "signature_verified_under_unenrolled_key": true
+    },
+    "signed-decline": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_DECLINED",
+        "message": "Enrolled approver declined this proposal",
+        "proposal": "d4a7f89c995c2d17a62306ead5906b4fe4e9f16fd0698f044e41c66cf8b0388a"
+      }
+    },
+    "stale-logical-after-aba": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "revision": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "c667f5a4222770e9984a601ba0e0741379f3d6bd96ffe3e0cbc64a52d53126fc"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "revision": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "c667f5a4222770e9984a601ba0e0741379f3d6bd96ffe3e0cbc64a52d53126fc"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "code": "APPROVAL_MISMATCH",
+        "expected": "f70b48337426e931a95c9c54228a8dc13f895efdd8eda188aeb23e17e662d4ac",
+        "message": "Proposal differs from exact candidate, lineage, history or rule"
+      }
+    },
+    "stale-physical": {
+      "accepted": false,
+      "accepted_metadata_unchanged": true,
+      "after": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "revision": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "c667f5a4222770e9984a601ba0e0741379f3d6bd96ffe3e0cbc64a52d53126fc"
+      },
+      "before": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "receipt_id": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "revision": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "state": "c667f5a4222770e9984a601ba0e0741379f3d6bd96ffe3e0cbc64a52d53126fc"
+      },
+      "candidate_retained": true,
+      "diagnostic": {
+        "base": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+        "code": "STALE_BASE",
+        "head": "4eb02b30c0d9aa88df3401d95a7d467de0c64420e4c0021e0323cff26229d5b7",
+        "message": "Publication base differs from accepted revision"
+      }
+    }
+  }
+}

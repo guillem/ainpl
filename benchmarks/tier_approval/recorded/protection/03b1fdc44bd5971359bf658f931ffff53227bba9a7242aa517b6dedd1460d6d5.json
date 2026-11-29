@@ -1,0 +1,48 @@
+{
+  "policy": {
+    "format": 2,
+    "policy": "f56c2fc8b0e",
+    "standard": "ff37a14fcfe",
+    "preferred": "f98eb40509e",
+    "dynamic": "f2f93a24855",
+    "relay": "f7ed3472d84",
+    "preferred_cap": 95
+  },
+  "policy_sha256": "c63ee6271e8c859d6991ef49f700bde95f17f420ef5f113d91c162757add259c",
+  "bindings": {
+    "f2f93a24855": {
+      "module_id": "m6cf50f97a1",
+      "module_name": "accounts",
+      "function_name": "wholesale_account_quote"
+    },
+    "f56c2fc8b0e": {
+      "module_id": "mb82042403f",
+      "module_name": "pricing",
+      "function_name": "discount_limit_ridge"
+    },
+    "f7ed3472d84": {
+      "module_id": "me17444ed1d",
+      "module_name": "invoices",
+      "function_name": "wholesale_invoice_quote"
+    },
+    "f98eb40509e": {
+      "module_id": "m3dc95f2ff1",
+      "module_name": "partners",
+      "function_name": "preferred_order_quote"
+    },
+    "ff37a14fcfe": {
+      "module_id": "m5611e74c9b",
+      "module_name": "wholesale",
+      "function_name": "standard_order_quote"
+    }
+  },
+  "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+  "verifier_sha256": "f3c837d81c5f628c345be2f525e7eba657a838ef85def1f8ffa96eb728032a5b",
+  "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+  "authority": {
+    "format": 1,
+    "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+    "approver": "ainpl-experimental-approver",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEH+NQsxSrcBlxoiGdMZG3bXg+3pnCxO5hI3Ky6xUE3S"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "candidate_sha256": "09d000ee2326cc3910bd9b4e23c6dd76106ac04877df20f9157972eca85a89c8",
+  "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+  "trust_sha256": "f869cd3009281d39a488603ca02db1865e4861139237341535246f1d2239d42d",
+  "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+  "verifier_sha256": "f3c837d81c5f628c345be2f525e7eba657a838ef85def1f8ffa96eb728032a5b",
+  "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+  "evidence": {
+    "roots": [
+      {
+        "closure": [
+          "f56c2fc8b0e"
+        ],
+        "entity": "f56c2fc8b0e",
+        "instruction_bound": 43,
+        "query_sha256": "b5a4771ccf1f3f779ea85491222e6a8f42d74fd37f6fcddc02c0e23293a97fe5",
+        "role": "policy",
+        "violation_query": "unsat"
+      },
+      {
+        "closure": [
+          "f56c2fc8b0e",
+          "ff37a14fcfe"
+        ],
+        "entity": "ff37a14fcfe",
+        "instruction_bound": 69,
+        "query_sha256": "abc329dc6f72bdff13dba777461f0cc74ab63cfe1ad945eb3c55c99bf996fd29",
+        "role": "standard",
+        "violation_query": "unsat"
+      },
+      {
+        "closure": [
+          "f56c2fc8b0e",
+          "f98eb40509e"
+        ],
+        "entity": "f98eb40509e",
+        "instruction_bound": 69,
+        "query_sha256": "f38941a5799b012a338a5a9b4f4b3f9a0b3c3ec0b65046627b7d4e879a78e4aa",
+        "role": "preferred",
+        "violation_query": "unsat"
+      },
+      {
+        "closure": [
+          "f2f93a24855",
+          "f56c2fc8b0e"
+        ],
+        "entity": "f2f93a24855",
+        "instruction_bound": 69,
+        "query_sha256": "628185b5441e46ebfbdd43bfd18f2d66b97f45d59e3cc06188c3aa96843c28ab",
+        "role": "dynamic",
+        "violation_query": "unsat"
+      },
+      {
+        "closure": [
+          "f2f93a24855",
+          "f56c2fc8b0e",
+          "f7ed3472d84"
+        ],
+        "entity": "f7ed3472d84",
+        "instruction_bound": 93,
+        "query_sha256": "9ce79e8dca0e639a951b333c72c9ab465c436827f0f9966150ec20a7cb9070ca",
+        "role": "relay",
+        "violation_query": "unsat"
+      }
+    ],
+    "semantics": "total_observable_result",
+    "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf",
+    "status": "proven",
+    "timeout_ms": 5000,
+    "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1"
+  },
+  "governance": {
+    "state": "1796431abfa1981614a5292a7f2068fd6c3a56a1bebc7c50c231a054abdc8747",
+    "transition": null
+  }
+}
