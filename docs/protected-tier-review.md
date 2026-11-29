@@ -53,6 +53,14 @@ npm install --prefix ./target/protection-tools --ignore-scripts --no-audit --no-
 python3 -m pip install --only-binary=:all: --no-deps --target ./target/protection-tools/solver z3-solver==5.4.1.0
 ```
 
+For a source-level review, start with a fresh build directory. The preprovisioned reviewer checkout provides an offline Cargo launcher at `./target/protection-tools/bin/cargo` that uses its installed toolchain and dependency cache. On an ordinary workstation, use `cargo` from PATH. The comparison accepts the rebuilt native binary through `--binary ./target/reviewer-build/debug/ainpl`.
+
+```sh
+./target/protection-tools/bin/cargo build --locked --offline --target-dir ./target/reviewer-build
+AINPL_Z3="$PWD/target/protection-tools/solver/bin/z3" \
+  ./target/protection-tools/bin/cargo test --locked --offline --target-dir ./target/reviewer-build -- --include-ignored
+```
+
 From the repository root, the following command runs both seeds without network or model access. Add `--seed 419 --case dynamic` for just the original wrong-tier bug. With `--out`, choose a new directory.
 
 ```sh

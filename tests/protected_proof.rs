@@ -1,8 +1,10 @@
+#[path = "support/mock_solver.rs"]
+mod mock_solver;
 use ainpl::{
     lang::protected::{TierPolicy, verify},
     model::{Function, Param, Program, Ty},
 };
-use std::{env, fs, os::unix::fs::PermissionsExt, path::PathBuf};
+use std::{env, path::PathBuf};
 
 fn fixture() -> (Program, TierPolicy) {
     let mut program = Program::default();
@@ -129,13 +131,7 @@ fn proof_models_branch_locals_and_signed_wrapping() {
 fn inconclusive_solver_cannot_issue_a_protected_receipt() {
     let (program, policy) = fixture();
     let dir = tempfile::tempdir().unwrap();
-    let solver = dir.path().join("inconclusive");
-    fs::write(
-        &solver,
-        "#!/bin/sh\nif test \"$1\" = -version; then echo test-solver; else echo unknown; fi\n",
-    )
-    .unwrap();
-    fs::set_permissions(&solver, fs::Permissions::from_mode(0o700)).unwrap();
+    let solver = mock_solver::install(dir.path(), "echo unknown");
     let error = verify(&program, &policy, &solver).unwrap_err();
     assert_eq!(error["status"], "unverified");
     assert_eq!(error["reason"], "solver_unknown");

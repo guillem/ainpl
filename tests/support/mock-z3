@@ -1,0 +1,6 @@
+#!/bin/sh
+if test "$1" = "-version"; then
+    echo "Z3 test stub"
+    exit 0
+fi
+exec /bin/sh "$0.body" "$@"

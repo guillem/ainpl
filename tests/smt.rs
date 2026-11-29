@@ -1,3 +1,5 @@
+#[path = "support/mock_solver.rs"]
+mod mock_solver;
 use ainpl::{
     lang::smt,
     model::{Contract, Function, Param, Program, Ty},
@@ -5,7 +7,6 @@ use ainpl::{
 use serde_json::{Value as Json, json};
 use std::{
     env, fs,
-    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
     process::Command,
 };
@@ -121,19 +122,6 @@ fn real_models_replay_in_both_backends_including_signed_overflow() {
     }
 }
 
-fn fake_solver(temp: &Path, body: &str) -> PathBuf {
-    let path = temp.join("mock-z3");
-    fs::write(
-        &path,
-        format!(
-            "#!/bin/sh\nif test \"$1\" = '-version'; then echo 'Z3 test stub'; exit 0; fi\n{body}\n"
-        ),
-    )
-    .unwrap();
-    fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();
-    path
-}
-
 #[test]
 fn incomplete_evidence_never_establishes_a_contract() {
     let p = program(function(
@@ -164,7 +152,7 @@ fn incomplete_evidence_never_establishes_a_contract() {
             "invalid_model",
         ),
     ] {
-        let stub = fake_solver(dir.path(), script);
+        let stub = mock_solver::install(dir.path(), script);
         let r = smt::verify(&p, "test", &stub, timeout).unwrap();
         assert_eq!(r["status"], "unverified", "{r}");
         assert_eq!(r["reason"], reason, "{r}");
