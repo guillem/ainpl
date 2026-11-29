@@ -11,7 +11,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from candidates import candidate, policy
-from python_gate import enroll, load_head, publish
+from python_gate import enroll, load_head, new_verifier, publish, sync_directory
 from python_proof import Rejected, prove
 from tier_review.fixture import write_tree
 
@@ -70,6 +70,49 @@ class ProtectedPythonTests(unittest.TestCase):
         error = self.rejected("COUNTEREXAMPLE", lambda: self.verify(self.files))
         self.assertEqual(error["witness"]["requested"], 104729)
         self.assertEqual(set(self.verify(good)), set(self.policy) - {"format"})
+
+    def test_solver_digest_checked_before_launch(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            changed = Path(scratch) / "changed"
+            changed.write_bytes(b"different executable")
+            with patch("python_gate.subprocess.run") as launch:
+                self.rejected("EVIDENCE_UNAVAILABLE", lambda: new_verifier(changed, "0" * 64))
+            launch.assert_not_called()
+
+    def test_sync_failure_after_visible_publication_names_the_revision(self):
+        if not self.z3:
+            self.skipTest("set AINPL_Z3 for the real solver")
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            sources, store = root / "sources", root / "store"
+            write_tree(sources, self.files)
+            policy_file = root / "policy.json"
+            policy_file.write_text(json.dumps(self.policy))
+
+            def fail_sync_at(directory):
+                def sync(path):
+                    if path == directory:
+                        raise OSError("simulated directory sync failure")
+                    sync_directory(path)
+                return patch("python_gate.sync_directory", side_effect=sync)
+
+            with fail_sync_at(root):
+                outcome = self.rejected("HEAD_DURABILITY_UNKNOWN",
+                                        lambda: enroll(store, sources, policy_file, Path(self.z3)))
+            self.assertIs(outcome["published"], True)
+            base = load_head(store)[0]
+            self.assertEqual(outcome["revision"], base)
+            _, _, good = candidate(419, "equivalent")
+            write_tree(sources, good)
+            with fail_sync_at(store):
+                outcome = self.rejected("HEAD_DURABILITY_UNKNOWN", lambda: publish(store, sources, base))
+                fresh = load_head(store)[0]
+                self.assertNotEqual(fresh, base)
+                self.assertIs(outcome["published"], True)
+                self.assertEqual(outcome["revision"], fresh)
+                noop = self.rejected("HEAD_DURABILITY_UNKNOWN", lambda: publish(store, sources, fresh))
+                self.assertIs(noop["published"], True)
+                self.assertEqual(noop["revision"], fresh)
 
     def test_repair_stale_publication_and_missing_evidence(self):
         if not self.z3:

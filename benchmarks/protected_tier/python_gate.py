@@ -56,9 +56,11 @@ def check_location(source, store):
         raise Rejected("STORE_ERROR", "Source tree and publication store must be separate directories")
 
 
-def new_verifier(z3):
+def new_verifier(z3, expected_solver_sha256=None):
     try:
         solver_digest = digest(z3.read_bytes())
+        if expected_solver_sha256 is not None and solver_digest != expected_solver_sha256:
+            raise Rejected("EVIDENCE_UNAVAILABLE", "Solver executable differs from the enrolled digest")
         resp = subprocess.run([str(z3), "--version"], text=True, capture_output=True, timeout=5, check=True)
     except (OSError, subprocess.SubprocessError) as exc:
         raise Rejected("EVIDENCE_UNAVAILABLE", "Pinned solver missing or inaccessible") from exc
@@ -67,6 +69,7 @@ def new_verifier(z3):
         raise Rejected("EVIDENCE_UNAVAILABLE", "Pinned executable did not identify as Z3")
     return {"method": "python-closed-tier-qf-lia-v1", "python": sys.version.split()[0],
             "implementation": sys.implementation.name,
+            "interpreter_sha256": digest(Path(sys.executable).read_bytes()),
             "checker_sha256": digest(canonical({name: digest((HERE / name).read_bytes())
                                                 for name in ("python_gate.py", "python_proof.py")})),
             "solver_sha256": solver_digest, "solver_version": version}
@@ -80,7 +83,17 @@ def sync_directory(directory):
         os.close(fd)
 
 
-def replace(path, raw):
+def sync_after_rename(directory, published_revision=None):
+    try:
+        sync_directory(directory)
+    except OSError as exc:
+        if published_revision is None:
+            raise
+        raise Rejected("HEAD_DURABILITY_UNKNOWN", "Publication is visible but directory sync failed",
+                       published=True, revision=published_revision) from exc
+
+
+def replace(path, raw, published_revision=None):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
         tmp = Path(f.name)
         try:
@@ -92,7 +105,7 @@ def replace(path, raw):
             raise
     try:
         os.replace(tmp, path)
-        sync_directory(path.parent)
+        sync_after_rename(path.parent, published_revision)
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -161,7 +174,7 @@ def enroll(store, sources, policy_path, z3):
         result = evaluate(directory, source_files(sources), trust, None, None)
         # A concurrent successful enrollment has a nonempty destination, so rename fails.
         os.rename(directory, store)
-        sync_directory(store.parent)
+        sync_after_rename(store.parent, result["revision"])
     return result
 
 
@@ -181,7 +194,8 @@ def evaluate(store, files, trust, parent, current):
     revision = sha_value(receipt)
     immutable(store / "trees" / (candidate + ".json"), canonical(pack(files)))
     immutable(store / "revisions" / (revision + ".json"), canonical(receipt))
-    replace(store / "HEAD", (revision + "\n").encode())
+    # During initial enrollment HEAD is still in a private staging directory.
+    replace(store / "HEAD", (revision + "\n").encode(), revision if current is not None else None)
     return {"ok": True, "revision": revision, "candidate": candidate, "policy_sha256": policy_sha, "receipt": receipt}
 
 
@@ -193,7 +207,7 @@ def publish(store, source, base):
         trust = read_json(store / "trust.json")
         if sha_value(trust["policy"]) != current["policy_sha256"] or trust["verifier"] != current["verifier"]:
             raise Rejected("STORE_ERROR", "Enrolled policy or verifier differs from the accepted revision")
-        if new_verifier(Path(trust["z3"])) != trust["verifier"]:
+        if new_verifier(Path(trust["z3"]), trust["verifier"]["solver_sha256"]) != trust["verifier"]:
             raise Rejected("EVIDENCE_UNAVAILABLE", "Pinned verifier or solver identity changed")
         return evaluate(store, source_files(source), trust, head, current)
 
