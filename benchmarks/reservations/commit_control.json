@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "request": [811, 41, 647],
+  "fault": "Create fixture parent and child tables. A service INSERT triggers a child with the new owner as a missing foreign key, DEFERRABLE INITIALLY DEFERRED. With foreign_keys=ON the INSERT can succeed but COMMIT fails.",
+  "expected": "First independently demonstrate successful INSERT and failing COMMIT in the fixture, then roll back. Submit the same request to the service and require exit 1/storage_error and no reservation or child. Remove the trigger, retry, and expect booked."
+}
