@@ -157,7 +157,7 @@ def executable(command):
 
 def setup(workspace, arm, *, binary=None, program=None, files=None, server=None, pyright=None, tests=None):
     """Build a fresh standalone trial directory without starting its participant clock."""
-    from fixture import program_hash, python_tree_hash, write_tree
+    from cap_review.fixture import program_hash, python_tree_hash, write_tree
     root = Path(workspace).resolve()
     if arm not in ("ainpl", "python") or root == ROOT or ROOT in root.parents:
         raise ValueError("set up a fresh external workspace for arm ainpl or python")
@@ -347,7 +347,7 @@ def python_action(root, config, op, fields):
 
 def snapshot(root, config, state, reason, submission=None, rejection=None):
     """Capture the exact candidate independent of session status. Keep any open draft separate."""
-    from fixture import program_hash, python_tree_hash, read_tree, write_tree
+    from cap_review.fixture import program_hash, python_tree_hash, read_tree, write_tree
     private = root / "private"
     dest = private / "candidate"
     if dest.exists():
@@ -374,13 +374,22 @@ def snapshot(root, config, state, reason, submission=None, rejection=None):
             identity = python_tree_hash(files)
             write_tree(staged / "sources", files)
             manifest.update(candidate_id=identity, identity=identity, base=config["initial_identity"])
+        if config.get("report_transitive"):
+            manifest["transitive"] = (submission or {}).get("transitive", [])
+            if "open_draft" in manifest:
+                manifest["pinned_artifact"] = "open-draft.json"
+                manifest["pinned_identity"] = manifest["open_draft"]["identity"]
+            else:
+                manifest["pinned_artifact"] = "program.json" if config["arm"] == "ainpl" else "sources"
+                manifest["pinned_identity"] = manifest["identity"]
         write_json(staged / "manifest.json", manifest)
         staged.rename(dest)
     return manifest
 
 
 def pin_reply(manifest):
-    return {k: manifest[k] for k in ("submitted", "candidate_id", "identity", "revision", "reason") if k in manifest}
+    return {k: manifest[k] for k in ("submitted", "candidate_id", "identity", "revision", "reason",
+                                     "pinned_artifact", "pinned_identity") if k in manifest}
 
 
 def finish(root, config, state, action):
@@ -388,6 +397,10 @@ def finish(root, config, state, action):
         affected = action.get("affected")
         if not isinstance(affected, list) or any(not isinstance(a, str) for a in affected):
             raise ToolError("INVALID_SUBMISSION", "finish requires an affected array of direct caller handles")
+        if config.get("report_transitive"):
+            indirect = action.get("transitive")
+            if not isinstance(indirect, list) or any(not isinstance(a, str) for a in indirect):
+                raise ToolError("INVALID_SUBMISSION", "finish requires a transitive array of indirect dependent handles")
         if config["arm"] == "ainpl" and state["tx"]:
             native_action(config, state, "commit_transaction", {})
     except ToolError as error:
@@ -419,6 +432,7 @@ def dispatch(workspace, raw):
     private = root / "private"
     with locked(private):
         config = load(private / "config.json")
+        call_limit = config.get("call_limit", CALLS)
         state = load(private / "state.json")
         start = stamp()
         state["seq"] = state.get("seq", 0) + 1
@@ -439,7 +453,7 @@ def dispatch(workspace, raw):
             if elapsed >= SECONDS:
                 raise ToolError("TIME_EXHAUSTED", "The 10-minute work budget expired")
             if op != "finish":
-                if state["calls"] >= CALLS:
+                if state["calls"] >= call_limit:
                     raise ToolError("CALLS_EXHAUSTED", "Use finish to submit within the time budget")
                 state["calls"] += 1
             # Persist reservations before potentially long-running project operations.
@@ -462,7 +476,7 @@ def dispatch(workspace, raw):
             reply = {"ok": False, "error": {"code": "TOOL_ERROR", "message": str(exc)}}
         stop = stamp()
         elapsed_ms = round((stop["monotonic_ns"] - state["start"]["monotonic_ns"]) / 1e6, 3)
-        reply["budget"] = {"calls_used": state["calls"], "calls_left": CALLS - state["calls"],
+        reply["budget"] = {"calls_used": state["calls"], "calls_left": call_limit - state["calls"],
                            "seconds_left": max(0, math.ceil(SECONDS - elapsed_ms / 1000))}
         write_json(private / "state.json", state)
         log(private, {"event": "reply", "seq": seq, **stop, "elapsed_ms": elapsed_ms, "calls": state["calls"], "reply": reply})

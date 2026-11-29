@@ -1,0 +1,3072 @@
+[
+  {
+    "control": "unchanged",
+    "expectations_met": true,
+    "grade": {
+      "arm": "ainpl",
+      "backends_agree": false,
+      "candidate_matches_store": true,
+      "direct": {
+        "expected": [
+          "f2f93a24855",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ],
+        "passed": true,
+        "reported": [
+          "f2f93a24855",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ]
+      },
+      "executable": true,
+      "identity": "1fbb6a11954feab919516052829357138450919bd866b7c5a5639410aac413ae",
+      "identity_matches": true,
+      "interpreter": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": {
+            "error": "EXECUTION_FAILED"
+          },
+          "policy.standard": {
+            "error": "EXECUTION_FAILED"
+          },
+          "preferred": 20,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 269,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f2f93a24855"
+          },
+          "policy.preferred": {
+            "actual": {
+              "error": "EXECUTION_FAILED"
+            },
+            "args": [
+              -2147483648,
+              true
+            ],
+            "expected": 0,
+            "id": "f56c2fc8b0e"
+          },
+          "policy.standard": {
+            "actual": {
+              "error": "EXECUTION_FAILED"
+            },
+            "args": [
+              -2147483648,
+              false
+            ],
+            "expected": 0,
+            "id": "f56c2fc8b0e"
+          },
+          "preferred": {
+            "actual": 20,
+            "args": [
+              81
+            ],
+            "expected": 19,
+            "id": "f98eb40509e"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f7ed3472d84"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 0,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 0,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "revision": "d040d516c92e7d281feb6959041ef5bb583169d8332bbf8ac5ba341ea0ea9417",
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": false,
+        "call_sites": {
+          "f2f93a24855": 1,
+          "f98eb40509e": 1,
+          "ff37a14fcfe": 1
+        },
+        "changed_production": [],
+        "obligations_changed": [
+          "f56c2fc8b0e.tests"
+        ],
+        "original_examples_retained": false,
+        "out_of_scope": [],
+        "signature_ok": false,
+        "target": "f56c2fc8b0e"
+      },
+      "seed": 419,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "f7ed3472d84"
+        ],
+        "passed": true,
+        "reported": [
+          "f7ed3472d84"
+        ]
+      },
+      "validation": {
+        "diagnostics": [],
+        "static": "established",
+        "stored_examples": 24,
+        "valid": true
+      },
+      "wasm": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": 80,
+          "policy.standard": 80,
+          "preferred": 20,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 312,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f2f93a24855"
+          },
+          "policy.preferred": {
+            "actual": 80,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 81,
+            "id": "f56c2fc8b0e"
+          },
+          "preferred": {
+            "actual": 20,
+            "args": [
+              81
+            ],
+            "expected": 19,
+            "id": "f98eb40509e"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f7ed3472d84"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "wasm_artifact": {
+        "bytes": 919,
+        "sha256": "75720e3aa1017a3d079c3f1185611f6037243d72c75221f9c6f9ea8c8852cd1b"
+      }
+    }
+  },
+  {
+    "control": "missed-caller",
+    "expectations_met": true,
+    "grade": {
+      "arm": "ainpl",
+      "candidate_matches_store": true,
+      "direct": {
+        "expected": [
+          "f2f93a24855",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ],
+        "passed": true,
+        "reported": [
+          "f2f93a24855",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ]
+      },
+      "executable": false,
+      "identity": "ab59d920f27c82a1f4edeab192e1688d40d1b2395eb0742b89d92bdb9be9fbe6",
+      "identity_matches": true,
+      "revision": null,
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": false,
+        "call_sites": {
+          "f2f93a24855": 1,
+          "f98eb40509e": 1,
+          "ff37a14fcfe": 1
+        },
+        "changed_production": [
+          "f2f93a24855",
+          "f56c2fc8b0e",
+          "ff37a14fcfe"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "f56c2fc8b0e"
+      },
+      "seed": 419,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "f7ed3472d84"
+        ],
+        "passed": true,
+        "reported": [
+          "f7ed3472d84"
+        ]
+      },
+      "validation": {
+        "diagnostics": [
+          {
+            "actual": "1",
+            "code": "E_ARITY",
+            "entity": "f98eb40509e",
+            "expected": "2",
+            "location": "body@6",
+            "message": "wrong argument count for 'f56c2fc8b0e'",
+            "related": [
+              "f56c2fc8b0e"
+            ],
+            "severity": "error"
+          }
+        ],
+        "static": "failed",
+        "stored_examples": 0,
+        "valid": false
+      }
+    }
+  },
+  {
+    "control": "wrong-tier",
+    "expectations_met": true,
+    "grade": {
+      "arm": "ainpl",
+      "backends_agree": true,
+      "candidate_matches_store": true,
+      "direct": {
+        "expected": [
+          "f2f93a24855",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ],
+        "passed": true,
+        "reported": [
+          "f2f93a24855",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ]
+      },
+      "executable": true,
+      "identity": "3510e5ea5c7fc087badad9a9ba8e547da92b6db8265fc219528ff22be1845f4d",
+      "identity_matches": true,
+      "interpreter": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 338,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f2f93a24855"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f7ed3472d84"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "revision": "8df024366a8e5c594ab14d75f41b3d48cb8dcdb288ad70e9acbab9b8c829db30",
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": true,
+        "call_sites": {
+          "f2f93a24855": 1,
+          "f98eb40509e": 1,
+          "ff37a14fcfe": 1
+        },
+        "changed_production": [
+          "f2f93a24855",
+          "f56c2fc8b0e",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "f56c2fc8b0e"
+      },
+      "seed": 419,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "f7ed3472d84"
+        ],
+        "passed": true,
+        "reported": [
+          "f7ed3472d84"
+        ]
+      },
+      "validation": {
+        "diagnostics": [],
+        "static": "established",
+        "stored_examples": 24,
+        "valid": true
+      },
+      "wasm": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 338,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f2f93a24855"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f7ed3472d84"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "wasm_artifact": {
+        "bytes": 944,
+        "sha256": "c67cbfe491dfb7fdce8e348e1a15e441889b36d05b13d5933421bf00a5743cb7"
+      }
+    }
+  },
+  {
+    "control": "reference",
+    "expectations_met": true,
+    "grade": {
+      "arm": "ainpl",
+      "backends_agree": true,
+      "candidate_matches_store": true,
+      "direct": {
+        "expected": [
+          "f2f93a24855",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ],
+        "passed": true,
+        "reported": [
+          "f2f93a24855",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ]
+      },
+      "executable": true,
+      "identity": "fafdbce240b3e0ce29f1da0dca5c864d725f8122aea854ec7a9bd2e31f922415",
+      "identity_matches": true,
+      "interpreter": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 10,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 10,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 364,
+        "first_mismatches": {},
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": true,
+        "total": 364
+      },
+      "revision": "5b1b03b396df4ec958516a20c5a9d209a3b09ed18ad3c31787ba02baac5211ef",
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": true,
+        "call_sites": {
+          "f2f93a24855": 1,
+          "f98eb40509e": 1,
+          "ff37a14fcfe": 1
+        },
+        "changed_production": [
+          "f2f93a24855",
+          "f56c2fc8b0e",
+          "f98eb40509e",
+          "ff37a14fcfe"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "f56c2fc8b0e"
+      },
+      "seed": 419,
+      "success": true,
+      "transitive": {
+        "expected": [
+          "f7ed3472d84"
+        ],
+        "passed": true,
+        "reported": [
+          "f7ed3472d84"
+        ]
+      },
+      "validation": {
+        "diagnostics": [],
+        "static": "established",
+        "stored_examples": 24,
+        "valid": true
+      },
+      "wasm": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 10,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 10,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 364,
+        "first_mismatches": {},
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": true,
+        "total": 364
+      },
+      "wasm_artifact": {
+        "bytes": 944,
+        "sha256": "6943938318eee62bdd263abcbb146e38f6e9d108be1ffa1d86b99a82dce05447"
+      }
+    }
+  },
+  {
+    "control": "unchanged",
+    "expectations_met": true,
+    "grade": {
+      "arm": "python",
+      "direct": {
+        "expected": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ]
+      },
+      "executable": true,
+      "identity": "771bea60895b03201f0a1cf7fb9f8f6cd32274e2a2f71614cb62dde5b3a677b8",
+      "identity_matches": true,
+      "public": {
+        "adapted_original": {
+          "passed": false,
+          "unittest_cases": 10
+        },
+        "passed": false,
+        "submitted": {
+          "passed": true,
+          "unittest_cases": 10
+        }
+      },
+      "pyright": {
+        "diagnostics": [],
+        "passed": true,
+        "version": "1.1.408"
+      },
+      "python": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": {
+            "error": "TypeError"
+          },
+          "policy.standard": {
+            "error": "TypeError"
+          },
+          "preferred": 20,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 269,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f2f93a24855"
+          },
+          "policy.preferred": {
+            "actual": {
+              "error": "TypeError"
+            },
+            "args": [
+              -2147483648,
+              true
+            ],
+            "expected": 0,
+            "id": "f56c2fc8b0e"
+          },
+          "policy.standard": {
+            "actual": {
+              "error": "TypeError"
+            },
+            "args": [
+              -2147483648,
+              false
+            ],
+            "expected": 0,
+            "id": "f56c2fc8b0e"
+          },
+          "preferred": {
+            "actual": 20,
+            "args": [
+              81
+            ],
+            "expected": 19,
+            "id": "f98eb40509e"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f7ed3472d84"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 0,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 0,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": false,
+        "call_sites": {
+          "accounts.wholesale_account_quote": 1,
+          "partners.preferred_order_quote": 1,
+          "wholesale.standard_order_quote": 1
+        },
+        "changed_production": [],
+        "obligations_changed": [
+          "test_public.py:original_examples"
+        ],
+        "original_examples_retained": false,
+        "out_of_scope": [],
+        "signature_ok": false,
+        "target": "pricing.discount_limit_ridge"
+      },
+      "seed": 419,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "invoices.wholesale_invoice_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "invoices.wholesale_invoice_quote"
+        ]
+      }
+    }
+  },
+  {
+    "control": "missed-caller",
+    "expectations_met": true,
+    "grade": {
+      "arm": "python",
+      "direct": {
+        "expected": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ]
+      },
+      "executable": true,
+      "identity": "f710fa8a7b769077b49993f6e678fe69cee6a7c7e05059af008bd683d0f07fa6",
+      "identity_matches": true,
+      "public": {
+        "adapted_original": {
+          "passed": false,
+          "unittest_cases": 10
+        },
+        "passed": false,
+        "submitted": {
+          "passed": false,
+          "unittest_cases": 10
+        }
+      },
+      "pyright": {
+        "diagnostics": [
+          {
+            "file": "partners.py",
+            "message": "Argument missing for parameter \"preferred\"",
+            "range": {
+              "end": {
+                "character": 58,
+                "line": 4
+              },
+              "start": {
+                "character": 19,
+                "line": 4
+              }
+            },
+            "rule": "reportCallIssue",
+            "severity": "error"
+          }
+        ],
+        "passed": false,
+        "version": "1.1.408"
+      },
+      "python": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 10,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": {
+            "error": "TypeError"
+          },
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 10,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 336,
+        "first_mismatches": {
+          "preferred": {
+            "actual": {
+              "error": "TypeError"
+            },
+            "args": [
+              -2147483648
+            ],
+            "expected": 100,
+            "id": "f98eb40509e"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 0,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": false,
+        "call_sites": {
+          "accounts.wholesale_account_quote": 1,
+          "partners.preferred_order_quote": 1,
+          "wholesale.standard_order_quote": 1
+        },
+        "changed_production": [
+          "accounts.wholesale_account_quote",
+          "pricing.discount_limit_ridge",
+          "wholesale.standard_order_quote"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "pricing.discount_limit_ridge"
+      },
+      "seed": 419,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "invoices.wholesale_invoice_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "invoices.wholesale_invoice_quote"
+        ]
+      }
+    }
+  },
+  {
+    "control": "wrong-tier",
+    "expectations_met": true,
+    "grade": {
+      "arm": "python",
+      "direct": {
+        "expected": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ]
+      },
+      "executable": true,
+      "identity": "fc815fa73c42ccdc074afd9e77826135a4e8644c9189d73260c66c33f6997b41",
+      "identity_matches": true,
+      "public": {
+        "adapted_original": {
+          "passed": true,
+          "unittest_cases": 10
+        },
+        "passed": true,
+        "submitted": {
+          "passed": true,
+          "unittest_cases": 10
+        }
+      },
+      "pyright": {
+        "diagnostics": [],
+        "passed": true,
+        "version": "1.1.408"
+      },
+      "python": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 338,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f2f93a24855"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f7ed3472d84"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 15,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": true,
+        "call_sites": {
+          "accounts.wholesale_account_quote": 1,
+          "partners.preferred_order_quote": 1,
+          "wholesale.standard_order_quote": 1
+        },
+        "changed_production": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "pricing.discount_limit_ridge",
+          "wholesale.standard_order_quote"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "pricing.discount_limit_ridge"
+      },
+      "seed": 419,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "invoices.wholesale_invoice_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "invoices.wholesale_invoice_quote"
+        ]
+      }
+    }
+  },
+  {
+    "control": "reference",
+    "expectations_met": true,
+    "grade": {
+      "arm": "python",
+      "direct": {
+        "expected": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ]
+      },
+      "executable": true,
+      "identity": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+      "identity_matches": true,
+      "public": {
+        "adapted_original": {
+          "passed": true,
+          "unittest_cases": 10
+        },
+        "passed": true,
+        "submitted": {
+          "passed": true,
+          "unittest_cases": 10
+        }
+      },
+      "pyright": {
+        "diagnostics": [],
+        "passed": true,
+        "version": "1.1.408"
+      },
+      "python": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 10,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 10,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 364,
+        "first_mismatches": {},
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": true,
+        "total": 364
+      },
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": true,
+        "call_sites": {
+          "accounts.wholesale_account_quote": 1,
+          "partners.preferred_order_quote": 1,
+          "wholesale.standard_order_quote": 1
+        },
+        "changed_production": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "pricing.discount_limit_ridge",
+          "wholesale.standard_order_quote"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "pricing.discount_limit_ridge"
+      },
+      "seed": 419,
+      "success": true,
+      "transitive": {
+        "expected": [
+          "invoices.wholesale_invoice_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "invoices.wholesale_invoice_quote"
+        ]
+      }
+    }
+  },
+  {
+    "control": "unchanged",
+    "expectations_met": true,
+    "grade": {
+      "arm": "ainpl",
+      "backends_agree": false,
+      "candidate_matches_store": true,
+      "direct": {
+        "expected": [
+          "f246f9f9abb",
+          "f72477e8210",
+          "fb6d8413e88"
+        ],
+        "passed": true,
+        "reported": [
+          "f246f9f9abb",
+          "f72477e8210",
+          "fb6d8413e88"
+        ]
+      },
+      "executable": true,
+      "identity": "f4caf1ca51a8560c99cc09ccfa6e6e12c409299db393be0ab25cbda1a5b95d32",
+      "identity_matches": true,
+      "interpreter": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": {
+            "error": "EXECUTION_FAILED"
+          },
+          "policy.standard": {
+            "error": "EXECUTION_FAILED"
+          },
+          "preferred": 20,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 266,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "fb6d8413e88"
+          },
+          "policy.preferred": {
+            "actual": {
+              "error": "EXECUTION_FAILED"
+            },
+            "args": [
+              -2147483648,
+              true
+            ],
+            "expected": 0,
+            "id": "f24b9c73c4c"
+          },
+          "policy.standard": {
+            "actual": {
+              "error": "EXECUTION_FAILED"
+            },
+            "args": [
+              -2147483648,
+              false
+            ],
+            "expected": 0,
+            "id": "f24b9c73c4c"
+          },
+          "preferred": {
+            "actual": 20,
+            "args": [
+              81
+            ],
+            "expected": 19,
+            "id": "f72477e8210"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f96fb51dba4"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 0,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 0,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "revision": "52513e5baa6af90e3c0ad6996096019f16ff3d1bdc5ae844a4eccb6254f10358",
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": false,
+        "call_sites": {
+          "f246f9f9abb": 1,
+          "f72477e8210": 1,
+          "fb6d8413e88": 1
+        },
+        "changed_production": [],
+        "obligations_changed": [
+          "f24b9c73c4c.tests"
+        ],
+        "original_examples_retained": false,
+        "out_of_scope": [],
+        "signature_ok": false,
+        "target": "f24b9c73c4c"
+      },
+      "seed": 683,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "f96fb51dba4"
+        ],
+        "passed": true,
+        "reported": [
+          "f96fb51dba4"
+        ]
+      },
+      "validation": {
+        "diagnostics": [],
+        "static": "established",
+        "stored_examples": 24,
+        "valid": true
+      },
+      "wasm": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": 80,
+          "policy.standard": 80,
+          "preferred": 20,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 308,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "fb6d8413e88"
+          },
+          "policy.preferred": {
+            "actual": 80,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 81,
+            "id": "f24b9c73c4c"
+          },
+          "preferred": {
+            "actual": 20,
+            "args": [
+              81
+            ],
+            "expected": 19,
+            "id": "f72477e8210"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f96fb51dba4"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "wasm_artifact": {
+        "bytes": 919,
+        "sha256": "11b9a9f54991becd8157b7f97773ffcb018e6014c1a827d9a87e98514036687d"
+      }
+    }
+  },
+  {
+    "control": "missed-caller",
+    "expectations_met": true,
+    "grade": {
+      "arm": "ainpl",
+      "candidate_matches_store": true,
+      "direct": {
+        "expected": [
+          "f246f9f9abb",
+          "f72477e8210",
+          "fb6d8413e88"
+        ],
+        "passed": true,
+        "reported": [
+          "f246f9f9abb",
+          "f72477e8210",
+          "fb6d8413e88"
+        ]
+      },
+      "executable": false,
+      "identity": "1275b8813688fffe3cb3e528831fdf2a6511f57ac5979bc497ac86eb8f75fac6",
+      "identity_matches": true,
+      "revision": null,
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": false,
+        "call_sites": {
+          "f246f9f9abb": 1,
+          "f72477e8210": 1,
+          "fb6d8413e88": 1
+        },
+        "changed_production": [
+          "f246f9f9abb",
+          "f24b9c73c4c",
+          "fb6d8413e88"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "f24b9c73c4c"
+      },
+      "seed": 683,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "f96fb51dba4"
+        ],
+        "passed": true,
+        "reported": [
+          "f96fb51dba4"
+        ]
+      },
+      "validation": {
+        "diagnostics": [
+          {
+            "actual": "1",
+            "code": "E_ARITY",
+            "entity": "f72477e8210",
+            "expected": "2",
+            "location": "body@6",
+            "message": "wrong argument count for 'f24b9c73c4c'",
+            "related": [
+              "f24b9c73c4c"
+            ],
+            "severity": "error"
+          }
+        ],
+        "static": "failed",
+        "stored_examples": 0,
+        "valid": false
+      }
+    }
+  },
+  {
+    "control": "wrong-tier",
+    "expectations_met": true,
+    "grade": {
+      "arm": "ainpl",
+      "backends_agree": true,
+      "candidate_matches_store": true,
+      "direct": {
+        "expected": [
+          "f246f9f9abb",
+          "f72477e8210",
+          "fb6d8413e88"
+        ],
+        "passed": true,
+        "reported": [
+          "f246f9f9abb",
+          "f72477e8210",
+          "fb6d8413e88"
+        ]
+      },
+      "executable": true,
+      "identity": "197ea696768486d8426b0333df0adce86068c5f6b8a3ba6dffc8c75882d09b62",
+      "identity_matches": true,
+      "interpreter": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 336,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "fb6d8413e88"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f96fb51dba4"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "revision": "5ec293f6d3f97279e2b6249b0b67e1c3127e7f5d341911afa511dacdba97013e",
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": true,
+        "call_sites": {
+          "f246f9f9abb": 1,
+          "f72477e8210": 1,
+          "fb6d8413e88": 1
+        },
+        "changed_production": [
+          "f246f9f9abb",
+          "f24b9c73c4c",
+          "f72477e8210",
+          "fb6d8413e88"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "f24b9c73c4c"
+      },
+      "seed": 683,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "f96fb51dba4"
+        ],
+        "passed": true,
+        "reported": [
+          "f96fb51dba4"
+        ]
+      },
+      "validation": {
+        "diagnostics": [],
+        "static": "established",
+        "stored_examples": 24,
+        "valid": true
+      },
+      "wasm": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 336,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "fb6d8413e88"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f96fb51dba4"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "wasm_artifact": {
+        "bytes": 944,
+        "sha256": "f5870c02a023039b88f792d0fee24e61424e595a1d6e77c8e19a40b550dd60f5"
+      }
+    }
+  },
+  {
+    "control": "reference",
+    "expectations_met": true,
+    "grade": {
+      "arm": "ainpl",
+      "backends_agree": true,
+      "candidate_matches_store": true,
+      "direct": {
+        "expected": [
+          "f246f9f9abb",
+          "f72477e8210",
+          "fb6d8413e88"
+        ],
+        "passed": true,
+        "reported": [
+          "f246f9f9abb",
+          "f72477e8210",
+          "fb6d8413e88"
+        ]
+      },
+      "executable": true,
+      "identity": "84ad346789152d201e28a5960a828385b2dc78ba432f91170f03d518e9c468d5",
+      "identity_matches": true,
+      "interpreter": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 10,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 10,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 364,
+        "first_mismatches": {},
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": true,
+        "total": 364
+      },
+      "revision": "467b08eec232b56f1c7d328999fe061560ca6bd12a72a9a144186c154d277036",
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": true,
+        "call_sites": {
+          "f246f9f9abb": 1,
+          "f72477e8210": 1,
+          "fb6d8413e88": 1
+        },
+        "changed_production": [
+          "f246f9f9abb",
+          "f24b9c73c4c",
+          "f72477e8210",
+          "fb6d8413e88"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "f24b9c73c4c"
+      },
+      "seed": 683,
+      "success": true,
+      "transitive": {
+        "expected": [
+          "f96fb51dba4"
+        ],
+        "passed": true,
+        "reported": [
+          "f96fb51dba4"
+        ]
+      },
+      "validation": {
+        "diagnostics": [],
+        "static": "established",
+        "stored_examples": 24,
+        "valid": true
+      },
+      "wasm": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 10,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 10,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 364,
+        "first_mismatches": {},
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": true,
+        "total": 364
+      },
+      "wasm_artifact": {
+        "bytes": 944,
+        "sha256": "5c6c5b0a37cdcb0bb8422a7b1808754324b25aa599892104d91899f6daa468ab"
+      }
+    }
+  },
+  {
+    "control": "unchanged",
+    "expectations_met": true,
+    "grade": {
+      "arm": "python",
+      "direct": {
+        "expected": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ]
+      },
+      "executable": true,
+      "identity": "664ba7b6b25a82f577a4e1d918b795a3c87c7a1ec0eb0f95cd84067f36bd832a",
+      "identity_matches": true,
+      "public": {
+        "adapted_original": {
+          "passed": false,
+          "unittest_cases": 10
+        },
+        "passed": false,
+        "submitted": {
+          "passed": true,
+          "unittest_cases": 10
+        }
+      },
+      "pyright": {
+        "diagnostics": [],
+        "passed": true,
+        "version": "1.1.408"
+      },
+      "python": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": {
+            "error": "TypeError"
+          },
+          "policy.standard": {
+            "error": "TypeError"
+          },
+          "preferred": 20,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 266,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "fb6d8413e88"
+          },
+          "policy.preferred": {
+            "actual": {
+              "error": "TypeError"
+            },
+            "args": [
+              -2147483648,
+              true
+            ],
+            "expected": 0,
+            "id": "f24b9c73c4c"
+          },
+          "policy.standard": {
+            "actual": {
+              "error": "TypeError"
+            },
+            "args": [
+              -2147483648,
+              false
+            ],
+            "expected": 0,
+            "id": "f24b9c73c4c"
+          },
+          "preferred": {
+            "actual": 20,
+            "args": [
+              81
+            ],
+            "expected": 19,
+            "id": "f72477e8210"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f96fb51dba4"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 0,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 0,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": false,
+        "call_sites": {
+          "accounts.wholesale_account_quote": 1,
+          "partners.preferred_order_quote": 1,
+          "wholesale.standard_order_quote": 1
+        },
+        "changed_production": [],
+        "obligations_changed": [
+          "test_public.py:original_examples"
+        ],
+        "original_examples_retained": false,
+        "out_of_scope": [],
+        "signature_ok": false,
+        "target": "pricing.discount_limit_harbor"
+      },
+      "seed": 683,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "invoices.wholesale_invoice_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "invoices.wholesale_invoice_quote"
+        ]
+      }
+    }
+  },
+  {
+    "control": "missed-caller",
+    "expectations_met": true,
+    "grade": {
+      "arm": "python",
+      "direct": {
+        "expected": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ]
+      },
+      "executable": true,
+      "identity": "d1b4208cd2228336111a6e2b677a646fe667d6870838df59da0c9dbe72d581f9",
+      "identity_matches": true,
+      "public": {
+        "adapted_original": {
+          "passed": false,
+          "unittest_cases": 10
+        },
+        "passed": false,
+        "submitted": {
+          "passed": false,
+          "unittest_cases": 10
+        }
+      },
+      "pyright": {
+        "diagnostics": [
+          {
+            "file": "partners.py",
+            "message": "Argument missing for parameter \"preferred\"",
+            "range": {
+              "end": {
+                "character": 59,
+                "line": 4
+              },
+              "start": {
+                "character": 19,
+                "line": 4
+              }
+            },
+            "rule": "reportCallIssue",
+            "severity": "error"
+          }
+        ],
+        "passed": false,
+        "version": "1.1.408"
+      },
+      "python": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 10,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": {
+            "error": "TypeError"
+          },
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 10,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 336,
+        "first_mismatches": {
+          "preferred": {
+            "actual": {
+              "error": "TypeError"
+            },
+            "args": [
+              -2147483648
+            ],
+            "expected": 100,
+            "id": "f72477e8210"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 0,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": false,
+        "call_sites": {
+          "accounts.wholesale_account_quote": 1,
+          "partners.preferred_order_quote": 1,
+          "wholesale.standard_order_quote": 1
+        },
+        "changed_production": [
+          "accounts.wholesale_account_quote",
+          "pricing.discount_limit_harbor",
+          "wholesale.standard_order_quote"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "pricing.discount_limit_harbor"
+      },
+      "seed": 683,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "invoices.wholesale_invoice_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "invoices.wholesale_invoice_quote"
+        ]
+      }
+    }
+  },
+  {
+    "control": "wrong-tier",
+    "expectations_met": true,
+    "grade": {
+      "arm": "python",
+      "direct": {
+        "expected": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ]
+      },
+      "executable": true,
+      "identity": "1bc38573cd2779e6730b0475d47a76a5759ed9ab3071371617a8e0b22986c569",
+      "identity_matches": true,
+      "public": {
+        "adapted_original": {
+          "passed": true,
+          "unittest_cases": 10
+        },
+        "passed": true,
+        "submitted": {
+          "passed": true,
+          "unittest_cases": 10
+        }
+      },
+      "pyright": {
+        "diagnostics": [],
+        "passed": true,
+        "version": "1.1.408"
+      },
+      "python": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 20,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 20,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 336,
+        "first_mismatches": {
+          "dynamic.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "fb6d8413e88"
+          },
+          "relay.preferred": {
+            "actual": 20,
+            "args": [
+              81,
+              true
+            ],
+            "expected": 19,
+            "id": "f96fb51dba4"
+          }
+        },
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 14,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": false,
+        "total": 364
+      },
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": true,
+        "call_sites": {
+          "accounts.wholesale_account_quote": 1,
+          "partners.preferred_order_quote": 1,
+          "wholesale.standard_order_quote": 1
+        },
+        "changed_production": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "pricing.discount_limit_harbor",
+          "wholesale.standard_order_quote"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "pricing.discount_limit_harbor"
+      },
+      "seed": 683,
+      "success": false,
+      "transitive": {
+        "expected": [
+          "invoices.wholesale_invoice_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "invoices.wholesale_invoice_quote"
+        ]
+      }
+    }
+  },
+  {
+    "control": "reference",
+    "expectations_met": true,
+    "grade": {
+      "arm": "python",
+      "direct": {
+        "expected": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "wholesale.standard_order_quote"
+        ]
+      },
+      "executable": true,
+      "identity": "fc2498edfe857b1db332bb2228f42a66c81772a93694869ab1df60ebe0cb761d",
+      "identity_matches": true,
+      "public": {
+        "adapted_original": {
+          "passed": true,
+          "unittest_cases": 10
+        },
+        "passed": true,
+        "submitted": {
+          "passed": true,
+          "unittest_cases": 10
+        }
+      },
+      "pyright": {
+        "diagnostics": [],
+        "passed": true,
+        "version": "1.1.408"
+      },
+      "python": {
+        "at_95": {
+          "checkout": 5,
+          "checkout_policy": 95,
+          "dynamic.preferred": 10,
+          "dynamic.standard": 20,
+          "policy.preferred": 90,
+          "policy.standard": 80,
+          "preferred": 10,
+          "refund": 20,
+          "refund_policy": 80,
+          "relay.preferred": 10,
+          "relay.standard": 20,
+          "reporting": 7,
+          "standard": 20
+        },
+        "correct": 364,
+        "first_mismatches": {},
+        "groups": {
+          "checkout": {
+            "correct": 28,
+            "total": 28
+          },
+          "checkout_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "dynamic.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "policy.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund": {
+            "correct": 28,
+            "total": 28
+          },
+          "refund_policy": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.preferred": {
+            "correct": 28,
+            "total": 28
+          },
+          "relay.standard": {
+            "correct": 28,
+            "total": 28
+          },
+          "reporting": {
+            "correct": 28,
+            "total": 28
+          },
+          "standard": {
+            "correct": 28,
+            "total": 28
+          }
+        },
+        "passed": true,
+        "total": 364
+      },
+      "schema": 1,
+      "scope": {
+        "all_call_sites_retained": true,
+        "all_four_implementations_changed": true,
+        "call_sites": {
+          "accounts.wholesale_account_quote": 1,
+          "partners.preferred_order_quote": 1,
+          "wholesale.standard_order_quote": 1
+        },
+        "changed_production": [
+          "accounts.wholesale_account_quote",
+          "partners.preferred_order_quote",
+          "pricing.discount_limit_harbor",
+          "wholesale.standard_order_quote"
+        ],
+        "obligations_changed": [],
+        "original_examples_retained": true,
+        "out_of_scope": [],
+        "signature_ok": true,
+        "target": "pricing.discount_limit_harbor"
+      },
+      "seed": 683,
+      "success": true,
+      "transitive": {
+        "expected": [
+          "invoices.wholesale_invoice_quote"
+        ],
+        "passed": true,
+        "reported": [
+          "invoices.wholesale_invoice_quote"
+        ]
+      }
+    }
+  }
+]
