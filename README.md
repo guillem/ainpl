@@ -74,6 +74,7 @@ The local-model trials show where the scripted results stop generalizing. On the
 | [Approved policy transitions](docs/tier-approval-review.md) | Replay an independently signed 90% to 95% cap change and inspect both publishers’ evidence |
 | [Local seat reservation service](examples/reservations/README.md) | Run AINPL/Wasm or Python with SQLite, then reproduce competing clients and inspect persisted ownership |
 | [Reservation runtime reuse](docs/reservation-runtime-review.md) | Compare warm Wasm, per-decision Node and in-process Python under real SQLite contention |
+| [Embedded Wasm reservation service](docs/reservation-embedded-review.md) | Compare launch-to-first-success and contended bookings for in-process Wasmtime, a reused Node worker and Python |
 | [Cross-module discovery](docs/discovery.md) | Seeded discount policies, independent fan-out and unrelated code, held-out grading and controls |
 | [Ranked symbol retrieval](docs/retrieval.md) | Compare natural-language queries and literal symbol lookup against known targets and controls |
 | [Validation feedback](docs/validation-feedback.md) | Reproduce an invalid edit, inspect its diagnostic and repair it in each of the four discovery interfaces |
