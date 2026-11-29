@@ -2,7 +2,7 @@
 use crate::{
     lang::{self, Checked},
     model::{Case, Contract, Diagnostic, Function, Module, Program, Ty, Value, identifier},
-    store::{Error, Result, Store},
+    store::{Calls, Error, Result, Store},
 };
 use serde::Deserialize;
 use serde_json::{Value as Json, json};
@@ -204,11 +204,14 @@ pub fn compile(p: &Program) -> Result<Vec<u8>> {
     Ok(checked(p).map_err(invalid)?.wasm())
 }
 
-fn validate(p: &Program) -> Json {
+fn validate(p: &Program) -> (Json, Option<Checked>) {
     let c = match checked(p) {
         Ok(c) => c,
         Err(ds) => {
-            return json!({"valid":false,"static":"failed","diagnostics":ds,"tests":[],"verification":{}});
+            return (
+                json!({"valid":false,"static":"failed","diagnostics":ds,"tests":[],"verification":{}}),
+                None,
+            );
         }
     };
     let mut diagnostics = Vec::new();
@@ -242,7 +245,7 @@ fn validate(p: &Program) -> Json {
                     "CONTRACT_DISPROVEN",
                     id,
                     "contract",
-                    "A legal input violates the contract"
+                    "A well-typed input violates a contract obligation"
                 ));
                 d["counterexample"] = report["counterexample"].clone();
                 diagnostics.push(d);
@@ -250,7 +253,10 @@ fn validate(p: &Program) -> Json {
             verification.insert(id, report);
         }
     }
-    json!({"valid":diagnostics.is_empty(),"static":"established","diagnostics":diagnostics,"tests":tests,"verification":verification})
+    (
+        json!({"valid":diagnostics.is_empty(),"static":"established","diagnostics":diagnostics,"tests":tests,"verification":verification}),
+        Some(c),
+    )
 }
 
 fn normalize(p: &mut Program) -> Result<()> {
@@ -358,11 +364,18 @@ fn projection(f: &Function) -> String {
     text
 }
 
-fn reverse(c: &Checked, p: &Program) -> BTreeMap<String, BTreeSet<String>> {
-    let mut callers: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for id in p.functions.keys() {
-        for dep in c.dependencies(id) {
-            callers.entry(dep).or_default().insert(id.clone());
+fn call_index(p: &Program, c: &Checked) -> Calls {
+    p.functions
+        .keys()
+        .map(|id| (id.clone(), c.dependencies(id)))
+        .collect()
+}
+
+fn reverse(calls: &Calls) -> BTreeMap<&str, BTreeSet<&str>> {
+    let mut callers: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for (id, dependencies) in calls {
+        for dep in dependencies {
+            callers.entry(dep).or_default().insert(id);
         }
     }
     callers
@@ -433,16 +446,19 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
         let mut d = store.draft(id)?;
         if matches!(op, CommitTransaction) {
             store.ensure_current(&d.base)?;
-            let report = validate(&d.program);
-            if report["valid"] != true {
+            // Keep the draft on disk untouched. Check the exact normalized contents about to be published.
+            let normalized = normalize(&mut d.program);
+            let (report, checked) = validate(&d.program);
+            let Some(checked) = checked.filter(|_| report["valid"] == true) else {
                 return Err(Error::new(
                     "VALIDATION_FAILED",
                     "Draft failed validation and remains available",
                 )
                 .details(report));
-            }
-            normalize(&mut d.program)?;
-            return Ok(json!({"revision":store.commit(id,d)?}));
+            };
+            normalized?;
+            let calls = call_index(&d.program, &checked);
+            return Ok(json!({"revision":store.commit(id,d,calls)?}));
         }
         edit(op, &mut d.program)?;
         store.save(id, &d)?;
@@ -466,13 +482,14 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
         diff_kind("function", &a.functions, &b.functions, &mut changes);
         return Ok(json!({"changes":changes}));
     }
-    let p = if let Some(id) = tx {
-        store.draft(&id)?.program
+    let (p, calls) = if let Some(id) = tx {
+        (store.draft(&id)?.program, None)
     } else {
-        store.load(&match revision {
+        let revision = match revision {
             Some(id) => id,
             None => store.head()?,
-        })?
+        };
+        read_for_query(store, &revision, &op)?
     };
     match op {
         ListTypes => Ok(json!([type_info(Ty::Bool), type_info(Ty::Int)])),
@@ -515,15 +532,53 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
                 .collect::<Vec<_>>()
                 .join("\n\n"),
         })),
-        Validate => Ok(validate(&p)),
+        Validate => Ok(validate(&p).0),
         Compile => Ok(json!(compile(&p)?)),
-        _ => analyze(op, &p),
+        _ => analyze(op, &p, calls.as_ref()),
     }
 }
 
-fn analyze(op: Op, p: &Program) -> Result<Json> {
+/// Select the entity blobs needed for this operation from one immutable manifest.
+/// Legacy format 1 has no index, so its graph queries must check all functions.
+fn read_for_query(store: &Store, revision: &str, op: &Op) -> Result<(Program, Option<Calls>)> {
     use Op::*;
-    let c = checked(p).map_err(invalid)?;
+    let mut r = store.manifest(revision)?;
+    match op {
+        ListTypes => {
+            r.modules.clear();
+            r.functions.clear();
+        }
+        ListModules => r.functions.clear(),
+        InspectSymbol { id } => {
+            r.modules.retain(|key, _| key == id);
+            r.functions.retain(|key, _| key == id);
+        }
+        GetSignature { id }
+        | GetContract { id }
+        | GetImplementation { id }
+        | Project { id: Some(id) } => {
+            r.modules.clear();
+            r.functions.retain(|key, _| key == id);
+        }
+        GetDependencies { .. } | GetCallers { .. } | GetDependents { .. } | GetImpact { .. }
+            if r.calls.is_some() =>
+        {
+            r.modules.clear();
+            r.functions.clear();
+        }
+        GetContext { id } if r.calls.is_some() => {
+            let deps = r.calls.as_ref().and_then(|calls| calls.get(id));
+            r.modules.clear();
+            r.functions
+                .retain(|key, _| key == id || deps.is_some_and(|ids| ids.contains(key)));
+        }
+        _ => (),
+    }
+    Ok((store.load_records(&r)?, r.calls))
+}
+
+fn analyze(op: Op, p: &Program, persisted: Option<&Calls>) -> Result<Json> {
+    use Op::*;
     let id = match &op {
         GetContext { id }
         | GetDependencies { id }
@@ -534,24 +589,43 @@ fn analyze(op: Op, p: &Program) -> Result<Json> {
         | Run { id, .. } => id,
         _ => unreachable!("only analysis operations dispatched here"),
     };
-    let f = function(p, id)?;
+    if matches!(op, Verify { .. } | Run { .. }) {
+        let c = checked(p).map_err(invalid)?;
+        function(p, id)?;
+        return match op {
+            Verify { .. } => Ok(c.verify(id)),
+            Run { ref args, .. } => c
+                .run(id, args)
+                .map(|v| json!(v))
+                .map_err(|d| Error::new("EXECUTION_FAILED", &d.message).details(json!(d))),
+            _ => unreachable!(),
+        };
+    }
+    let computed;
+    let calls = if let Some(calls) = persisted {
+        calls
+    } else {
+        computed = call_index(p, &checked(p).map_err(invalid)?);
+        &computed
+    };
+    let dependencies = calls.get(id).ok_or_else(|| missing(id))?;
     match op {
         GetContext { .. } => {
-            let deps: Vec<_> = c
-                .dependencies(id)
+            let f = function(p, id)?;
+            let deps: Vec<_> = dependencies
                 .iter()
-                .map(|dep| signature(&p.functions[dep]))
-                .collect();
+                .map(|dep| function(p, dep).map(signature))
+                .collect::<Result<_>>()?;
             Ok(json!({"function":f,"dependencies":deps,"effects":[]}))
         }
-        GetDependencies { .. } => Ok(json!(c.dependencies(id))),
-        GetDependents { .. } | GetCallers { .. } => {
-            Ok(json!(reverse(&c, p).remove(id).unwrap_or_default()))
-        }
+        GetDependencies { .. } => Ok(json!(dependencies)),
+        GetDependents { .. } | GetCallers { .. } => Ok(json!(
+            reverse(calls).remove(id.as_str()).unwrap_or_default()
+        )),
         GetImpact { .. } => {
-            let callers = reverse(&c, p);
+            let callers = reverse(calls);
             let mut affected = BTreeSet::new();
-            let mut pending = vec![id];
+            let mut pending = vec![id.as_str()];
             while let Some(next) = pending.pop() {
                 if affected.insert(next)
                     && let Some(parents) = callers.get(next)
@@ -561,11 +635,6 @@ fn analyze(op: Op, p: &Program) -> Result<Json> {
             }
             Ok(json!({"id":id,"affected":affected}))
         }
-        Verify { .. } => Ok(c.verify(id)),
-        Run { ref args, .. } => c
-            .run(id, args)
-            .map(|v| json!(v))
-            .map_err(|d| Error::new("EXECUTION_FAILED", &d.message).details(json!(d))),
         _ => unreachable!(),
     }
 }

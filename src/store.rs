@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs::{self, File, OpenOptions},
     io::{self, Write},
     path::{Path, PathBuf},
@@ -45,13 +45,17 @@ impl From<serde_json::Error> for Error {
 }
 pub type Result<T> = std::result::Result<T, Error>;
 
+pub(crate) type Calls = BTreeMap<String, BTreeSet<String>>;
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Revision {
+pub(crate) struct Revision {
     format: u32,
     parent: Option<String>,
-    modules: BTreeMap<String, String>,
-    functions: BTreeMap<String, String>,
+    pub(crate) modules: BTreeMap<String, String>,
+    pub(crate) functions: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) calls: Option<Calls>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -83,7 +87,17 @@ fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
     tmp.write_all(bytes)?;
     tmp.as_file().sync_all()?;
     tmp.persist(path).map_err(|e| e.error)?;
-    File::open(dir)?.sync_all()?;
+    File::open(dir)
+        .and_then(|file| file.sync_all())
+        .map_err(|e| {
+            Error::new(
+                "DIRECTORY_SYNC_FAILED",
+                format!(
+                    "Replaced {} but could not sync its directory: {e}",
+                    path.display()
+                ),
+            )
+        })?;
     Ok(())
 }
 
@@ -108,7 +122,7 @@ impl Store {
         if !self.path(".gitignore").try_exists()? {
             replace(&self.path(".gitignore"), b"/drafts/\n/write.lock\n.tmp*\n")?;
         }
-        self.publish(None, &Program::default())
+        self.publish(None, &Program::default(), Calls::new())
     }
 
     pub fn lock(&self) -> Result<File> {
@@ -178,29 +192,57 @@ impl Store {
         serde_json::from_slice(&bytes).map_err(Into::into)
     }
 
-    pub fn load(&self, id: &str) -> Result<Program> {
+    pub(crate) fn manifest(&self, id: &str) -> Result<Revision> {
         let r: Revision = self.get("revisions", id)?;
-        if r.format != 1 {
+        let consistent = match (r.format, &r.calls) {
+            (1, None) => true,
+            (2, Some(calls)) => {
+                calls.keys().eq(r.functions.keys())
+                    && calls
+                        .values()
+                        .flatten()
+                        .all(|id| r.functions.contains_key(id))
+            }
+            (1 | 2, _) => false,
+            _ => {
+                return Err(Error::new(
+                    "FORMAT_UNSUPPORTED",
+                    format!("Unknown revision format {}", r.format),
+                ));
+            }
+        };
+        if !consistent {
             return Err(Error::new(
-                "FORMAT_UNSUPPORTED",
-                format!("Unknown revision format {}", r.format),
+                "STORE_CORRUPT",
+                "Revision has an inconsistent call index",
             ));
         }
+        Ok(r)
+    }
+
+    pub(crate) fn load_records(&self, r: &Revision) -> Result<Program> {
         let modules = r
             .modules
-            .into_iter()
-            .map(|(id, h)| Ok((id, self.get::<Module>("entities", &h)?)))
+            .iter()
+            .map(|(id, h)| Ok((id.clone(), self.get::<Module>("entities", h)?)))
             .collect::<Result<_>>()?;
         let functions = r
             .functions
-            .into_iter()
-            .map(|(id, h)| Ok((id, self.get::<Function>("entities", &h)?)))
+            .iter()
+            .map(|(id, h)| Ok((id.clone(), self.get::<Function>("entities", h)?)))
             .collect::<Result<_>>()?;
         Ok(Program { modules, functions })
     }
 
+    pub fn load(&self, id: &str) -> Result<Program> {
+        self.load_records(&self.manifest(id)?)
+    }
+
     // Only called under the writer lock, after commit validation.
-    fn publish(&self, parent: Option<&str>, program: &Program) -> Result<String> {
+    fn publish(&self, parent: Option<&str>, program: &Program, calls: Calls) -> Result<String> {
+        // Git omits empty directories when a committed store has no entity records.
+        fs::create_dir_all(self.path("entities"))?;
+        fs::create_dir_all(self.path("revisions"))?;
         let modules = program
             .modules
             .iter()
@@ -214,13 +256,21 @@ impl Store {
         let revision = self.put(
             "revisions",
             &Revision {
-                format: 1,
+                format: 2,
                 parent: parent.map(str::to_owned),
                 modules,
                 functions,
+                calls: Some(calls),
             },
         )?;
-        replace(&self.path("HEAD"), format!("{revision}\n").as_bytes())?;
+        replace(&self.path("HEAD"), format!("{revision}\n").as_bytes()).map_err(|error| {
+            if error.code == "DIRECTORY_SYNC_FAILED" {
+                Error::new("HEAD_DURABILITY_UNKNOWN", error.message)
+                    .details(json!({"revision":revision,"published":true}))
+            } else {
+                error
+            }
+        })?;
         Ok(revision)
     }
 
@@ -287,15 +337,15 @@ impl Store {
         Ok(())
     }
 
-    pub fn commit(&self, id: &str, draft: Draft) -> Result<String> {
+    pub(crate) fn commit(&self, id: &str, draft: Draft, calls: Calls) -> Result<String> {
         self.ensure_current(&draft.base)?;
-        let revision = if self.load(&draft.base)? == draft.program {
-            draft.base
-        } else {
-            self.publish(Some(&draft.base), &draft.program)?
-        };
+        if self.load(&draft.base)? == draft.program {
+            self.rollback(id)?;
+            return Ok(draft.base);
+        }
+        let revision = self.publish(Some(&draft.base), &draft.program, calls)?;
         // HEAD is authoritative once published. A leftover stale draft cannot overwrite it.
-        self.rollback(id)?;
+        let _ = self.rollback(id);
         Ok(revision)
     }
 }
