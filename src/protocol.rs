@@ -83,6 +83,11 @@ pub enum Op {
         query: String,
         module: Option<String>,
     },
+    FindSymbols {
+        query: String,
+        module: Option<String>,
+        limit: Option<usize>,
+    },
     InspectSymbol {
         id: String,
     },
@@ -785,6 +790,16 @@ impl Session {
             }
             ListModules {} => Ok(json!(p.modules.values().collect::<Vec<_>>())),
             ExportProgram {} => Ok(json!(p)),
+            FindSymbols {
+                query,
+                module,
+                limit,
+            } => Ok(json!(crate::search::find(
+                &p,
+                &query,
+                module.as_deref(),
+                limit.unwrap_or(10)
+            ))),
             SearchSymbols { query, module } => {
                 let mut hits = Vec::new();
                 if module.is_none() {

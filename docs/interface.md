@@ -21,6 +21,7 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | `commit_transaction`, `rollback_transaction` | `tx` | Published revision or rollback acknowledgment. |
 | `list_modules`, `list_types` | | Module records or descriptors for primitive and declared sum types. |
 | `search_symbols` | `query?`, `module?` | IDs, names and kinds. Case-sensitive substring match on ID or name. A module ID restricts the search to its functions, types and constructors. |
+| `find_symbols` | `query`, `module?`, `limit?` | Ranked lexical matches on stable IDs, display names and enclosing declarations. Each result reports its score and matched terms. The default limit is 10. Equal scores use stable ID order. This operation reads the selected snapshot. |
 | `inspect_symbol` | `id` | Complete function, module, primitive type, sum declaration or constructor descriptor (including its owning type). |
 | `get_signature` | `id` | Parameters, result, module and empty effects list. |
 | `get_contract`, `get_implementation` | `id` | Contract record or body expression string. |
