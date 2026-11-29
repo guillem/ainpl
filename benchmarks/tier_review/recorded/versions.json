@@ -1,0 +1,15 @@
+{
+  "arch": "arm64",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "cargo_lock_sha256": "e50db97014a9f8ba0373c1337e55b8ed8c3578ee30834ed366125c5cfdce542f",
+  "local_debug_ainpl_sha256": "22016de891c24ea6d3b23935ae38ee1899fd8e6e20fdf44f39f6d3e19367105e",
+  "local_debug_smt_sha256": "f75422a43b15771a000cdc655104e4d17d62eda3bf57e8b1e67054b3ae33c338",
+  "macos": "27.2.1",
+  "node": "v26.13.1",
+  "os": "Darwin",
+  "pyright": "pyright 1.1.408",
+  "python": "3.15.2",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "toolchain_source": "e32f4f947f8154bb5ad5e2f1169bdeb167401e92",
+  "z3": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf"
+}
