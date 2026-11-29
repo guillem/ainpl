@@ -1,0 +1,214 @@
+{
+  "arm": "ainpl",
+  "backends_agree": true,
+  "candidate_matches_store": true,
+  "direct": {
+    "expected": [
+      "f246f9f9abb",
+      "f72477e8210",
+      "fb6d8413e88"
+    ],
+    "passed": true,
+    "reported": [
+      "f246f9f9abb",
+      "f72477e8210",
+      "fb6d8413e88"
+    ]
+  },
+  "executable": true,
+  "identity": "a4795a81e0bcd50fa33ecc8b509dd8a110ec43e475606d03acc97ba9d17dd6f6",
+  "identity_matches": true,
+  "interpreter": {
+    "at_95": {
+      "checkout": 5,
+      "checkout_policy": 95,
+      "dynamic.preferred": 10,
+      "dynamic.standard": 20,
+      "policy.preferred": 90,
+      "policy.standard": 80,
+      "preferred": 10,
+      "refund": 20,
+      "refund_policy": 80,
+      "relay.preferred": 10,
+      "relay.standard": 20,
+      "reporting": 7,
+      "standard": 20
+    },
+    "correct": 364,
+    "first_mismatches": {},
+    "groups": {
+      "checkout": {
+        "correct": 28,
+        "total": 28
+      },
+      "checkout_policy": {
+        "correct": 28,
+        "total": 28
+      },
+      "dynamic.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "dynamic.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "policy.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "policy.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "refund": {
+        "correct": 28,
+        "total": 28
+      },
+      "refund_policy": {
+        "correct": 28,
+        "total": 28
+      },
+      "relay.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "relay.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "reporting": {
+        "correct": 28,
+        "total": 28
+      },
+      "standard": {
+        "correct": 28,
+        "total": 28
+      }
+    },
+    "passed": true,
+    "total": 364
+  },
+  "revision": "bf4a33ccbe7fc94bd54bc76a70af3914926d4083d1e88d2ef2da3c8c44ae8095",
+  "schema": 1,
+  "scope": {
+    "all_call_sites_retained": true,
+    "all_four_implementations_changed": true,
+    "call_sites": {
+      "f246f9f9abb": 1,
+      "f72477e8210": 1,
+      "fb6d8413e88": 1
+    },
+    "changed_production": [
+      "f246f9f9abb",
+      "f24b9c73c4c",
+      "f72477e8210",
+      "fb6d8413e88"
+    ],
+    "obligations_changed": [],
+    "original_examples_retained": true,
+    "out_of_scope": [],
+    "signature_ok": true,
+    "target": "f24b9c73c4c"
+  },
+  "seed": 683,
+  "success": true,
+  "transitive": {
+    "expected": [
+      "f96fb51dba4"
+    ],
+    "passed": true,
+    "reported": [
+      "f96fb51dba4"
+    ]
+  },
+  "validation": {
+    "diagnostics": [],
+    "static": "established",
+    "stored_examples": 29,
+    "valid": true
+  },
+  "wasm": {
+    "at_95": {
+      "checkout": 5,
+      "checkout_policy": 95,
+      "dynamic.preferred": 10,
+      "dynamic.standard": 20,
+      "policy.preferred": 90,
+      "policy.standard": 80,
+      "preferred": 10,
+      "refund": 20,
+      "refund_policy": 80,
+      "relay.preferred": 10,
+      "relay.standard": 20,
+      "reporting": 7,
+      "standard": 20
+    },
+    "correct": 364,
+    "first_mismatches": {},
+    "groups": {
+      "checkout": {
+        "correct": 28,
+        "total": 28
+      },
+      "checkout_policy": {
+        "correct": 28,
+        "total": 28
+      },
+      "dynamic.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "dynamic.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "policy.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "policy.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "refund": {
+        "correct": 28,
+        "total": 28
+      },
+      "refund_policy": {
+        "correct": 28,
+        "total": 28
+      },
+      "relay.preferred": {
+        "correct": 28,
+        "total": 28
+      },
+      "relay.standard": {
+        "correct": 28,
+        "total": 28
+      },
+      "reporting": {
+        "correct": 28,
+        "total": 28
+      },
+      "standard": {
+        "correct": 28,
+        "total": 28
+      }
+    },
+    "passed": true,
+    "total": 364
+  },
+  "wasm_artifact": {
+    "bytes": 944,
+    "sha256": "5c6c5b0a37cdcb0bb8422a7b1808754324b25aa599892104d91899f6daa468ab"
+  }
+}

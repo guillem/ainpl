@@ -1,0 +1,64 @@
+{
+  "gateway": {
+    "batches": [
+      {
+        "items": 9,
+        "seq": 10
+      }
+    ],
+    "calls": 16,
+    "gateway_ms": 37472.234,
+    "normalized_reply_bytes": 8174,
+    "normalized_request_bytes": 2334,
+    "operations": [
+      "help",
+      "find_symbols",
+      "get_context",
+      "get_callers",
+      "get_impact",
+      "project",
+      "project",
+      "project",
+      "project",
+      "apply_edits",
+      "validate",
+      "compile",
+      "run",
+      "run",
+      "diff_revisions",
+      "finish"
+    ],
+    "stages": {
+      "checks": 5,
+      "edits": 1,
+      "navigation": 8,
+      "setup_and_submission": 2
+    },
+    "tool_errors": []
+  },
+  "original_trace_sha256": "be2c29a9b427e9804ff45f504182b0af7978bdf98dc75e5e10f0975e24979613",
+  "session": {
+    "completed_at_utc": "2026-11-29T12:30:06+00:00",
+    "duration_ms": 49901,
+    "measurement_source": {
+      "settings": "native turn_context with thread metadata fallback",
+      "timing": "native thread_turns (duration_ms summed across turns)",
+      "usage": [
+        "native final turn_token_usage per turn"
+      ]
+    },
+    "model": "gpt-6.2-astra",
+    "reasoning_effort": "ultra",
+    "started_at_utc": "2026-11-29T12:29:16+00:00",
+    "status": "complete",
+    "turn_count": 1,
+    "usage": {
+      "cached_input_tokens": 222464,
+      "input_tokens": 234627,
+      "output_tokens": 1357,
+      "reasoning_output_tokens": 140,
+      "total_tokens": 235984
+    }
+  },
+  "trace_sha256": "be2c29a9b427e9804ff45f504182b0af7978bdf98dc75e5e10f0975e24979613"
+}
