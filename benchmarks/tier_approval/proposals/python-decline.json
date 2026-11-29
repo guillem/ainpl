@@ -1,0 +1,10 @@
+{
+  "arm": "python",
+  "base_state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c",
+  "candidate": "b630144dd58a08b22ecd78e4a64579f2a816937e4224076a1ca97ce04ceecaac",
+  "delta": "preferred cap 90 -> 95; standard cap 80; subjects and route interfaces unchanged",
+  "format": 1,
+  "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+  "new_rule": "8163d03393c6b79afe31dd075043a2bfbc4ae42e7309e40d34fa50a2ef8a8e8b",
+  "old_rule": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4"
+}

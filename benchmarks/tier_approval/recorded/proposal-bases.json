@@ -1,0 +1,30 @@
+{
+  "ainpl": {
+    "enrolled": {
+      "candidate": "09d000ee2326cc3910bd9b4e23c6dd76106ac04877df20f9157972eca85a89c8",
+      "receipt_id": "451386b30e0e5893c8d3edf7339613b8864f3bd325da8fc917d2f45e1b7707b1",
+      "revision": "c7bc5c527226d4a730b53257ec0a4ff4a1748e2fb1573476390576c61a58ba10",
+      "rule_id": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+      "state": "1796431abfa1981614a5292a7f2068fd6c3a56a1bebc7c50c231a054abdc8747"
+    },
+    "proposals": {
+      "decline": "d35149b59447230d54a357402b3edfa2483369a9d877e3b279ce9afe36a4f94f",
+      "faulty": "fe55b078af88da34bfad6de400dd165c378364596961b62827762888003fefbc",
+      "valid": "773997c34fbfc6c226cc671cbac354e20ef3e1e6f02fdd0e9865cce8ac057a4d"
+    }
+  },
+  "python": {
+    "enrolled": {
+      "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+      "receipt_id": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+      "revision": "b32519b38010687c733bf43d5be68daf7546b6f4a6785335bf0bbc523561684b",
+      "rule_id": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+      "state": "6caed7104c613690ef6ca21cd4a42f9ae4fec237dbec63e375218fa57126b32c"
+    },
+    "proposals": {
+      "decline": "d4a7f89c995c2d17a62306ead5906b4fe4e9f16fd0698f044e41c66cf8b0388a",
+      "faulty": "724d3fd29dd11e09d143fb81bb6a563c671a9198e22c943a57674149bf8f4e85",
+      "valid": "719c3dfe9ef7852f164cdacc94fe0062b3e25a7cf4ccfe2f16d7c28d1981c562"
+    }
+  }
+}

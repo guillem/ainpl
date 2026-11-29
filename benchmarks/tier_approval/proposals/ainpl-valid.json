@@ -1,0 +1,10 @@
+{
+  "arm": "ainpl",
+  "base_state": "1796431abfa1981614a5292a7f2068fd6c3a56a1bebc7c50c231a054abdc8747",
+  "candidate": "13776e6eef1ed6dd2289e1eda83c204161b5d2ec37b6201d09dd9efcb5f51b2d",
+  "delta": "preferred cap 90 -> 95; standard cap 80; subjects and route interfaces unchanged",
+  "format": 1,
+  "lineage": "c3d38dd11429783d0d84ba5d5884e57c0d5bfc5b3cee95da01509c346e85d679",
+  "new_rule": "c63ee6271e8c859d6991ef49f700bde95f17f420ef5f113d91c162757add259c",
+  "old_rule": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b"
+}
