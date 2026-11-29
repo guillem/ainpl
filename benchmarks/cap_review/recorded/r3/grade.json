@@ -1,0 +1,84 @@
+{
+  "arm": "python",
+  "caller_report": {
+    "expected": [
+      "partners.partner_allowance_001",
+      "partners.partner_allowance_002",
+      "wholesale.wholesale_quote"
+    ],
+    "passed": true,
+    "reported": [
+      "partners.partner_allowance_001",
+      "partners.partner_allowance_002",
+      "wholesale.wholesale_quote"
+    ]
+  },
+  "executable": true,
+  "identity": "494b134ca8ac409e30ccfdae3209cff588745cfab19352cd7cfb34b75542b8ad",
+  "identity_matches": true,
+  "public": {
+    "original_suite": {
+      "passed": true,
+      "unittest_cases": 8
+    },
+    "passed": true,
+    "submitted_suite": {
+      "passed": true,
+      "unittest_cases": 9
+    }
+  },
+  "pyright": {
+    "errors": [],
+    "passed": true,
+    "version": "1.1.408"
+  },
+  "python": {
+    "first_mismatches": {},
+    "groups": {
+      "checkout_payable": {
+        "correct": 24,
+        "total": 24
+      },
+      "checkout_policy": {
+        "correct": 24,
+        "total": 24
+      },
+      "refund_payable": {
+        "correct": 24,
+        "total": 24
+      },
+      "refund_policy": {
+        "correct": 24,
+        "total": 24
+      },
+      "reporting": {
+        "correct": 144,
+        "total": 144
+      },
+      "wholesale_payable": {
+        "correct": 72,
+        "total": 72
+      },
+      "wholesale_policy": {
+        "correct": 24,
+        "total": 24
+      }
+    },
+    "passed": true,
+    "wholesale_payable_at_95": {
+      "f3f8756b600": 20,
+      "f94d1e18c04": 20,
+      "ff5d19fa396": 20
+    }
+  },
+  "schema": 1,
+  "scope": {
+    "added_examples": 1,
+    "allowed_changes_only": true,
+    "original_examples": true,
+    "out_of_scope": [],
+    "target_changed": true
+  },
+  "seed": 307,
+  "success": true
+}

@@ -1,0 +1,14 @@
+{
+  "attempt": "r4",
+  "audit_formula": "result == (if requested < 0 then 0 else if requested > 80 then 80 else requested)",
+  "smt": {
+    "entity": "fce7e705a66",
+    "entry_query": "sat",
+    "method": "z3_qf_bv",
+    "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf",
+    "status": "proven",
+    "timeout_ms": 5000,
+    "vacuous": false,
+    "violation_query": "unsat"
+  }
+}

@@ -45,3 +45,6 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/ainpl-pyright" --ignore-scripts --no-audit --no-fund --save-exact pyright@1.1.408
           python3 -B benchmarks/lsp_compare.py --server "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright-langserver" --seeds 19 --sizes 4 --fanouts 2
+      - name: Replay the wholesale cap review
+        if: matrix.os == 'ubuntu-24.04'
+        run: python3 -B benchmarks/cap_review/replay.py --controls --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --z3 "$RUNNER_TEMP/ainpl-z3/bin/z3"

@@ -1,0 +1,127 @@
+{
+  "affected": [
+    "f3f8756b600",
+    "f94d1e18c04",
+    "ff5d19fa396"
+  ],
+  "arm": "ainpl",
+  "base": "0d2fcf947b00ee4bafcc89995ca1e6e516809f5a8ef60838dc47ecddf204e40b",
+  "history": [
+    {
+      "remove": {},
+      "replace": {
+        "functions": {
+          "f94d1e18c04": {
+            "body": "100 - @fce7e705a66(requested)",
+            "contract": {
+              "ensures": [
+                "result >= 0",
+                "result <= 100",
+                "requested >= 0 || result == 100"
+              ],
+              "requires": []
+            },
+            "id": "f94d1e18c04",
+            "module": "m753f0b5944",
+            "name": "wholesale_quote",
+            "params": [
+              {
+                "name": "requested",
+                "ty": "int"
+              }
+            ],
+            "returns": "int",
+            "tests": [
+              {
+                "args": [
+                  -4
+                ],
+                "expected": 100,
+                "name": "undiscounted"
+              },
+              {
+                "args": [
+                  35
+                ],
+                "expected": 65,
+                "name": "ordinary payable"
+              },
+              {
+                "args": [
+                  95
+                ],
+                "expected": 20,
+                "name": "payable on 95 percent request"
+              }
+            ]
+          },
+          "fce7e705a66": {
+            "body": "let cap = 80 in if requested < 0 then 0 else if requested > cap then cap else requested",
+            "contract": {
+              "ensures": [
+                "result >= 0",
+                "result <= 100",
+                "requested >= 0 || result == 0"
+              ],
+              "requires": []
+            },
+            "id": "fce7e705a66",
+            "module": "m0ea71aefca",
+            "name": "discount_limit_harbor",
+            "params": [
+              {
+                "name": "requested",
+                "ty": "int"
+              }
+            ],
+            "returns": "int",
+            "tests": [
+              {
+                "args": [
+                  -4
+                ],
+                "expected": 0,
+                "name": "negative request"
+              },
+              {
+                "args": [
+                  35
+                ],
+                "expected": 35,
+                "name": "ordinary request"
+              },
+              {
+                "args": [
+                  80
+                ],
+                "expected": 80,
+                "name": "at wholesale limit"
+              },
+              {
+                "args": [
+                  81
+                ],
+                "expected": 80,
+                "name": "above wholesale limit"
+              }
+            ]
+          }
+        }
+      },
+      "revision": "e556165da83cae32ed4df2f368435dbe6c35605a6e9d4cc2ae1620ec3483d4d2"
+    }
+  ],
+  "identity": "0b6a14413743f610a425a93a31268670f573c1766c1a8a69c1c989cb921205ce",
+  "revision": "e556165da83cae32ed4df2f368435dbe6c35605a6e9d4cc2ae1620ec3483d4d2",
+  "seed": 307,
+  "submission": {
+    "affected": [
+      "f3f8756b600",
+      "f94d1e18c04",
+      "ff5d19fa396"
+    ],
+    "op": "finish",
+    "summary": "Changed discount_limit_harbor's cap from 100 to 80. Added tests at 80, 81 and for wholesale_quote(95) == 20. Direct callers are partner_allowance_002, wholesale_quote and partner_allowance_001. All 19 stored tests passed. Checkout and refund returned their original 5 and 20 on a 95% request. Wasm compiled. The existing policy contract was sampled on nine inputs and remains unverified."
+  },
+  "submitted": true
+}
