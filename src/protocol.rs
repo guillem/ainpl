@@ -24,6 +24,9 @@ pub enum Op {
     BeginTransaction {},
     CommitTransaction {},
     RollbackTransaction {},
+    ApplyEdits {
+        edits: Vec<Op>,
+    },
     CreateModule {
         module: Module,
     },
@@ -193,7 +196,7 @@ fn check_structure(p: &Program) -> Vec<Diagnostic> {
     ds
 }
 
-fn checked(p: &Program) -> std::result::Result<Checked, Vec<Diagnostic>> {
+pub(crate) fn checked(p: &Program) -> std::result::Result<Checked, Vec<Diagnostic>> {
     let ds = check_structure(p);
     if ds.is_empty() {
         lang::check(p)
@@ -473,7 +476,12 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
             }
         };
     }
-    if op.edits() || matches!(op, CommitTransaction {} | RollbackTransaction {}) {
+    if op.edits()
+        || matches!(
+            op,
+            ApplyEdits { .. } | CommitTransaction {} | RollbackTransaction {}
+        )
+    {
         let id = tx
             .as_deref()
             .ok_or_else(|| Error::new("TX_REQUIRED", "Supply a transaction ID"))?;
@@ -497,9 +505,29 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
             let calls = call_index(&d.program, &checked);
             return Ok(json!({"revision":store.commit(id,d,calls)?}));
         }
-        edit(op, &mut d.program)?;
+        let result = if let ApplyEdits { edits } = op {
+            let count = edits.len();
+            for (index, operation) in edits.into_iter().enumerate() {
+                if !operation.edits() {
+                    return Err(Error::new(
+                        "BATCH_OPERATION",
+                        "A batch accepts individual draft edits only",
+                    )
+                    .details(json!({"index":index})));
+                }
+                edit(operation, &mut d.program).map_err(|e| {
+                    Error::new("BATCH_EDIT_FAILED", "A draft edit failed")
+                        .details(json!({"index":index,"cause":e}))
+                })?;
+            }
+            json!({"updated":true,"count":count})
+        } else {
+            edit(op, &mut d.program)?;
+            json!({"updated":true})
+        };
+        // Only publish the updated draft after every operation has succeeded.
         store.save(id, &d)?;
-        return Ok(json!({"updated":true}));
+        return Ok(result);
     }
     if let DiffRevisions { from, to } = op {
         if revision.is_some() || (tx.is_some() && to.is_some()) {

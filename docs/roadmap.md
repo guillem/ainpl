@@ -4,7 +4,7 @@ The first milestone delivers an executable pure language, semantic editing, stan
 
 | Order | Experiment | Evidence required before expanding the design |
 | --- | --- | --- |
-| 1 | Compare batched and individual semantic edits during a multi-caller migration. | Preserve the snapshot and scoped signature baselines. Measure whether fewer calls offset a larger tool menu, including recovery from an invalid intermediate state. |
+| 1 | Compare batched and individual semantic edits during a multi-caller migration. | Shipped atomic draft batches. All conditions reached identical revisions, including recovery after a missed caller. At 32 callers the edit took 4 calls in a batch and 37 individually. [Experiment](batch.md) |
 | 2 | Test realistic retrieval, including ambiguous names, larger fan-out and a cross-module migration. Add a conventional language-server arm and a compact editable AINPL projection. | Separate discovery from editing. Compare file search, symbol search and context expansion under equivalent correctness oracles. Report failures and collateral changes. |
 | 3 | Run controlled agent trials with recorded model versions, budgets and randomized condition order. | Measure all prompt/tool/retry tokens, wall time, correctness and cost per success. Account for the language tutorial and model familiarity. Any paid runs require explicit authorization. |
 | 4 | Cache elaboration by entity content and dependency signature versions, with separate invalidation rules for verification. Replace full draft serialization if measurements justify it. | Compare every incremental result with a fresh validation on edit sequences. Include callee body, contract, signature, module and toolchain-version changes. Record both overhead and speedups. |

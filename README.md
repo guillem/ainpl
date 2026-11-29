@@ -60,9 +60,10 @@ The first four-arm calibration completed all 72 scripted reference trials. All 3
 | [Language specification](docs/language.md) | Grammar, evaluation, contracts, proof scope, compiler pipeline and Wasm ABI |
 | [Architecture and storage](docs/architecture.md) | Stable IDs, record schema, revision format, locking and Git workflow |
 | [Agent interface](docs/interface.md) | Request fields, responses, diagnostics and transaction recovery |
+| [Batch edits](docs/batch.md) | Multi-caller migrations, recovery and measured request counts |
 | [Benchmark guide](docs/benchmark.md) | Reproducible experiments, metrics, controls and local driver protocol |
 | [Roadmap](docs/roadmap.md) and [agent conventions](AGENTS.md) | Next experiments, acceptance criteria and repository conventions |
 
 AINPL stands for AI-Native Programming Language. The project is licensed under the [MIT License](LICENSE).
 
-The release build and end-to-end tests were exercised on macOS ARM64 with stable Rust 1.100.1, and the test suite also passed on Rust 1.89.0. Cross-target type checks passed for Intel macOS and for Linux on x86-64 and ARM64. The [CI workflow](.github/workflows/ci.yml) is configured to run the tests natively on all four targets when hosted.
+The release build and end-to-end tests were exercised on macOS ARM64 with stable Rust 1.100.1, and the test suite also passed on Rust 1.89.0. The hosted CI matrix has run the toolchain and benchmark natively on macOS and Linux, each on x86-64 and ARM64. [Four-platform CI run](https://github.com/guillem/ainpl/actions/runs/46207106364)
