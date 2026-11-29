@@ -7,6 +7,7 @@ CONFLICT = 3
 DELETE_HOLD = 4
 NOT_FOUND = 5
 FORBIDDEN = 6
+CONFIRMATION_REQUIRED = 7
 
 
 def book_result(actor: int, owner: int, inserted: bool) -> int:
@@ -19,9 +20,11 @@ def book_result(actor: int, owner: int, inserted: bool) -> int:
 
 
 def cancel_plan(actor: int, owner: int, confirmed: bool) -> int:
-    """The current owner can release a seat with either confirmation value."""
+    """Release an existing hold only when its owner confirms cancellation."""
     if actor <= 0 or owner < 0:
         return INVALID
     if owner == 0:
         return NOT_FOUND
-    return DELETE_HOLD if actor == owner else FORBIDDEN
+    if actor != owner:
+        return FORBIDDEN
+    return DELETE_HOLD if confirmed else CONFIRMATION_REQUIRED

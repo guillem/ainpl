@@ -19,7 +19,7 @@ class ReservationPolicyTests(unittest.TestCase):
     def test_cancellation_results(self) -> None:
         for confirmed in (False, True):
             for actor, owner, expected in [
-                (2, 2, 4),
+                (2, 2, 4 if confirmed else 7),
                 (2, 0, 5),
                 (3, 2, 6),
                 (0, 0, 0),
