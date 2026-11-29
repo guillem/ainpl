@@ -36,7 +36,7 @@ Both executions in this second example return 5 because it uses the original fix
 - A versioned semantic graph, per-entity JSON objects, independent implementation and contract fields, semantic diffs and reproducible exports. The primitive type IDs are fixed by the format.
 - A CLI and streaming JSONL API with function-scoped context, queries, edits, multi-operation transactions, validation and optimistic conflict detection.
 - A common checked instruction representation, reference interpreter, direct Wasm backend and differential execution tests.
-- Preconditions and postconditions enforced at every call. A small verifier can establish a call-free contract over up to eight Boolean arguments by exhausting its finite domain. General functions report sampled evidence or a counterexample. See the [language and evidence specification](docs/language.md).
+- Preconditions and postconditions enforced at every call. A small verifier can establish a call-free contract by exhausting up to 256 input tuples of Booleans and finite sum types. General functions report sampled evidence or a counterexample. See the [language and evidence specification](docs/language.md).
 
 Publication validates the whole candidate. A long-lived agent session reuses unchanged instructions and evidence, and rechecks affected callers. A sum declaration currently supports one optional primitive payload per case. Generic and recursive data types and external effects remain future experiments. [Incremental validation](docs/incremental.md) · [Typed example](docs/sum-types.md)
 

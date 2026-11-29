@@ -90,6 +90,48 @@ fn val(v: Json) -> Value {
 }
 
 #[test]
+fn finite_sum_proofs_cover_the_whole_product_including_boolean_payloads() {
+    let mut p = fixture();
+    p.functions.remove("color");
+    let mut f = func("safe", &[("c", "colors"), ("b", "bool")], "bool", "b");
+    f.contract.ensures.push("result == b".into());
+    p.functions.insert(f.id.clone(), f);
+    // Three nullary cases and both Boolean payloads give five distinct values.
+    p.types.get_mut("colors").unwrap().cases.push(
+        serde_json::from_value(json!({"id":"custom","name":"Custom","payload":"bool"})).unwrap(),
+    );
+    let report = lang::check(&p).unwrap().verify("safe");
+    assert_eq!(report["method"], "exhaustive_finite_domain");
+    assert_eq!(report["status"], "proven");
+    assert_eq!(report["inputs_examined"], 10);
+    assert_eq!(report["inputs_admitted"], 10);
+    let f = p.functions.get_mut("safe").unwrap();
+    f.contract.ensures = vec!["c != #custom(true) || !b".into()];
+    let report = lang::check(&p).unwrap().verify("safe");
+    assert_eq!(report["status"], "disproven");
+    assert_eq!(
+        report["counterexample"]["args"],
+        json!([{"case":"custom","payload":true},true])
+    );
+
+    let f = p.functions.get_mut("safe").unwrap();
+    f.contract.requires.push("false".into());
+    assert_eq!(lang::check(&p).unwrap().verify("safe")["vacuous"], true);
+    let f = p.functions.get_mut("safe").unwrap();
+    f.params.extend((0..6).map(|i| ainpl::model::Param {
+        name: format!("extra{i}"),
+        ty: ainpl::model::Ty::Bool,
+    }));
+    let too_many = lang::check(&p).unwrap().verify("safe");
+    assert_eq!(too_many["status"], "unverified");
+    assert_eq!(too_many["method"], "sampled_inputs");
+    assert_eq!(
+        lang::check(&p).unwrap().verify("guard")["method"],
+        "sampled_inputs"
+    );
+}
+
+#[test]
 fn constructors_scopes_contracts_and_packed_wasm_values() {
     let p = fixture();
     let checked = lang::check(&p).unwrap();
