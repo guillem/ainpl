@@ -1,6 +1,6 @@
-//! Editable, lossless projection of one function record.
+//! Editable, lossless projections of function and sum type records.
 use crate::{
-    model::{Case, Contract, Function, Param, Ty, identifier},
+    model::{Case, Constructor, Contract, Function, Param, SumType, Ty, identifier},
     store::{Error, Result},
 };
 use serde::de::DeserializeOwned;
@@ -52,6 +52,30 @@ pub fn render(f: &Function) -> String {
             json!(case.name),
             json!(case.args),
             json!(case.expected)
+        )
+        .unwrap();
+    }
+    text
+}
+
+pub fn render_type(decl: &SumType) -> String {
+    let mut text = format!(
+        "type {}::{} @{}",
+        name(&decl.module),
+        name(&decl.name),
+        name(&decl.id)
+    );
+    for case in &decl.cases {
+        let payload = case
+            .payload
+            .as_ref()
+            .map(|ty| name(ty.id()))
+            .unwrap_or_default();
+        write!(
+            text,
+            "\n  {} #{}({payload})",
+            name(&case.name),
+            name(&case.id)
         )
         .unwrap();
     }
@@ -155,12 +179,17 @@ impl<'a> Line<'a> {
         self.identifier(field).map(Ty::from_id)
     }
 
-    fn header(mut self) -> Result<Function> {
+    fn qualified_name(&mut self) -> Result<(String, String, String)> {
         let module = self.identifier("module")?;
         self.expect("name", "::")?;
         let name = self.identifier("name")?;
         self.expect("id", "@")?;
         let id = self.identifier("id")?;
+        Ok((module, name, id))
+    }
+
+    fn header(mut self) -> Result<Function> {
+        let (module, name, id) = self.qualified_name()?;
         self.expect("params", "(")?;
         let mut params = vec![];
         if !self.consume(")") {
@@ -232,12 +261,53 @@ impl<'a> Line<'a> {
     }
 }
 
-pub fn parse(source: &str) -> Result<Function> {
-    let mut rows = source
+fn rows(source: &str) -> impl Iterator<Item = Line<'_>> {
+    source
         .lines()
         .enumerate()
         .filter(|(_, s)| !s.trim_matches([' ', '\t']).is_empty())
-        .map(|(i, s)| Line::new(i + 1, s));
+        .map(|(i, s)| Line::new(i + 1, s))
+}
+
+pub fn parse_type(source: &str) -> Result<SumType> {
+    let mut rows = rows(source);
+    let mut first = rows
+        .next()
+        .ok_or_else(|| Line::new(1, "").error("header", "expected a type header"))?;
+    first.whitespace();
+    let header_start = first.rest;
+    if first.field() != "type" {
+        first.rest = header_start;
+        return Err(first.error("header", "expected 'type MODULE::NAME @ID'"));
+    }
+    let (module, name, id) = first.qualified_name()?;
+    first.end("header")?;
+    let mut cases = vec![];
+    for mut row in rows {
+        let name = row.identifier("cases.name")?;
+        row.expect("cases.id", "#")?;
+        let id = row.identifier("cases.id")?;
+        row.expect("cases.payload", "(")?;
+        let payload = if row.consume(")") {
+            None
+        } else {
+            let ty = row.ty("cases.payload")?;
+            row.expect("cases.payload", ")")?;
+            Some(ty)
+        };
+        row.end("cases")?;
+        cases.push(Constructor { id, name, payload });
+    }
+    Ok(SumType {
+        id,
+        name,
+        module,
+        cases,
+    })
+}
+
+pub fn parse(source: &str) -> Result<Function> {
+    let mut rows = rows(source);
     let first = rows
         .next()
         .ok_or_else(|| Line::new(1, "").error("header", "expected a function header"))?;

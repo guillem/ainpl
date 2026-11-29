@@ -34,7 +34,7 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | `create_type` | `tx`, `declaration:{id,name,module,cases}` | Add a named sum. Each case has an `id`, a `name` and an optional primitive `payload` type. |
 | `update_type_cases` | `tx`, `id`, `cases` | Replace the ordered cases and repair impacted matches before committing. |
 | `create_function` | `tx`, `function` | Add a complete function record. Existing function IDs are rejected. |
-| `replace_projection` | `tx`, `id`, `text` | Parse and replace one full projected function record. The projected ID must match the selected ID. [Projection grammar](projection.md) |
+| `replace_projection` | `tx`, `id`, `text` | Replace one complete function or named type declaration from its text projection. The kind and header ID must match the selected entity. A type replacement preserves the constructor order supplied in the text. [Projection grammar](projection.md) |
 | `replace_implementation` | `tx`, `id`, `body` | Replace one expression, retaining the signature, tests and contract. |
 | `update_signature` | `tx`, `id`, `params`, `returns` | Replace the boundary types and parameter bindings. The body, contract and tests stay attached. Repair any call sites in the same draft. |
 | `update_contract` | `tx`, `id`, `contract` | Replace all entry and exit clauses. |
@@ -42,7 +42,7 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | `move_symbol` | `tx`, `id`, `module` | Move a function or declared type to the selected module. |
 | `add_test` | `tx`, `id`, `test:{name,args,expected}` | Append a stored example. Each test name in a function is unique. |
 | `export_program`, `import_program` | For import, `tx` and `program` | Get or replace the full logical snapshot. A full import can stage signature edits and removals together with caller repairs. |
-| `project` | `id?` | Readable function projection or all functions in stable ID order. |
+| `project` | `id?` | Editable projection of one function or one named type declaration. Without an ID, returns all named types in stable ID order followed by all functions in stable ID order. |
 | `diff_revisions` | `from`, optionally `to` **or** `tx` | Compare the starting revision with a revision, a draft, or HEAD. `changes` contains entity kind, ID, change kind and changed field names. Inspect either revision to retrieve values. |
 | `validate` | `profile?` | Optional work counters measure elaboration and evidence reuse within one JSONL session. Returns static status, structured diagnostics, stored test outcomes and verification reports for declared contracts. |
 | `verify` | `id` | Contract evidence with method, scope and witness when found. |
@@ -57,7 +57,7 @@ Begin a draft, retrieve `get_context`, replace the body, inspect `get_impact`, t
 
 ### Shell usage
 
-`ainpl [--store PATH] OP 'JSON_OBJECT'` accepts the same fields as JSONL. Omit the JSON object for commands with no fields. CLI responses use indented JSON by default and compact JSON with `--compact`. The `project` shortcut prints expression text. A failing single-shot request returns a nonzero process status. JSONL clients inspect each envelope independently.
+`ainpl [--store PATH] OP 'JSON_OBJECT'` accepts the same fields as JSONL. Omit the JSON object for commands with no fields. CLI responses use indented JSON by default and compact JSON with `--compact`. The `project` shortcut prints projection text. For a store containing the sums example, `ainpl project credit_option` prints that type and its ordered constructors. A failing single-shot request returns a nonzero process status. JSONL clients inspect each envelope independently.
 
 ```sh
 ainpl --store demo.ain init

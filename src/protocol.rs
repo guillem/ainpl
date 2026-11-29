@@ -529,16 +529,26 @@ fn edit(op: Op, p: &mut Program) -> Result<()> {
             }
         }
         ReplaceProjection { id, text } => {
-            let slot = p.functions.get_mut(&id).ok_or_else(|| missing(&id))?;
-            let f = crate::projection::parse(&text)?;
-            if f.id != id {
-                return Err(Error::new(
+            let ensure_id = |actual: &str| {
+                if actual == id {
+                    return Ok(());
+                }
+                Err(Error::new(
                     "PROJECTION_ID",
-                    "Projected function ID must match the selected logical ID",
+                    "Projected ID must match the selected logical ID",
                 )
-                .details(json!({"expected":id,"actual":f.id})));
+                .details(json!({"expected":id,"actual":actual})))
+            };
+            if let Some(slot) = p.functions.get_mut(&id) {
+                let f = crate::projection::parse(&text)?;
+                ensure_id(&f.id)?;
+                *slot = f;
+            } else {
+                let slot = p.types.get_mut(&id).ok_or_else(|| missing(&id))?;
+                let t = crate::projection::parse_type(&text)?;
+                ensure_id(&t.id)?;
+                *slot = t;
             }
-            *slot = f;
         }
         ReplaceImplementation { id, body } => {
             p.functions.get_mut(&id).ok_or_else(|| missing(&id))?.body = body
@@ -822,11 +832,20 @@ impl Session {
             GetContract { id } => Ok(json!(function(&p, &id)?.contract)),
             GetImplementation { id } => Ok(json!(function(&p, &id)?.body)),
             Project { id } => Ok(json!(match id {
-                Some(id) => crate::projection::render(function(&p, &id)?),
+                Some(id) => {
+                    if let Some(f) = p.functions.get(&id) {
+                        crate::projection::render(f)
+                    } else {
+                        crate::projection::render_type(
+                            p.types.get(&id).ok_or_else(|| missing(&id))?,
+                        )
+                    }
+                }
                 None => p
-                    .functions
+                    .types
                     .values()
-                    .map(crate::projection::render)
+                    .map(crate::projection::render_type)
+                    .chain(p.functions.values().map(crate::projection::render))
                     .collect::<Vec<_>>()
                     .join("\n\n"),
             })),
@@ -863,10 +882,14 @@ fn read_for_query(store: &Store, revision: &str, op: &Op) -> Result<(Program, Op
             r.modules.retain(|key, _| key == id);
             r.functions.retain(|key, _| key == id);
         }
-        GetSignature { id }
-        | GetContract { id }
-        | GetImplementation { id }
-        | Project { id: Some(id) } => {
+        Project { id } => {
+            r.modules.clear();
+            if let Some(id) = id {
+                r.functions.retain(|key, _| key == id);
+                r.types.retain(|key, _| key == id);
+            }
+        }
+        GetSignature { id } | GetContract { id } | GetImplementation { id } => {
             r.modules.clear();
             r.functions.retain(|key, _| key == id);
             r.types.clear();

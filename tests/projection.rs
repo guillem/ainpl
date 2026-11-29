@@ -203,3 +203,234 @@ fn scoped_replacement_checks_identity_and_round_trips_through_commit() {
     call(json!({"op":"commit_transaction","tx":tx})).unwrap();
     assert_eq!(call(json!({"op":"run","id":"cap","args":[]})).unwrap(), 9);
 }
+
+#[test]
+fn type_projection_preserves_case_order_and_incomplete_draft_strings() {
+    use ainpl::{
+        model::{Constructor, SumType},
+        projection::{parse_type, render_type},
+    };
+    let decl = SumType {
+        module: "main".into(),
+        name: "Outcome".into(),
+        id: "out".into(),
+        cases: vec![
+            Constructor {
+                id: "unavailable".into(),
+                name: "Unavailable".into(),
+                payload: None,
+            },
+            Constructor {
+                id: "bad".into(),
+                name: "Bad".into(),
+                payload: Some(Ty::Bool),
+            },
+            Constructor {
+                id: "value".into(),
+                name: "Value".into(),
+                payload: Some(Ty::Int),
+            },
+        ],
+    };
+    let text = "type main::Outcome @out\n  Unavailable #unavailable()\n  Bad #bad(bool)\n  Value #value(int)";
+    assert_eq!(render_type(&decl), text);
+    assert_eq!(parse_type(&text.replace('\n', "\r\n")).unwrap(), decl);
+    let mut draft = decl;
+    draft.name = "has :: spaces".into();
+    draft.module = "".into();
+    draft.id = "\n\t \"@".into();
+    draft.cases[0].id = "quoted )#".into();
+    draft.cases[1].name = "False\n#ok()".into();
+    draft.cases[2].payload = Some(Ty::Named("pending \" sum".into()));
+    assert_eq!(parse_type(&render_type(&draft)).unwrap(), draft);
+    draft.cases.clear();
+    assert_eq!(parse_type(&render_type(&draft)).unwrap(), draft);
+    for (invalid, field) in [
+        ("Wrong @type", "header"),
+        ("type main::Ty @t(int)", "header"),
+        ("type main::Ty @t\n  Name #n(int, bool)", "cases.payload"),
+        ("type main::Ty @t\n  Name #n(int) extra", "cases"),
+        ("type main::Ty @t\n  Name #()", "cases.id"),
+    ] {
+        let err = parse_type(invalid).unwrap_err();
+        assert_eq!(err.code, "INVALID_PROJECTION");
+        assert_eq!(err.details.unwrap()["field"], field);
+    }
+}
+
+fn projected_request(
+    store: &ainpl::store::Store,
+    q: serde_json::Value,
+) -> ainpl::store::Result<serde_json::Value> {
+    ainpl::protocol::execute(store, serde_json::from_value(q).unwrap())
+}
+
+fn import_for_projection(store: &ainpl::store::Store, fixture: &str) -> String {
+    use serde_json::{Value, json};
+    projected_request(store, json!({"op":"init"})).unwrap();
+    let tx = projected_request(store, json!({"op":"begin_transaction"})).unwrap()["tx"].clone();
+    let p: Value = serde_json::from_str(fixture).unwrap();
+    projected_request(store, json!({"op":"import_program","tx":tx,"program":p})).unwrap();
+    projected_request(store, json!({"op":"commit_transaction","tx":tx})).unwrap()["revision"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+#[test]
+fn types_appear_before_functions_and_scoped_replacement_is_transactional() {
+    use ainpl::store::Store;
+    use serde_json::json;
+    let tmp = tempfile::tempdir().unwrap();
+    let store = Store(tmp.path().into());
+    let revision = import_for_projection(&store, include_str!("../examples/sums.json"));
+    let call = |q| projected_request(&store, q);
+    let snapshot = call(json!({"op":"export_program"})).unwrap();
+    let id = "credit_option";
+    let text = call(json!({"op":"project","id":id}))
+        .unwrap()
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(
+        text,
+        "type main::OptionalCredit @credit_option\n  Absent #absent()\n  Credit #credit(int)"
+    );
+    let all = call(json!({"op":"project"})).unwrap();
+    let scoped = [
+        "credit_option",
+        "credit_result",
+        "classify",
+        "lookup",
+        "read",
+    ]
+    .map(|id| {
+        call(json!({"op":"project","id":id}))
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .to_owned()
+    });
+    assert_eq!(all, scoped.join("\n\n"));
+
+    let tx = call(json!({"op":"begin_transaction"})).unwrap()["tx"].clone();
+    let update = |new: &str| call(json!({"op":"replace_projection","tx":tx,"id":id,"text":new}));
+    assert_eq!(
+        update(&text.replace("@credit_option", "@other"))
+            .unwrap_err()
+            .code,
+        "PROJECTION_ID"
+    );
+    assert_eq!(
+        update("main::x @credit_option() -> bool\n  = true")
+            .unwrap_err()
+            .code,
+        "INVALID_PROJECTION"
+    );
+    assert_eq!(call(json!({"op":"project","tx":tx,"id":id})).unwrap(), text);
+    update(&format!("{text}\n  Pending #pending()")).unwrap();
+    assert_eq!(
+        call(json!({"op":"commit_transaction","tx":tx}))
+            .unwrap_err()
+            .code,
+        "VALIDATION_FAILED"
+    );
+    assert_eq!(call(json!({"op":"project","id":id})).unwrap(), text);
+    assert!(
+        call(json!({"op":"project","id":id,"tx":tx}))
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .contains("#pending()")
+    );
+    let edited = "type main::Balance @credit_option\n  Coins #credit(int)\n  Empty #absent()";
+    update(edited).unwrap();
+    call(json!({"op":"commit_transaction","tx":tx})).unwrap();
+    assert_eq!(call(json!({"op":"project","id":id})).unwrap(), edited);
+    assert_eq!(
+        call(json!({"op":"project","id":id,"revision":revision})).unwrap(),
+        text
+    );
+    assert_eq!(
+        call(json!({"op":"inspect_symbol","id":"credit"})).unwrap()["type"],
+        id
+    );
+    assert_eq!(
+        call(json!({"op":"export_program"})).unwrap()["functions"],
+        snapshot["functions"]
+    );
+    assert_eq!(
+        call(json!({"op":"run","id":"read","args":[17]})).unwrap(),
+        17
+    );
+}
+
+#[test]
+fn scoped_type_and_function_projections_read_only_the_selected_blob() {
+    use ainpl::store::Store;
+    use serde_json::{Value, json};
+    use std::fs;
+    let tmp = tempfile::tempdir().unwrap();
+    let store = Store(tmp.path().into());
+    let revision = import_for_projection(&store, include_str!("../examples/sums.json"));
+    let manifest: Value = serde_json::from_slice(
+        &fs::read(
+            tmp.path()
+                .join("revisions")
+                .join(format!("{revision}.json")),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let ruin = |d: &Value| {
+        fs::write(
+            tmp.path()
+                .join("entities")
+                .join(format!("{}.json", d.as_str().unwrap())),
+            b"corrupt",
+        )
+        .unwrap();
+    };
+    let project = |id: &str| projected_request(&store, json!({"op":"project","id":id}));
+    ruin(&manifest["modules"]["main"]);
+    ruin(&manifest["types"]["credit_result"]);
+    assert!(
+        project("classify")
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .contains("-> credit_result")
+    );
+    for digest in manifest["functions"].as_object().unwrap().values() {
+        ruin(digest);
+    }
+    assert!(
+        project("credit_option")
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .contains("#credit(int)")
+    );
+    assert_eq!(project("credit_result").unwrap_err().code, "STORE_CORRUPT");
+}
+
+#[test]
+fn primitive_only_overview_retains_the_previous_bytes() {
+    use ainpl::store::Store;
+    use serde_json::json;
+    let tmp = tempfile::tempdir().unwrap();
+    let store = Store(tmp.path().into());
+    import_for_projection(&store, include_str!("../examples/discount.json"));
+    let result = projected_request(&store, json!({"op":"project"})).unwrap();
+    assert_eq!(
+        result,
+        concat!(
+            "main::discount_percent @f_cap(x: int) -> int\n",
+            "  ensures result >= 0 && result <= 100\n",
+            "  = if x < 0 then 0 else if x > 100 then 100 else x\n",
+            "  test \"negative\" [-4] => 0\n  test \"ordinary\" [35] => 35\n\n",
+            "main::payable_percent @f_pay(x: int) -> int\n",
+            "  = let discount = @f_cap(x) in 100 - discount"
+        )
+    );
+}
