@@ -15,6 +15,7 @@ const HELP: &str = "\
 ainpl [--store DIRECTORY] [--compact] COMMAND
 
   init                 Initialize a store (default ./program.ain)
+  import FILE.json     Commit a complete program snapshot to an initialized store
   api                  Serve JSON Lines on stdin and stdout
   project [ID]         Print a deterministic human-readable projection
   show ID              Inspect a semantic entity
@@ -40,9 +41,15 @@ fn serve(store: &Store) -> Result<()> {
     let mut out = io::stdout().lock();
     for line in io::stdin().lock().lines() {
         let line = line?;
-        let result = serde_json::from_str(&line)
-            .map_err(Error::from)
-            .and_then(request)
+        let result = serde_json::from_str::<Request>(&line)
+            .map_err(|e| {
+                let code = if e.is_data() {
+                    "INVALID_REQUEST"
+                } else {
+                    "INVALID_JSON"
+                };
+                Error::new(code, e.to_string())
+            })
             .and_then(|r| execute(store, r));
         writeln!(out, "{}", envelope(result))?;
         out.flush()?;
@@ -69,6 +76,26 @@ fn write_wasm(store: &Store, dest: &Path) -> Result<Value> {
     tmp.as_file().sync_all()?;
     tmp.persist(dest).map_err(|e| e.error)?;
     Ok(json!({"file":dest,"bytes":bytes.len(),"revision":r}))
+}
+
+fn import_file(store: &Store, path: &Path) -> Result<Value> {
+    let program = serde_json::from_reader(std::fs::File::open(path)?)?;
+    let begin = execute(store, request(json!({"op":"begin_transaction"}))?)?;
+    let tx = begin["tx"]
+        .as_str()
+        .expect("begin returns a transaction ID");
+    let draft_op = |op| Request {
+        op,
+        tx: Some(tx.to_owned()),
+        revision: None,
+    };
+    let result = execute(store, draft_op(Op::ImportProgram { program }))
+        .and_then(|_| execute(store, draft_op(Op::CommitTransaction {})));
+    result.map_err(|mut e| {
+        let details = e.details.get_or_insert_with(|| json!({}));
+        details["tx"] = json!(tx);
+        e
+    })
 }
 
 fn cli() -> Result<bool> {
@@ -103,8 +130,9 @@ fn cli() -> Result<bool> {
             serve(&store)?;
             return Ok(true);
         }
+        ("import", [file]) => import_file(&store, Path::new(file)),
         ("build", [out]) => write_wasm(&store, Path::new(out)),
-        ("run", [id, values @ ..]) => {
+        ("run", [id, values @ ..]) if !id.trim_start().starts_with('{') => {
             let args = values
                 .iter()
                 .map(|v| serde_json::from_str(v))
@@ -122,10 +150,14 @@ fn cli() -> Result<bool> {
             )
         }
         ("show", [id]) => execute(&store, request(json!({"op":"inspect_symbol","id":id}))?),
-        ("verify", [id]) if !id.starts_with('{') => {
+        ("verify", [id]) if !id.trim_start().starts_with('{') => {
             execute(&store, request(json!({"op":"verify","id":id}))?)
         }
-        ("project", [] | [_]) if !args.first().is_some_and(|s| s.starts_with('{')) => {
+        ("project", [] | [_])
+            if !args
+                .first()
+                .is_some_and(|s| s.trim_start().starts_with('{')) =>
+        {
             execute(&store, request(json!({"op":"project","id":args.first()}))?)
         }
         (_, [] | [_]) => {

@@ -1,7 +1,7 @@
 //! Public semantic operations. Each call observes one snapshot.
 use crate::{
     lang::{self, Checked},
-    model::{Case, Contract, Diagnostic, Function, Module, Program, Ty, Value, identifier},
+    model::{Case, Contract, Diagnostic, Function, Module, Param, Program, Ty, Value, identifier},
     store::{Calls, Error, Result, Store},
 };
 use serde::Deserialize;
@@ -19,11 +19,11 @@ pub struct Request {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Op {
-    Init,
-    Head,
-    BeginTransaction,
-    CommitTransaction,
-    RollbackTransaction,
+    Init {},
+    Head {},
+    BeginTransaction {},
+    CommitTransaction {},
+    RollbackTransaction {},
     CreateModule {
         module: Module,
     },
@@ -42,6 +42,11 @@ pub enum Op {
         id: String,
         module: String,
     },
+    UpdateSignature {
+        id: String,
+        params: Vec<Param>,
+        returns: Ty,
+    },
     UpdateContract {
         id: String,
         contract: Contract,
@@ -53,9 +58,9 @@ pub enum Op {
     ImportProgram {
         program: Program,
     },
-    ExportProgram,
-    ListModules,
-    ListTypes,
+    ExportProgram {},
+    ListModules {},
+    ListTypes {},
     SearchSymbols {
         #[serde(default)]
         query: String,
@@ -91,7 +96,7 @@ pub enum Op {
     Project {
         id: Option<String>,
     },
-    Validate,
+    Validate {},
     Verify {
         id: String,
     },
@@ -99,7 +104,7 @@ pub enum Op {
         id: String,
         args: Vec<Value>,
     },
-    Compile,
+    Compile {},
     DiffRevisions {
         from: String,
         to: Option<String>,
@@ -115,6 +120,7 @@ impl Op {
                 | Self::ReplaceImplementation { .. }
                 | Self::RenameSymbol { .. }
                 | Self::MoveSymbol { .. }
+                | Self::UpdateSignature { .. }
                 | Self::UpdateContract { .. }
                 | Self::AddTest { .. }
                 | Self::ImportProgram { .. }
@@ -204,8 +210,17 @@ pub fn compile(p: &Program) -> Result<Vec<u8>> {
     Ok(checked(p).map_err(invalid)?.wasm())
 }
 
-fn validate(p: &Program) -> (Json, Option<Checked>) {
-    let c = match checked(p) {
+fn validate(mut p: Program) -> (Json, Option<(Program, Checked)>) {
+    // Diagnose original draft offsets. When the printer changes the source, also check
+    // the exact representation readers will parse after publication.
+    let normalized = checked(&p).and_then(|original| {
+        if normalize(&mut p)? {
+            checked(&p)
+        } else {
+            Ok(original)
+        }
+    });
+    let c = match normalized {
         Ok(c) => c,
         Err(ds) => {
             return (
@@ -255,21 +270,36 @@ fn validate(p: &Program) -> (Json, Option<Checked>) {
     }
     (
         json!({"valid":diagnostics.is_empty(),"static":"established","diagnostics":diagnostics,"tests":tests,"verification":verification}),
-        Some(c),
+        Some((p, c)),
     )
 }
 
-fn normalize(p: &mut Program) -> Result<()> {
+fn normalize(p: &mut Program) -> std::result::Result<bool, Vec<Diagnostic>> {
+    let mut changed = false;
     for f in p.functions.values_mut() {
-        for source in std::iter::once(&mut f.body)
-            .chain(&mut f.contract.requires)
-            .chain(&mut f.contract.ensures)
+        let requires = f
+            .contract
+            .requires
+            .iter_mut()
+            .enumerate()
+            .map(|(i, s)| (format!("contract.requires[{i}]"), s));
+        let ensures = f
+            .contract
+            .ensures
+            .iter_mut()
+            .enumerate()
+            .map(|(i, s)| (format!("contract.ensures[{i}]"), s));
+        for (field, source) in std::iter::once(("body".to_owned(), &mut f.body))
+            .chain(requires)
+            .chain(ensures)
         {
-            *source = lang::canonical_expression(source)
-                .map_err(|s| Error::new("NORMALIZE_FAILED", s))?;
+            let canonical = lang::canonical_expression(source)
+                .map_err(|msg| vec![Diagnostic::new("E_CANONICAL", &f.id, &field, msg)])?;
+            changed |= *source != canonical;
+            *source = canonical;
         }
     }
-    Ok(())
+    Ok(changed)
 }
 
 fn edit(op: Op, p: &mut Program) -> Result<()> {
@@ -300,6 +330,15 @@ fn edit(op: Op, p: &mut Program) -> Result<()> {
         }
         ReplaceImplementation { id, body } => {
             p.functions.get_mut(&id).ok_or_else(|| missing(&id))?.body = body
+        }
+        UpdateSignature {
+            id,
+            params,
+            returns,
+        } => {
+            let f = p.functions.get_mut(&id).ok_or_else(|| missing(&id))?;
+            f.params = params;
+            f.returns = returns;
         }
         UpdateContract { id, contract } => {
             p.functions
@@ -419,13 +458,13 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
     if tx.is_some() && revision.is_some() {
         return Err(bad_view());
     }
-    if matches!(op, Init | Head | BeginTransaction) {
+    if matches!(op, Init {} | Head {} | BeginTransaction {}) {
         if tx.is_some() || revision.is_some() {
             return Err(bad_view());
         }
         return match op {
-            Init => Ok(json!({"revision":store.init()?})),
-            Head => Ok(json!({"revision":store.head()?})),
+            Init {} => Ok(json!({"revision":store.init()?})),
+            Head {} => Ok(json!({"revision":store.head()?})),
             _ => {
                 store.head()?;
                 let _lock = store.lock()?;
@@ -434,29 +473,27 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
             }
         };
     }
-    if op.edits() || matches!(op, CommitTransaction | RollbackTransaction) {
+    if op.edits() || matches!(op, CommitTransaction {} | RollbackTransaction {}) {
         let id = tx
             .as_deref()
             .ok_or_else(|| Error::new("TX_REQUIRED", "Supply a transaction ID"))?;
         let _lock = store.lock()?;
-        if matches!(op, RollbackTransaction) {
+        if matches!(op, RollbackTransaction {}) {
             store.rollback(id)?;
             return Ok(json!({"rolled_back":true}));
         }
         let mut d = store.draft(id)?;
-        if matches!(op, CommitTransaction) {
+        if matches!(op, CommitTransaction {}) {
             store.ensure_current(&d.base)?;
-            // Keep the draft on disk untouched. Check the exact normalized contents about to be published.
-            let normalized = normalize(&mut d.program);
-            let (report, checked) = validate(&d.program);
-            let Some(checked) = checked.filter(|_| report["valid"] == true) else {
+            let (report, candidate) = validate(d.program);
+            let Some((program, checked)) = candidate.filter(|_| report["valid"] == true) else {
                 return Err(Error::new(
                     "VALIDATION_FAILED",
                     "Draft failed validation and remains available",
                 )
                 .details(report));
             };
-            normalized?;
+            d.program = program;
             let calls = call_index(&d.program, &checked);
             return Ok(json!({"revision":store.commit(id,d,calls)?}));
         }
@@ -492,9 +529,9 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
         read_for_query(store, &revision, &op)?
     };
     match op {
-        ListTypes => Ok(json!([type_info(Ty::Bool), type_info(Ty::Int)])),
-        ListModules => Ok(json!(p.modules.values().collect::<Vec<_>>())),
-        ExportProgram => Ok(json!(p)),
+        ListTypes {} => Ok(json!([type_info(Ty::Bool), type_info(Ty::Int)])),
+        ListModules {} => Ok(json!(p.modules.values().collect::<Vec<_>>())),
+        ExportProgram {} => Ok(json!(p)),
         SearchSymbols { query, module } => {
             let mut hits = Vec::new();
             if module.is_none() {
@@ -532,8 +569,8 @@ pub fn execute(store: &Store, request: Request) -> Result<Json> {
                 .collect::<Vec<_>>()
                 .join("\n\n"),
         })),
-        Validate => Ok(validate(&p).0),
-        Compile => Ok(json!(compile(&p)?)),
+        Validate {} => Ok(validate(p).0),
+        Compile {} => Ok(json!(compile(&p)?)),
         _ => analyze(op, &p, calls.as_ref()),
     }
 }
@@ -544,11 +581,11 @@ fn read_for_query(store: &Store, revision: &str, op: &Op) -> Result<(Program, Op
     use Op::*;
     let mut r = store.manifest(revision)?;
     match op {
-        ListTypes => {
+        ListTypes {} => {
             r.modules.clear();
             r.functions.clear();
         }
-        ListModules => r.functions.clear(),
+        ListModules {} => r.functions.clear(),
         InspectSymbol { id } => {
             r.modules.retain(|key, _| key == id);
             r.functions.retain(|key, _| key == id);

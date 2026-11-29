@@ -72,9 +72,10 @@ class Native:
 
 
 class Arm:
-    def __init__(self, arm, root, binary, baseline):
+    def __init__(self, arm, root, binary, baseline, scoped_signatures):
         self.python = arm.startswith("python-")
         self.textual = arm.endswith("-text")
+        self.scoped_signatures = scoped_signatures
         self.files = root / "sources"
         self.files.mkdir()
         self.extension = ".py" if self.python else ".json"
@@ -142,10 +143,11 @@ class Arm:
                 path.write_text(cmd["source"], encoding="utf-8")
                 return True
         elif not self.python:
-            # Interface changes currently use a complete snapshot on the actual native wire.
             permitted = {"inspect_symbol", "replace_implementation", "create_function", "rename_symbol",
                          "export_program", "import_program", "get_signature", "get_contract",
                          "get_dependencies", "get_dependents", "get_impact", "search_symbols"}
+            if self.scoped_signatures:
+                permitted.add("update_signature")
             if op in permitted:
                 return self.native.call(**{**cmd, "tx": self.tx})
         else:

@@ -15,3 +15,7 @@ Use Rust, signed comparisons and wrapping 32-bit arithmetic, with standalone cor
 ## 004 • Where to measure
 
 The research hypothesis is that stable references and scoped semantic operations reduce agent context and repair work as unrelated code grows. A semantic tool might offer the same benefit on an established language. Use a language-by-interface factorial comparison and identical behavioral oracles. Scripted traces can measure interface payload and correctness, while claims about model tokens, reliability or cost require actual controlled agent runs.
+
+## 005 • Scoped signature edits
+
+In the original four-arm calibration, the native editing protocol could replace a body or rename an entity. Changing its signature required a full export and import. Adding 128 irrelevant functions increased the scripted exchange from 628 to 17,268 tokens with the cl100k_base vocabulary. Introduce one operation that changes parameters and return type by logical ID. Permit broken callers in the draft and repair them before publishing. The same task took one more call and stayed at 451 wire tokens across all three fixture sizes. Keep the original path as a benchmark condition. The larger operation menu adds overhead even to tasks that never use it. [Benchmark protocol and observations](benchmark.md)

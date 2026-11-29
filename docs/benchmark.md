@@ -49,7 +49,7 @@ The same oracle checks signatures, public names, declared contracts, required ca
 
 The scripted driver knows the reference solution, target IDs and intended retrieval sequence. Its job is to verify that every interface can express each task, expose wire payload differences, and detect incomplete tooling. Its actions are available in the trace. A target can be retrieved directly even in a large fixture. Discovery from an ambiguous requirement, cross-module fan-out and changes with several plausible solutions need separate experiments.
 
-## Observed scripted results
+## Observed scripted results with the original tool menu
 
 On macOS ARM64 with Python 3.15.2 and a debug AINPL build, all **72/72** reference trials passed at sizes 0 and 32, including 1,520 scalar comparisons. All **36/36** unchanged candidates failed at size 0. Selected counts below sum `action_bytes + response_bytes`. The task envelope is excluded from this column. The full trace records it, including the fixture size.
 
@@ -61,7 +61,7 @@ On macOS ARM64 with Python 3.15.2 and a debug AINPL build, all **72/72** referen
 | Interface change, 0 | 749 | 786 | 1,694 | 1,590 |
 | Interface change, 32 | 749 | 786 | 1,694 | 14,670 |
 
-Scoping kept the repair exchange constant for all four arms. The Python file arm used the fewest bytes for this repair. Both semantic rename operations avoided rewriting a caller file through the agent interface. The native signature-change payload grew more than ninefold because the API required a whole-program round trip. A scoped signature operation is a concrete follow-up experiment. These measurements cover preselected interactions and fixed test inputs. Model reliability, token consumption and cost require actual model trials.
+Scoping kept the repair exchange constant for all four arms. The Python file arm used the fewest bytes for this repair. Both semantic rename operations avoided rewriting a caller file through the agent interface. The native signature-change payload grew more than ninefold because the API required a whole-program round trip. That result motivated a second experiment with a scoped signature operation. These measurements cover preselected interactions and fixed test inputs. Model reliability, token consumption and cost require actual model trials.
 
 ### Tokenizing the repair exchange
 
@@ -89,6 +89,35 @@ python -B benchmarks/run.py --tasks repair interface --sizes 0 32 \
   --tokenizer ./benchmarks/cl100k_tokens.py > /tmp/ainpl-token-counts.jsonl
 ```
 
+### Follow-up experiment with scoped signature changes
+
+The first scaling result prompted a new `update_signature` operation. In the `scoped` condition, the native driver inspects the two functions, updates the callee signature, and replaces the callee and caller bodies in one draft transaction. In the default `snapshot` condition it inspects both functions and performs an export and import. Both paths commit through the same validation and pass the same 30 scalar checks per fixture.
+
+| Unrelated functions | Snapshot action + response bytes | Scoped action + response bytes | Snapshot total wire tokens | Scoped total wire tokens |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 1,590 | 924 | 628 | 451 |
+| 32 | 14,670 | 924 | 4,788 | 451 |
+| 128 | 54,142 | 924 | 17,268 | 451 |
+
+The scoped edit used five calls, one more than the snapshot edit. Its 451 tokens comprise a 184-token envelope, 114 action tokens and 153 response tokens. Adding the entry to the tool menu also costs seven envelope tokens in the repair task, where the driver never calls it. Repair totals with the enlarged menu were 301 for native AINPL, 438 for JSON text, 261 for Python semantic and 249 for Python text at sizes 0 and 32. The three control arms reproduced their original payloads and checks. The constant native wire size here measures agent-visible exchanges. The implementation still incurs internal work to load and validate a project.
+
+With a prepared encoder environment, run both conditions on all arms and reproduce the larger native fixture separately.
+
+```sh
+for mode in snapshot scoped; do
+  python -B benchmarks/run.py --native-signatures "$mode" --tasks repair interface \
+    --sizes 0 32 --tokenizer ./benchmarks/cl100k_tokens.py > "/tmp/ainpl-$mode.jsonl"
+  python -B benchmarks/run.py --native-signatures "$mode" --arms ainpl-semantic \
+    --tasks interface --sizes 128 --tokenizer ./benchmarks/cl100k_tokens.py > "/tmp/ainpl-$mode-128.jsonl"
+done
+```
+
+This shorter CI check exercises the scoped edit without installing a tokenizer.
+
+```sh
+python3 -B benchmarks/run.py --native-signatures scoped --arms ainpl-semantic --tasks interface --sizes 0 32
+```
+
 ## Local agent protocol
 
 Pass `--driver /absolute/path/to/executable` to start a fresh trusted local adapter in each trial. The adapter receives a JSONL envelope containing the task prompt, arm, field schema and available calls. It writes a JSON object with an `op` field and the corresponding named arguments, flushes stdout, and reads one JSONL response. Driver logs belong on stderr. The harness permits 64 tool calls and waits up to 120 seconds for each driver response by default. Override these with `--max-calls` and `--driver-timeout`. Adapters and generated Python run with the local account's permissions. Run untrusted participants in an independently isolated environment.
@@ -108,6 +137,6 @@ Send `{"op":"finish"}` to grade the candidate. For the understanding task, pass 
 - `tool_calls` counts operations before finish, and `tool_errors` counts failed tool replies. `interaction_ms`, `grading_ms` and `wall_ms` exclude fixture setup. The CLI subprocess and storage costs are part of native operation time. Use a separate runtime benchmark for generated program performance.
 - `success` requires every applicable check. `passed_values` and `total_values` give case coverage. Candidates that fail to load or execute have an `error`. Report all failures in success rates, including timeouts.
 - For tokenization with a specific local vocabulary, pass `--tokenizer /absolute/path/to/encoder`. This executable reads one JSON array of exact wire strings and returns an equally sized JSON array of integer counts. `once_encoded_wire_tokens` sums these independently encoded messages by direction. Record the encoder version, vocabulary and special-token handling. Provider-billed tokens also depend on prompts, conversation templates and context replay.
-- AINPL interface edits currently need a full export and import to change a signature. The native semantic arm exposes both whole-program messages. This makes the scaling cost of a missing scoped edit observable.
+- The default native comparison (`--native-signatures snapshot`) retains the original version 1 tool menu and exercises the full export and import. The `scoped` condition adds `update_signature(id,params,returns)` to that menu. Native rows in this condition carry `"native_signatures":"scoped"`. The other three arms use the same prompts and operations in both runs.
 
 For model trials, fix the commit, model version, tool permissions, prompt templates, documentation budget, time and call limits. Count any language tutorial against the context budget. Pair tasks and sizes across arms, randomize condition order, isolate histories, repeat with independent seeds and report confidence intervals alongside failure cases. Include multiple models with different language familiarity. Compare the two interfaces within each language before interpreting the difference between languages. SWE-agent motivates controlling the agent-facing tools, SWE-bench provides executable change-task evaluation, and AppWorld illustrates checking collateral changes in addition to the requested state. [SWE-agent](https://swe-agent.com/latest/background/aci/) · [SWE-bench](https://www.swebench.com/original.html) · [AppWorld](https://arxiv.org/abs/2407.18901)

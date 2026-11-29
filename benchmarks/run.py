@@ -37,7 +37,7 @@ def reference(task, arm, original, goal, answer):
             yield {"op": "inspect_symbol", "id": key}
         if task == "rename":
             yield {"op": "rename_symbol", "id": "floor", "name": "nonnegative"}
-        elif task == "interface" and not arm.python:
+        elif task == "interface" and not arm.python and not arm.scoped_signatures:
             program = (yield {"op": "export_program"})["result"]
             for key in spec.affected:
                 program["functions"][key].update(params=goal[key]["params"], body=goal[key]["body"])
@@ -47,9 +47,11 @@ def reference(task, arm, original, goal, answer):
                 fn = goal[key]
                 if key not in original:
                     yield {"op": "create_function", "function": fn}
-                elif original[key]["params"] != fn["params"]:
+                elif original[key]["params"] != fn["params"] and arm.python:
                     yield {"op": "update_signature", "id": key, "params": fn["params"], "body": fn["body"]}
                 else:
+                    if original[key]["params"] != fn["params"]:
+                        yield {"op": "update_signature", "id": key, "params": fn["params"], "returns": fn["returns"]}
                     yield {"op": "replace_implementation", "id": key, "body": fn["body"]}
     yield {"op": "finish", "answer": answer}
 
@@ -143,6 +145,9 @@ def trial(args, task, arm_name, count, trace):
     goal = corpus(task, language, count, solved=True)
     target = TASKS[task]
     toolset = TOOL_SCHEMAS["text" if arm_name.endswith("-text") else arm_name]
+    scoped_signatures = arm_name == "ainpl-semantic" and args.native_signatures == "scoped"
+    if scoped_signatures:
+        toolset = toolset + ["update_signature(id,params,returns)"]
     envelope = {"protocol": 1, "arm": arm_name, "task": task, "prompt": target.prompt,
                 "fixture_ids": ["floor", "charge", "billable"], "unrelated_functions": count,
                 "tools": toolset + ["run(id,args)", "finish(answer?,usage?)"],
@@ -153,6 +158,8 @@ def trial(args, task, arm_name, count, trace):
            "tool_errors": 0, "action_bytes": 0, "response_bytes": 0, "prompt_bytes": measure(envelope),
            "python_version": platform.python_version(), "input_tokens": None, "output_tokens": None,
            "cost_usd": None}
+    if scoped_signatures:
+        row["native_signatures"] = "scoped"
     transcript = []
     def log(direction, value):
         if args.tokenizer:
@@ -163,7 +170,7 @@ def trial(args, task, arm_name, count, trace):
 
     with tempfile.TemporaryDirectory(prefix="ainpl-bench-") as temp:
         # Setup failures are harness failures. Never count them as task failures.
-        arm = Arm(arm_name, Path(temp), args.binary, original)
+        arm = Arm(arm_name, Path(temp), args.binary, original, scoped_signatures)
         answer = {"callee": "floor_zero", "value": 0} if task == "understand" else None
         if args.driver:
             steps = external(args.driver, envelope, args.driver_timeout)
@@ -239,6 +246,8 @@ def main():
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
     parser.add_argument("--tasks", nargs="+", choices=TASKS, default=tuple(TASKS))
     parser.add_argument("--sizes", nargs="+", type=int, default=[0, 32], metavar="N")
+    parser.add_argument("--native-signatures", choices=("snapshot", "scoped"), default="snapshot",
+                        help="reproduce the v1 native toolset or also expose scoped signature updates")
     drivers = parser.add_mutually_exclusive_group()
     drivers.add_argument("--driver", help="trusted local JSONL adapter executable")
     drivers.add_argument("--baseline", choices=("reference", "unchanged"), default="reference")
