@@ -185,7 +185,7 @@ def behavior(result, reports):
             witnesses.append((w["boundary"], w["case"], role, w["active_cap"]))
         portable[name] = (without(candidate, "solver_witness_replays", "native_revision", "pyright"),
                           without(candidate["pyright"], "version"), witnesses)
-    return result["requests"], result["cases_per_candidate_per_backend"], portable
+    return {"oracle inputs": (result["requests"], result["cases_per_candidate_per_backend"]), **portable}
 
 
 def inspect(root, replay, rules):
@@ -200,6 +200,12 @@ def inspect(root, replay, rules):
     return histories, behavior(verification, reports)
 
 
+def compare(record, fresh, label):
+    equal(set(record), set(fresh), label)
+    for item in record:
+        require(record[item] == fresh[item], f"{label} differs at {item}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replay", required=True, type=Path, help="completed run.py replay --out directory")
@@ -208,7 +214,8 @@ if __name__ == "__main__":
     rules = replay_root / "rules"
     archived, rerun = inspect(RECORDED, False, rules), inspect(replay_root, True, rules)
     for arm in ("ainpl", "python"):
-        require(archived[0][arm] == rerun[0][arm], f"{arm}: replay differs from archived history, proofs or controls")
-    require(archived[1] == rerun[1], "finite oracle, Wasm, Git, Pyright, tests or witness scope changed")
+        for index, section in enumerate(("history and proofs", "publication controls")):
+            compare(archived[0][arm][index], rerun[0][arm][index], f"{arm} {section}")
+    compare(archived[1], rerun[1], "finite behavior, Git and Pyright results")
     print("Verified archived and replayed physical revisions, six signed proposals, both logical histories, "
           "five proof roots per accepted revision, transition controls and finite three-runtime oracle results.")
