@@ -16,6 +16,9 @@ ainpl [--store DIRECTORY] [--compact] COMMAND
 
   init                 Initialize a store (default ./program.ain)
   import FILE.json     Commit a complete program snapshot to an initialized store
+  protect-tier POLICY.json /absolute/path/to/z3
+                       Enroll the current revision in a permanent tier publication rule
+  get_protection       Inspect trusted policy and evidence at HEAD
   api                  Serve JSON Lines on stdin and stdout
   project [ID]         Print a deterministic human-readable projection
   show ID              Inspect a semantic entity
@@ -130,6 +133,10 @@ fn cli() -> Result<bool> {
         ("api", []) => {
             serve(&store)?;
             return Ok(true);
+        }
+        ("protect-tier", [policy, solver]) => {
+            let policy = serde_json::from_reader(std::fs::File::open(policy)?)?;
+            store.protect_tier(policy, Path::new(solver))
         }
         ("import", [file]) => import_file(&store, Path::new(file)),
         ("build", [out]) => write_wasm(&store, Path::new(out)),

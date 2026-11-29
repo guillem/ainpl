@@ -1,6 +1,7 @@
 //! Elaboration into a checked, typed stack program shared by both execution backends.
 mod execute;
 pub(crate) mod incremental;
+pub mod protected;
 pub mod smt;
 mod sums;
 mod syntax;

@@ -60,9 +60,9 @@ pub fn verify(
     Ok(report)
 }
 
-struct Gap {
-    reason: &'static str,
-    detail: String,
+pub(super) struct Gap {
+    pub(super) reason: &'static str,
+    pub(super) detail: String,
 }
 
 impl Gap {
@@ -170,15 +170,15 @@ fn sort(ty: &Ty) -> Outcome<&'static str> {
     }
 }
 
-struct Query {
-    assertions: String,
-    symbols: Vec<String>,
-    solver: std::path::PathBuf,
-    deadline: Instant,
+pub(super) struct Query {
+    pub(super) assertions: String,
+    pub(super) symbols: Vec<String>,
+    pub(super) solver: std::path::PathBuf,
+    pub(super) deadline: Instant,
 }
 
 impl Query {
-    fn ask(&self, suffix: &str) -> Outcome<(String, String)> {
+    pub(super) fn ask(&self, suffix: &str) -> Outcome<(String, String)> {
         let ms = remaining(self.deadline)?.as_millis().max(1);
         let mut script = NamedTempFile::new()?;
         writeln!(
@@ -207,7 +207,7 @@ impl Query {
         }
     }
 
-    fn status(&self) -> Outcome<String> {
+    pub(super) fn status(&self) -> Outcome<String> {
         // A reason is also available when Z3's internal timeout fires before our wall deadline.
         let (status, tail) = self.ask("(get-info :reason-unknown)")?;
         if tail.lines().count() != 1
@@ -230,11 +230,7 @@ fn solve(
     deadline: Instant,
     report: &mut Json,
 ) -> Outcome<()> {
-    let mut version = Command::new(z3);
-    version.arg("-version");
-    report["solver_version"] = run_limited(version, deadline, "solver_unavailable")?
-        .trim()
-        .into();
+    report["solver_version"] = solver_version(z3, deadline)?.into();
     let mut enc = Encoder {
         bindings: vec![],
         local: 0,
@@ -325,6 +321,14 @@ fn solve(
     Ok(())
 }
 
+pub(super) fn solver_version(path: &Path, deadline: Instant) -> Outcome<String> {
+    let mut command = Command::new(path);
+    command.arg("-version");
+    Ok(run_limited(command, deadline, "solver_unavailable")?
+        .trim()
+        .into())
+}
+
 fn remaining(deadline: Instant) -> Outcome<Duration> {
     deadline
         .checked_duration_since(Instant::now())
@@ -379,7 +383,7 @@ fn run_limited(mut command: Command, deadline: Instant, missing: &'static str) -
     Ok(text)
 }
 
-fn parse_model(source: &str, f: &Function) -> Outcome<Vec<Value>> {
+pub(super) fn parse_model(source: &str, f: &Function) -> Outcome<Vec<Value>> {
     // Z3's default get-value printer uses #x plus eight hex digits for a 32-bit vector.
     let invalid = || {
         Gap::new(

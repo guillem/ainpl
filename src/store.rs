@@ -1,4 +1,7 @@
 //! Immutable entity records, revision manifests and an atomically replaced head.
+mod protection;
+use protection::Protection;
+
 use crate::model::{Function, Module, Program, SumType};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
@@ -62,6 +65,8 @@ pub(crate) struct Revision {
     pub(crate) constructors: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) type_uses: Calls,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    protection: Option<Protection>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -128,7 +133,7 @@ impl Store {
         if !self.path(".gitignore").try_exists()? {
             replace(&self.path(".gitignore"), b"/drafts/\n/write.lock\n.tmp*\n")?;
         }
-        self.publish(None, &Program::default(), Calls::new(), Calls::new())
+        self.publish(None, &Program::default(), Calls::new(), Calls::new(), None)
     }
 
     pub fn lock(&self) -> Result<File> {
@@ -201,8 +206,8 @@ impl Store {
     pub(crate) fn manifest(&self, id: &str) -> Result<Revision> {
         let r: Revision = self.get("revisions", id)?;
         let type_index_valid = match r.format {
-            1 | 2 => r.types.is_empty() && r.constructors.is_empty() && r.type_uses.is_empty(),
-            3 => {
+            1 | 2 | 4 if r.types.is_empty() => r.constructors.is_empty() && r.type_uses.is_empty(),
+            3 | 4 => {
                 !r.types.is_empty()
                     && r.type_uses.keys().eq(r.functions.keys())
                     && r.type_uses
@@ -215,14 +220,14 @@ impl Store {
         };
         let consistent = match (r.format, &r.calls) {
             (1, None) => true,
-            (2 | 3, Some(calls)) => {
+            (2..=4, Some(calls)) => {
                 calls.keys().eq(r.functions.keys())
                     && calls
                         .values()
                         .flatten()
                         .all(|id| r.functions.contains_key(id))
             }
-            (1..=3, _) => false,
+            (1..=4, _) => false,
             _ => {
                 return Err(Error::new(
                     "FORMAT_UNSUPPORTED",
@@ -230,10 +235,14 @@ impl Store {
                 ));
             }
         };
-        if !consistent || !type_index_valid {
+        let valid_protection = match &r.protection {
+            Some(p) => r.format == 4 && is_digest(&p.trust_sha256) && is_digest(&p.receipt_sha256),
+            None => r.format != 4,
+        };
+        if !consistent || !type_index_valid || !valid_protection {
             return Err(Error::new(
                 "STORE_CORRUPT",
-                "Revision has an inconsistent dependency index",
+                "Revision has an inconsistent dependency index or protection anchor",
             ));
         }
         Ok(r)
@@ -273,6 +282,7 @@ impl Store {
         program: &Program,
         calls: Calls,
         type_uses: Calls,
+        protection: Option<Protection>,
     ) -> Result<String> {
         // Git omits empty directories when a committed store has no entity records.
         fs::create_dir_all(self.path("entities"))?;
@@ -297,11 +307,18 @@ impl Store {
             .values()
             .flat_map(|t| t.cases.iter().map(|case| (case.id.clone(), t.id.clone())))
             .collect();
-        let format = if types.is_empty() { 2 } else { 3 };
+        let format = if protection.is_some() {
+            4
+        } else if types.is_empty() {
+            2
+        } else {
+            3
+        };
         let revision = self.put(
             "revisions",
             &Revision {
                 format,
+                protection,
                 types,
                 constructors,
                 type_uses,
@@ -393,11 +410,23 @@ impl Store {
         type_uses: Calls,
     ) -> Result<String> {
         self.ensure_current(&draft.base)?;
-        if self.load(&draft.base)? == draft.program {
+        let base = self.manifest(&draft.base)?;
+        let original = self.load_records(&base)?;
+        let protection = match &base.protection {
+            Some(anchor) => Some(self.recheck_protection(anchor, &original, &draft.program)?),
+            None => None,
+        };
+        if original == draft.program {
             self.rollback(id)?;
             return Ok(draft.base);
         }
-        let revision = self.publish(Some(&draft.base), &draft.program, calls, type_uses)?;
+        let revision = self.publish(
+            Some(&draft.base),
+            &draft.program,
+            calls,
+            type_uses,
+            protection,
+        )?;
         // HEAD is authoritative once published. A leftover stale draft cannot overwrite it.
         let _ = self.rollback(id);
         Ok(revision)

@@ -24,6 +24,7 @@ pub struct Request {
 pub enum Op {
     Init {},
     Head {},
+    GetProtection {},
     BeginTransaction {},
     CommitTransaction {},
     RollbackTransaction {},
@@ -611,7 +612,7 @@ fn symbol(p: &Program, id: &str) -> Result<Json> {
     }
 }
 
-fn type_index(p: &Program, c: &Checked) -> Calls {
+pub(crate) fn type_index(p: &Program, c: &Checked) -> Calls {
     if p.types.is_empty() {
         return Calls::new();
     }
@@ -621,7 +622,7 @@ fn type_index(p: &Program, c: &Checked) -> Calls {
         .collect()
 }
 
-fn call_index(p: &Program, c: &Checked) -> Calls {
+pub(crate) fn call_index(p: &Program, c: &Checked) -> Calls {
     p.functions
         .keys()
         .map(|id| (id.clone(), c.dependencies(id)))
@@ -680,6 +681,16 @@ impl Session {
         let bad_view = || Error::new("INVALID_VIEW", "Choose one compatible snapshot selector");
         if tx.is_some() && revision.is_some() {
             return Err(bad_view());
+        }
+        if matches!(op, GetProtection {}) {
+            if tx.is_some() {
+                return Err(bad_view());
+            }
+            let head = match revision {
+                Some(r) => r,
+                None => store.head()?,
+            };
+            return store.protection_report(&head);
         }
         if matches!(op, Init {} | Head {} | BeginTransaction {}) {
             if tx.is_some() || revision.is_some() {

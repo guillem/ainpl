@@ -17,6 +17,7 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | Operation | Fields | Result |
 | --- | --- | --- |
 | `init`, `head` | | Current revision in `revision`. Init creates a `main` module on first use. |
+| `get_protection` | optional `revision` | Query the chosen published revision or HEAD for `protected`, trust, proof receipt and content digests. Draft selectors are invalid. |
 | `begin_transaction` | | `tx` and its immutable `base` revision. |
 | `commit_transaction`, `rollback_transaction` | `tx` | Published revision or rollback acknowledgment. |
 | `list_modules`, `list_types` | | Module records or descriptors for primitive and declared sum types. |
@@ -49,6 +50,17 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | `verify` | `id` | Contract evidence with method, scope and witness when found. |
 | `run` | `id`, `args` | A JSON integer, Boolean or object such as `{"case":"credit","payload":0}`. Runtime failure details include the failing function and clause. |
 | `compile` | | Wasm bytes as a JSON integer array. The CLI build command writes the binary directly. |
+
+### Establishing a protected project
+
+Enroll an existing accepted program through the local administrative CLI. Supply a JSON policy with `format` set to `1`, and string fields `policy`, `standard`, `preferred`, `dynamic` and `relay`, each naming a distinct stable function ID for that role.
+
+```sh
+ainpl --store project.ain protect-tier policy.json /absolute/path/to/z3
+ainpl --store project.ain get_protection
+```
+
+The command proves the current program before enabling the rule. A second enrollment returns `ALREADY_PROTECTED`. Ordinary single-shot CLI edits, imports and JSONL transactions all pass through the protected publication check at commit. `validate` retains its existing semantics. A successful `commit_transaction` returns the revision, and `get_protection` supplies its evidence. An unsatisfied or inconclusive proof returns `PROTECTED_RULE_FAILED` with proof details. Missing or mismatched enrollment objects or executables prevent publication. The proof and store errors leave the failed draft available for repair and a new commit. [Storage and trust boundary](architecture.md#protected-revisions)
 
 ### Editing with feedback
 
