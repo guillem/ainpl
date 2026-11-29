@@ -28,7 +28,7 @@ pub fn render(f: &Function) -> String {
     let params = f
         .params
         .iter()
-        .map(|p| format!("{}: {}", name(&p.name), p.ty))
+        .map(|p| format!("{}: {}", name(&p.name), name(p.ty.id())))
         .collect::<Vec<_>>()
         .join(", ");
     let mut text = format!(
@@ -36,7 +36,7 @@ pub fn render(f: &Function) -> String {
         name(&f.module),
         name(&f.name),
         name(&f.id),
-        f.returns
+        name(f.returns.id())
     );
     for clause in &f.contract.requires {
         writeln!(text, "  requires {}", expression(clause)).unwrap();
@@ -152,19 +152,7 @@ impl<'a> Line<'a> {
     }
 
     fn ty(&mut self, field: &str) -> Result<Ty> {
-        self.whitespace();
-        let end = self
-            .rest
-            .bytes()
-            .take_while(|c| c.is_ascii_alphanumeric() || *c == b'_')
-            .count();
-        let ty = match &self.rest[..end] {
-            "int" => Ty::Int,
-            "bool" => Ty::Bool,
-            _ => return Err(self.error(field, "expected type 'int' or 'bool'")),
-        };
-        self.rest = &self.rest[end..];
-        Ok(ty)
+        self.identifier(field).map(Ty::from_id)
     }
 
     fn header(mut self) -> Result<Function> {
@@ -231,10 +219,10 @@ impl<'a> Line<'a> {
         self.whitespace();
         let name = self.json("tests.name", "a JSON-quoted test name")?;
         self.whitespace();
-        let args = self.json("tests.args", "a JSON array of int or bool arguments")?;
+        let args = self.json("tests.args", "a JSON array of argument values")?;
         self.expect("tests.expected", "=>")?;
         self.whitespace();
-        let expected = self.json("tests.expected", "a JSON int or bool result")?;
+        let expected = self.json("tests.expected", "a JSON result value")?;
         self.end("tests.expected")?;
         Ok(Case {
             name,

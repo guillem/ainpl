@@ -7,6 +7,8 @@ Two kinds of work have different invalidation rules.
 - **Elaboration** translates an expression into typed instructions. Reuse requires an equal function record and unchanged signatures and numeric Wasm target indices for every direct call. Calls in contracts count. A change to a callee's body can preserve a caller's instructions.
 - **Evidence** includes test results, sampled or exhausted contract reports and their diagnostics. A changed function record invalidates its evidence and that of every transitive caller in the checked graph. A callee body change can therefore invalidate evidence while preserving caller instructions. If IDs shift uniformly due to insertion, stale instruction operands are rebuilt, and unchanged logical behavior can retain its evidence.
 
+Any edit to the collection of sum type declarations invalidates all cached instructions and evidence. A change in constructor order can change compiled tags even when function source is identical.
+
 Whole-program namespace checks, call-cycle detection, store I/O and final report assembly still run. The cache holds a single snapshot in memory, so restarting or switching toolchain versions starts a new cache. Wasm builds currently lower the complete selected program. Request `{"op":"validate","tx":"…","profile":true}` to include the snapshot size, number of functions whose original elaboration was reused and number whose evidence was reused in `work`. Output without profiling retains the original wire shape.
 
 ## Measurement

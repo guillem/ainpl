@@ -1,5 +1,5 @@
 //! Immutable entity records, revision manifests and an atomically replaced head.
-use crate::model::{Function, Module, Program};
+use crate::model::{Function, Module, Program, SumType};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -56,6 +56,12 @@ pub(crate) struct Revision {
     pub(crate) functions: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) calls: Option<Calls>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) types: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) constructors: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) type_uses: Calls,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -122,7 +128,7 @@ impl Store {
         if !self.path(".gitignore").try_exists()? {
             replace(&self.path(".gitignore"), b"/drafts/\n/write.lock\n.tmp*\n")?;
         }
-        self.publish(None, &Program::default(), Calls::new())
+        self.publish(None, &Program::default(), Calls::new(), Calls::new())
     }
 
     pub fn lock(&self) -> Result<File> {
@@ -194,16 +200,29 @@ impl Store {
 
     pub(crate) fn manifest(&self, id: &str) -> Result<Revision> {
         let r: Revision = self.get("revisions", id)?;
+        let type_index_valid = match r.format {
+            1 | 2 => r.types.is_empty() && r.constructors.is_empty() && r.type_uses.is_empty(),
+            3 => {
+                !r.types.is_empty()
+                    && r.type_uses.keys().eq(r.functions.keys())
+                    && r.type_uses
+                        .values()
+                        .flatten()
+                        .all(|id| r.types.contains_key(id))
+                    && r.constructors.values().all(|id| r.types.contains_key(id))
+            }
+            _ => false,
+        };
         let consistent = match (r.format, &r.calls) {
             (1, None) => true,
-            (2, Some(calls)) => {
+            (2 | 3, Some(calls)) => {
                 calls.keys().eq(r.functions.keys())
                     && calls
                         .values()
                         .flatten()
                         .all(|id| r.functions.contains_key(id))
             }
-            (1 | 2, _) => false,
+            (1..=3, _) => false,
             _ => {
                 return Err(Error::new(
                     "FORMAT_UNSUPPORTED",
@@ -211,10 +230,10 @@ impl Store {
                 ));
             }
         };
-        if !consistent {
+        if !consistent || !type_index_valid {
             return Err(Error::new(
                 "STORE_CORRUPT",
-                "Revision has an inconsistent call index",
+                "Revision has an inconsistent dependency index",
             ));
         }
         Ok(r)
@@ -231,7 +250,16 @@ impl Store {
             .iter()
             .map(|(id, h)| Ok((id.clone(), self.get::<Function>("entities", h)?)))
             .collect::<Result<_>>()?;
-        Ok(Program { modules, functions })
+        let types = r
+            .types
+            .iter()
+            .map(|(id, h)| Ok((id.clone(), self.get::<SumType>("entities", h)?)))
+            .collect::<Result<_>>()?;
+        Ok(Program {
+            modules,
+            functions,
+            types,
+        })
     }
 
     pub fn load(&self, id: &str) -> Result<Program> {
@@ -239,7 +267,13 @@ impl Store {
     }
 
     // Only called under the writer lock, after commit validation.
-    fn publish(&self, parent: Option<&str>, program: &Program, calls: Calls) -> Result<String> {
+    fn publish(
+        &self,
+        parent: Option<&str>,
+        program: &Program,
+        calls: Calls,
+        type_uses: Calls,
+    ) -> Result<String> {
         // Git omits empty directories when a committed store has no entity records.
         fs::create_dir_all(self.path("entities"))?;
         fs::create_dir_all(self.path("revisions"))?;
@@ -253,10 +287,24 @@ impl Store {
             .iter()
             .map(|(id, f)| Ok((id.clone(), self.put("entities", f)?)))
             .collect::<Result<_>>()?;
+        let types = program
+            .types
+            .iter()
+            .map(|(id, t)| Ok((id.clone(), self.put("entities", t)?)))
+            .collect::<Result<BTreeMap<_, _>>>()?;
+        let constructors = program
+            .types
+            .values()
+            .flat_map(|t| t.cases.iter().map(|case| (case.id.clone(), t.id.clone())))
+            .collect();
+        let format = if types.is_empty() { 2 } else { 3 };
         let revision = self.put(
             "revisions",
             &Revision {
-                format: 2,
+                format,
+                types,
+                constructors,
+                type_uses,
                 parent: parent.map(str::to_owned),
                 modules,
                 functions,
@@ -337,13 +385,19 @@ impl Store {
         Ok(())
     }
 
-    pub(crate) fn commit(&self, id: &str, draft: Draft, calls: Calls) -> Result<String> {
+    pub(crate) fn commit(
+        &self,
+        id: &str,
+        draft: Draft,
+        calls: Calls,
+        type_uses: Calls,
+    ) -> Result<String> {
         self.ensure_current(&draft.base)?;
         if self.load(&draft.base)? == draft.program {
             self.rollback(id)?;
             return Ok(draft.base);
         }
-        let revision = self.publish(Some(&draft.base), &draft.program, calls)?;
+        let revision = self.publish(Some(&draft.base), &draft.program, calls, type_uses)?;
         // HEAD is authoritative once published. A leftover stale draft cannot overwrite it.
         let _ = self.rollback(id);
         Ok(revision)

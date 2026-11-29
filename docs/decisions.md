@@ -19,3 +19,7 @@ The research hypothesis is that stable references and scoped semantic operations
 ## 005 • Scoped signature edits
 
 In the original four-arm calibration, the native editing protocol could replace a body or rename an entity. Changing its signature required a full export and import. Adding 128 irrelevant functions increased the scripted exchange from 628 to 17,268 tokens with the cl100k_base vocabulary. Introduce one operation that changes parameters and return type by logical ID. Permit broken callers in the draft and repair them before publishing. The same task took one more call and stayed at 451 wire tokens across all three fixture sizes. Keep the original path as a benchmark condition. The larger operation menu adds overhead even to tasks that never use it. [Benchmark protocol and observations](benchmark.md)
+
+## 006 • Flat named sums
+
+An integer sentinel makes an absent value easy to confuse with a legitimate zero. Give each declared type and case its own logical ID, require exhaustive matches, and use one tagged 64-bit value for the Wasm boundary. A declaration can express a concrete Option or Result without adding type parameters, heap allocation, or a new host dependency. The case ID survives a rename or move. Its numerical Wasm tag depends on declaration order, so an external host must use the declarations for its compiled revision. Changing a type declaration currently invalidates the session cache. [Language semantics and ABI](language.md) · [Working example](sum-types.md)

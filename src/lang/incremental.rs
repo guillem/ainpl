@@ -5,6 +5,8 @@ pub(crate) fn check(
     program: &Program,
     previous: Option<(&Program, &Checked)>,
 ) -> Result<(Checked, usize), Vec<Diagnostic>> {
+    let layouts = Layouts::new(program)?;
+    let previous = previous.filter(|(old, _)| old.types == program.types);
     let ids: BTreeMap<_, _> = program
         .functions
         .keys()
@@ -36,7 +38,7 @@ pub(crate) fn check(
             functions.push(compiled);
             reused += 1;
         } else {
-            match Lower::function(program, &ids, function) {
+            match Lower::function(program, &layouts, &ids, function) {
                 Ok(compiled) => functions.push(Arc::new(compiled)),
                 Err(d) => diagnostics.push(*d),
             }
@@ -45,7 +47,11 @@ pub(crate) fn check(
     if !diagnostics.is_empty() {
         return Err(diagnostics);
     }
-    let checked = Checked { functions, ids };
+    let checked = Checked {
+        functions,
+        ids,
+        layouts,
+    };
     checked.check_acyclic()?;
     Ok((checked, reused))
 }

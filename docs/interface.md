@@ -19,31 +19,34 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | `init`, `head` | | Current revision in `revision`. Init creates a `main` module on first use. |
 | `begin_transaction` | | `tx` and its immutable `base` revision. |
 | `commit_transaction`, `rollback_transaction` | `tx` | Published revision or rollback acknowledgment. |
-| `list_modules`, `list_types` | | Module records or built-in type descriptors. |
-| `search_symbols` | `query?`, `module?` | IDs, names and kinds. Case-sensitive substring match on ID or name. A module ID restricts the search to its functions. |
-| `inspect_symbol` | `id` | Complete function, module or primitive type descriptor. |
+| `list_modules`, `list_types` | | Module records or descriptors for primitive and declared sum types. |
+| `search_symbols` | `query?`, `module?` | IDs, names and kinds. Case-sensitive substring match on ID or name. A module ID restricts the search to its functions, types and constructors. |
+| `inspect_symbol` | `id` | Complete function, module, primitive type, sum declaration or constructor descriptor (including its owning type). |
 | `get_signature` | `id` | Parameters, result, module and empty effects list. |
 | `get_contract`, `get_implementation` | `id` | Contract record or body expression string. |
-| `get_context` | `id` | Target function and direct callee signatures, including callees used in clauses. |
+| `get_context` | `id` | Target function and direct callee signatures, including callees used in clauses. The optional `types` array supplies declared types used by the target or a direct callee signature. |
 | `get_dependencies` | `id` | Sorted unique IDs of direct callees. |
+| `get_type_dependencies` | `id` | Sorted direct named-type dependencies of a function. |
 | `get_dependents`, `get_callers` | `id` | Sorted unique IDs of immediate callers. Calls are the only inter-function edge in this language version. |
-| `get_impact` | `id` | `id` and `affected`, the transitive callers plus the function itself, sorted. Reachability is conservative across conditional branches. |
+| `get_impact` | `id` | `id` and `affected`, the transitive callers plus the function itself, sorted. For a type or constructor, includes its type's direct users and their transitive callers. Reachability is conservative across branches and cases. |
 | `apply_edits` | `tx`, `edits` | Apply an ordered array of individual draft-edit objects (each has `op`) in one atomic draft write. Nested selectors, batches, queries, and transaction controls are rejected. On an edit failure, `details.index` identifies the zero-based failing element and the previous draft remains available. The result includes `count`. Commit performs semantic validation. |
 | `create_module` | `tx`, `module:{id,name}` | Edit acknowledgment. |
+| `create_type` | `tx`, `declaration:{id,name,module,cases}` | Add a named sum. Each case has an `id`, a `name` and an optional primitive `payload` type. |
+| `update_type_cases` | `tx`, `id`, `cases` | Replace the ordered cases and repair impacted matches before committing. |
 | `create_function` | `tx`, `function` | Add a complete function record. Existing function IDs are rejected. |
 | `replace_projection` | `tx`, `id`, `text` | Parse and replace one full projected function record. The projected ID must match the selected ID. [Projection grammar](projection.md) |
 | `replace_implementation` | `tx`, `id`, `body` | Replace one expression, retaining the signature, tests and contract. |
 | `update_signature` | `tx`, `id`, `params`, `returns` | Replace the boundary types and parameter bindings. The body, contract and tests stay attached. Repair any call sites in the same draft. |
 | `update_contract` | `tx`, `id`, `contract` | Replace all entry and exit clauses. |
-| `rename_symbol` | `tx`, `id`, `name` | Rename a function or module. |
-| `move_symbol` | `tx`, `id`, `module` | Move a function to the module with this ID. |
+| `rename_symbol` | `tx`, `id`, `name` | Rename a function, module, type or constructor by ID. |
+| `move_symbol` | `tx`, `id`, `module` | Move a function or declared type to the selected module. |
 | `add_test` | `tx`, `id`, `test:{name,args,expected}` | Append a stored example. Each test name in a function is unique. |
 | `export_program`, `import_program` | For import, `tx` and `program` | Get or replace the full logical snapshot. A full import can stage signature edits and removals together with caller repairs. |
 | `project` | `id?` | Readable function projection or all functions in stable ID order. |
 | `diff_revisions` | `from`, optionally `to` **or** `tx` | Compare the starting revision with a revision, a draft, or HEAD. `changes` contains entity kind, ID, change kind and changed field names. Inspect either revision to retrieve values. |
 | `validate` | `profile?` | Optional work counters measure elaboration and evidence reuse within one JSONL session. Returns static status, structured diagnostics, stored test outcomes and verification reports for declared contracts. |
 | `verify` | `id` | Contract evidence with method, scope and witness when found. |
-| `run` | `id`, `args` | A JSON integer or Boolean. Runtime failure details include the failing function and clause. |
+| `run` | `id`, `args` | A JSON integer, Boolean or object such as `{"case":"credit","payload":0}`. Runtime failure details include the failing function and clause. |
 | `compile` | | Wasm bytes as a JSON integer array. The CLI build command writes the binary directly. |
 
 ### Editing with feedback

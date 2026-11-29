@@ -1,7 +1,10 @@
 //! Public semantic operations. Each call observes one snapshot.
 use crate::{
     lang::{self, Checked},
-    model::{Case, Contract, Diagnostic, Function, Module, Param, Program, Ty, Value, identifier},
+    model::{
+        Case, Constructor, Contract, Diagnostic, Function, Module, Param, Program, SumType, Ty,
+        Value, identifier,
+    },
     store::{Calls, Error, Result, Store},
 };
 use serde::Deserialize;
@@ -29,6 +32,13 @@ pub enum Op {
     },
     CreateModule {
         module: Module,
+    },
+    CreateType {
+        declaration: SumType,
+    },
+    UpdateTypeCases {
+        id: String,
+        cases: Vec<Constructor>,
     },
     CreateFunction {
         function: Function,
@@ -88,6 +98,9 @@ pub enum Op {
     GetContext {
         id: String,
     },
+    GetTypeDependencies {
+        id: String,
+    },
     GetDependencies {
         id: String,
     },
@@ -127,6 +140,8 @@ impl Op {
             self,
             Self::CreateModule { .. }
                 | Self::CreateFunction { .. }
+                | Self::CreateType { .. }
+                | Self::UpdateTypeCases { .. }
                 | Self::ReplaceImplementation { .. }
                 | Self::ReplaceProjection { .. }
                 | Self::RenameSymbol { .. }
@@ -155,6 +170,11 @@ fn check_structure(p: &Program) -> Vec<Diagnostic> {
         .modules
         .iter()
         .map(|(k, m)| (k, &m.id, &m.name, None))
+        .chain(
+            p.types
+                .iter()
+                .map(|(k, t)| (k, &t.id, &t.name, Some(&t.module))),
+        )
         .chain(
             p.functions
                 .iter()
@@ -188,7 +208,63 @@ fn check_structure(p: &Program) -> Vec<Diagnostic> {
             ));
         }
     }
+    for ty in p.types.values() {
+        let mut names = BTreeSet::new();
+        if ty.cases.is_empty() {
+            ds.push(Diagnostic::new(
+                "EMPTY_SUM",
+                &ty.id,
+                "cases",
+                "A sum type needs at least one constructor",
+            ));
+        }
+        for (i, case) in ty.cases.iter().enumerate() {
+            let loc = format!("cases[{i}]");
+            if !identifier(&case.id) || !ids.insert(&case.id) {
+                ds.push(Diagnostic::new(
+                    "ENTITY_ID",
+                    &ty.id,
+                    &loc,
+                    "Constructor ID must be a globally unique ASCII identifier",
+                ));
+            }
+            if !identifier(&case.name) || !names.insert(&case.name) {
+                ds.push(Diagnostic::new(
+                    "ENTITY_NAME",
+                    &ty.id,
+                    &loc,
+                    "Constructor names must be unique ASCII identifiers within a type",
+                ));
+            }
+            if matches!(case.payload, Some(Ty::Named(_))) {
+                ds.push(Diagnostic::new(
+                    "SUM_PAYLOAD",
+                    &ty.id,
+                    &loc,
+                    "A constructor can carry one int or bool value",
+                ));
+            }
+        }
+    }
     for f in p.functions.values() {
+        for (location, ty) in f
+            .params
+            .iter()
+            .enumerate()
+            .map(|(i, p)| (format!("params[{i}].ty"), &p.ty))
+            .chain(std::iter::once(("returns".to_owned(), &f.returns)))
+        {
+            if let Ty::Named(id) = ty
+                && !p.types.contains_key(id)
+            {
+                ds.push(Diagnostic::new(
+                    "TYPE_MISSING",
+                    &f.id,
+                    &location,
+                    format!("Unknown type '{id}'"),
+                ));
+            }
+        }
         let mut cases = BTreeSet::new();
         for (i, t) in f.tests.iter().enumerate() {
             if t.name.is_empty() || !cases.insert(&t.name) {
@@ -330,6 +406,7 @@ impl Session {
                 );
             }
         };
+        let previous = previous.filter(|v| v.program.types == p.types);
         let changed = previous.map(|old| impacted(&p, &c, &old.program));
         let mut outcomes = BTreeMap::new();
         let mut diagnostics = Vec::new();
@@ -407,6 +484,15 @@ fn edit(op: Op, p: &mut Program) -> Result<()> {
     use Op::*;
     match op {
         ImportProgram { program } => *p = program,
+        CreateType { declaration } => {
+            if p.types.contains_key(&declaration.id) {
+                return Err(Error::new("ID_EXISTS", declaration.id));
+            }
+            p.types.insert(declaration.id.clone(), declaration);
+        }
+        UpdateTypeCases { id, cases } => {
+            p.types.get_mut(&id).ok_or_else(|| missing(&id))?.cases = cases;
+        }
         CreateFunction { function } => {
             if p.functions.contains_key(&function.id) {
                 return Err(Error::new("ID_EXISTS", function.id));
@@ -422,12 +508,25 @@ fn edit(op: Op, p: &mut Program) -> Result<()> {
         RenameSymbol { id, name } => {
             if let Some(m) = p.modules.get_mut(&id) {
                 m.name = name;
+            } else if let Some(t) = p.types.get_mut(&id) {
+                t.name = name;
+            } else if let Some(c) = p
+                .types
+                .values_mut()
+                .flat_map(|t| &mut t.cases)
+                .find(|c| c.id == id)
+            {
+                c.name = name;
             } else {
                 p.functions.get_mut(&id).ok_or_else(|| missing(&id))?.name = name;
             }
         }
         MoveSymbol { id, module } => {
-            p.functions.get_mut(&id).ok_or_else(|| missing(&id))?.module = module
+            if let Some(t) = p.types.get_mut(&id) {
+                t.module = module;
+            } else {
+                p.functions.get_mut(&id).ok_or_else(|| missing(&id))?.module = module;
+            }
         }
         ReplaceProjection { id, text } => {
             let slot = p.functions.get_mut(&id).ok_or_else(|| missing(&id))?;
@@ -483,8 +582,28 @@ fn symbol(p: &Program, id: &str) -> Result<Json> {
         "int" => Ok(type_info(Ty::Int)),
         "bool" => Ok(type_info(Ty::Bool)),
         _ if p.modules.contains_key(id) => Ok(json!(p.modules[id])),
-        _ => Ok(json!(function(p, id)?)),
+        _ if p.types.contains_key(id) => Ok(json!(p.types[id])),
+        _ => {
+            for t in p.types.values() {
+                if let Some(c) = t.cases.iter().find(|c| c.id == id) {
+                    return Ok(
+                        json!({"kind":"constructor","type":t.id,"id":c.id,"name":c.name,"payload":c.payload}),
+                    );
+                }
+            }
+            Ok(json!(function(p, id)?))
+        }
     }
+}
+
+fn type_index(p: &Program, c: &Checked) -> Calls {
+    if p.types.is_empty() {
+        return Calls::new();
+    }
+    p.functions
+        .keys()
+        .map(|id| (id.clone(), c.type_dependencies(id)))
+        .collect()
 }
 
 fn call_index(p: &Program, c: &Checked) -> Calls {
@@ -589,7 +708,8 @@ impl Session {
                 };
                 d.program = candidate.program.clone();
                 let calls = call_index(&d.program, &candidate.checked);
-                return Ok(json!({"revision":store.commit(id,d,calls)?}));
+                let type_uses = type_index(&d.program, &candidate.checked);
+                return Ok(json!({"revision":store.commit(id,d,calls,type_uses)?}));
             }
             let result = if let ApplyEdits { edits } = op {
                 let count = edits.len();
@@ -629,6 +749,7 @@ impl Session {
                 })?
             };
             let mut changes = Vec::new();
+            diff_kind("type", &a.types, &b.types, &mut changes);
             diff_kind("module", &a.modules, &b.modules, &mut changes);
             diff_kind("function", &a.functions, &b.functions, &mut changes);
             return Ok(json!({"changes":changes}));
@@ -643,7 +764,15 @@ impl Session {
             read_for_query(store, &revision, &op)?
         };
         match op {
-            ListTypes {} => Ok(json!([type_info(Ty::Bool), type_info(Ty::Int)])),
+            ListTypes {} => {
+                let mut types = vec![type_info(Ty::Bool), type_info(Ty::Int)];
+                types.extend(
+                    p.types.values().map(
+                        |t| json!({"id":t.id,"name":t.name,"module":t.module,"kind":"sum_type"}),
+                    ),
+                );
+                Ok(json!(types))
+            }
             ListModules {} => Ok(json!(p.modules.values().collect::<Vec<_>>())),
             ExportProgram {} => Ok(json!(p)),
             SearchSymbols { query, module } => {
@@ -660,6 +789,24 @@ impl Session {
                         .filter(|m| m.id.contains(&query) || m.name.contains(&query))
                     {
                         hits.push(json!({"id":m.id,"name":m.name,"kind":"module"}));
+                    }
+                }
+                for t in p
+                    .types
+                    .values()
+                    .filter(|t| module.as_ref().is_none_or(|scope| scope == &t.module))
+                {
+                    if t.name.contains(&query) || t.id.contains(&query) {
+                        hits.push(
+                            json!({"id":t.id,"name":t.name,"module":t.module,"kind":"sum_type"}),
+                        );
+                    }
+                    for c in t
+                        .cases
+                        .iter()
+                        .filter(|c| c.name.contains(&query) || c.id.contains(&query))
+                    {
+                        hits.push(json!({"id":c.id,"name":c.name,"module":t.module,"kind":"constructor","type":t.id}));
                     }
                 }
                 for f in p.functions.values().filter(|f| {
@@ -692,7 +839,13 @@ impl Session {
 
 /// Select the entity blobs needed for this operation from one immutable manifest.
 /// Legacy format 1 has no index, so its graph queries must check all functions.
-fn read_for_query(store: &Store, revision: &str, op: &Op) -> Result<(Program, Option<Calls>)> {
+struct Graph {
+    calls: Calls,
+    type_uses: Calls,
+    case_owners: BTreeMap<String, String>,
+}
+
+fn read_for_query(store: &Store, revision: &str, op: &Op) -> Result<(Program, Option<Graph>)> {
     use Op::*;
     let mut r = store.manifest(revision)?;
     match op {
@@ -700,8 +853,13 @@ fn read_for_query(store: &Store, revision: &str, op: &Op) -> Result<(Program, Op
             r.modules.clear();
             r.functions.clear();
         }
-        ListModules {} => r.functions.clear(),
+        ListModules {} => {
+            r.functions.clear();
+            r.types.clear();
+        }
         InspectSymbol { id } => {
+            r.types
+                .retain(|key, _| key == id || r.constructors.get(id) == Some(key));
             r.modules.retain(|key, _| key == id);
             r.functions.retain(|key, _| key == id);
         }
@@ -711,28 +869,46 @@ fn read_for_query(store: &Store, revision: &str, op: &Op) -> Result<(Program, Op
         | Project { id: Some(id) } => {
             r.modules.clear();
             r.functions.retain(|key, _| key == id);
+            r.types.clear();
         }
-        GetDependencies { .. } | GetCallers { .. } | GetDependents { .. } | GetImpact { .. }
+        GetTypeDependencies { .. }
+        | GetDependencies { .. }
+        | GetCallers { .. }
+        | GetDependents { .. }
+        | GetImpact { .. }
             if r.calls.is_some() =>
         {
             r.modules.clear();
             r.functions.clear();
+            r.types.clear();
         }
         GetContext { id } if r.calls.is_some() => {
             let deps = r.calls.as_ref().and_then(|calls| calls.get(id));
             r.modules.clear();
             r.functions
                 .retain(|key, _| key == id || deps.is_some_and(|ids| ids.contains(key)));
+            let types = r.type_uses.get(id);
+            r.types
+                .retain(|key, _| types.is_some_and(|used| used.contains(key)));
         }
         _ => (),
     }
-    Ok((store.load_records(&r)?, r.calls))
+    let p = store.load_records(&r)?;
+    Ok((
+        p,
+        r.calls.map(|calls| Graph {
+            calls,
+            type_uses: r.type_uses,
+            case_owners: r.constructors,
+        }),
+    ))
 }
 
-fn analyze(op: Op, p: &Program, persisted: Option<&Calls>) -> Result<Json> {
+fn analyze(op: Op, p: &Program, persisted: Option<&Graph>) -> Result<Json> {
     use Op::*;
     let id = match &op {
         GetContext { id }
+        | GetTypeDependencies { id }
         | GetDependencies { id }
         | GetCallers { id }
         | GetDependents { id }
@@ -754,13 +930,50 @@ fn analyze(op: Op, p: &Program, persisted: Option<&Calls>) -> Result<Json> {
         };
     }
     let computed;
-    let calls = if let Some(calls) = persisted {
-        calls
+    let graph = if let Some(graph) = persisted {
+        graph
     } else {
-        computed = call_index(p, &checked(p).map_err(invalid)?);
+        let c = checked(p).map_err(invalid)?;
+        computed = Graph {
+            calls: call_index(p, &c),
+            type_uses: type_index(p, &c),
+            case_owners: p
+                .types
+                .values()
+                .flat_map(|t| t.cases.iter().map(|case| (case.id.clone(), t.id.clone())))
+                .collect(),
+        };
         &computed
     };
-    let dependencies = calls.get(id).ok_or_else(|| missing(id))?;
+    if matches!(op, GetImpact { .. }) {
+        let mut pending = vec![id.as_str()];
+        if !graph.calls.contains_key(id) {
+            let owner = graph
+                .case_owners
+                .get(id)
+                .or_else(|| graph.case_owners.values().find(|t| *t == id))
+                .ok_or_else(|| missing(id))?;
+            pending.push(owner);
+            pending.extend(
+                graph
+                    .type_uses
+                    .iter()
+                    .filter(|(_, used)| used.contains(owner))
+                    .map(|(f, _)| f.as_str()),
+            );
+        }
+        let callers = reverse(&graph.calls);
+        let mut affected = BTreeSet::new();
+        while let Some(next) = pending.pop() {
+            if affected.insert(next)
+                && let Some(parents) = callers.get(next)
+            {
+                pending.extend(parents);
+            }
+        }
+        return Ok(json!({"id":id,"affected":affected}));
+    }
+    let dependencies = graph.calls.get(id).ok_or_else(|| missing(id))?;
     match op {
         GetContext { .. } => {
             let f = function(p, id)?;
@@ -768,25 +981,25 @@ fn analyze(op: Op, p: &Program, persisted: Option<&Calls>) -> Result<Json> {
                 .iter()
                 .map(|dep| function(p, dep).map(signature))
                 .collect::<Result<_>>()?;
-            Ok(json!({"function":f,"dependencies":deps,"effects":[]}))
+            let mut result = json!({"function":f,"dependencies":deps,"effects":[]});
+            if let Some(types) = graph.type_uses.get(id).filter(|used| !used.is_empty()) {
+                let declarations = types
+                    .iter()
+                    .map(|id| p.types.get(id).ok_or_else(|| missing(id)))
+                    .collect::<Result<Vec<_>>>()?;
+                result["types"] = json!(declarations);
+            }
+            Ok(result)
         }
         GetDependencies { .. } => Ok(json!(dependencies)),
-        GetDependents { .. } | GetCallers { .. } => Ok(json!(
-            reverse(calls).remove(id.as_str()).unwrap_or_default()
-        )),
-        GetImpact { .. } => {
-            let callers = reverse(calls);
-            let mut affected = BTreeSet::new();
-            let mut pending = vec![id.as_str()];
-            while let Some(next) = pending.pop() {
-                if affected.insert(next)
-                    && let Some(parents) = callers.get(next)
-                {
-                    pending.extend(parents);
-                }
-            }
-            Ok(json!({"id":id,"affected":affected}))
+        GetTypeDependencies { .. } => {
+            Ok(json!(graph.type_uses.get(id).cloned().unwrap_or_default()))
         }
+        GetDependents { .. } | GetCallers { .. } => Ok(json!(
+            reverse(&graph.calls)
+                .remove(id.as_str())
+                .unwrap_or_default()
+        )),
         _ => unreachable!(),
     }
 }

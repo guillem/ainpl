@@ -19,7 +19,7 @@ ainpl [--store DIRECTORY] [--compact] COMMAND
   api                  Serve JSON Lines on stdin and stdout
   project [ID]         Print a deterministic human-readable projection
   show ID              Inspect a semantic entity
-  run ID [ARG ...]     Interpret with JSON integer and Boolean arguments
+  run ID [ARG ...]     Interpret with JSON integer, Boolean or sum arguments
   verify ID            Check a function's contract and report evidence
   build FILE.wasm      Compile the committed program to standalone Wasm
   OP [JSON_OBJECT]     Call any native operation, e.g. begin_transaction

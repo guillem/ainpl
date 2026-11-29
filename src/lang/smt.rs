@@ -44,6 +44,10 @@ pub fn verify(
         report["status"] = "no_contract".into();
         return Ok(report);
     }
+    if !checked.type_dependencies(id).is_empty() {
+        report["reason"] = "unsupported_sum_types".into();
+        return Ok(report);
+    }
     if !checked.dependencies(id).is_empty() {
         report["reason"] = "unsupported_calls".into();
         return Ok(report);
@@ -91,8 +95,8 @@ impl Encoder {
 
     fn term(&mut self, e: &Expr) -> Outcome<String> {
         Ok(match &e.kind {
-            Kind::Const(Value::Int(x)) => format!("#x{:08x}", *x as u32),
-            Kind::Const(Value::Bool(b)) => b.to_string(),
+            Kind::Int(x) => format!("#x{:08x}", *x as u32),
+            Kind::Bool(b) => b.to_string(),
             Kind::Var(name) => self
                 .bindings
                 .iter()
@@ -139,6 +143,12 @@ impl Encoder {
                 self.bindings.pop();
                 format!("(let (({local} {value})) {body})")
             }
+            Kind::Construct(..) | Kind::Match(..) => {
+                return Err(Gap::new(
+                    "unsupported_sum_types",
+                    "sum types require another encoding",
+                ));
+            }
             Kind::Call(..) => {
                 return Err(Gap::new(
                     "unsupported_calls",
@@ -149,10 +159,14 @@ impl Encoder {
     }
 }
 
-fn sort(ty: Ty) -> &'static str {
+fn sort(ty: &Ty) -> Outcome<&'static str> {
     match ty {
-        Ty::Int => "(_ BitVec 32)",
-        Ty::Bool => "Bool",
+        Ty::Int => Ok("(_ BitVec 32)"),
+        Ty::Bool => Ok("Bool"),
+        Ty::Named(_) => Err(Gap::new(
+            "unsupported_sum_types",
+            "sum types require another encoding",
+        )),
     }
 }
 
@@ -233,7 +247,12 @@ fn solve(
     };
     for (i, p) in f.params.iter().enumerate() {
         let symbol = format!("p{i}");
-        writeln!(query.assertions, "(declare-const {symbol} {})", sort(p.ty)).unwrap();
+        writeln!(
+            query.assertions,
+            "(declare-const {symbol} {})",
+            sort(&p.ty)?
+        )
+        .unwrap();
         enc.bindings.push((p.name.clone(), symbol.clone()));
         query.symbols.push(symbol);
     }
@@ -251,7 +270,7 @@ fn solve(
     writeln!(
         query.assertions,
         "(define-fun r () {} {body})",
-        sort(f.returns)
+        sort(&f.returns)?
     )
     .unwrap();
     enc.bindings.push(("result".into(), "r".into()));
@@ -379,7 +398,7 @@ fn parse_model(source: &str, f: &Function) -> Outcome<Vec<Value>> {
             return Err(invalid());
         }
         let value = tokens.next().ok_or_else(invalid)?;
-        args.push(match (p.ty, value) {
+        args.push(match (&p.ty, value) {
             (Ty::Bool, "true") => Value::Bool(true),
             (Ty::Bool, "false") => Value::Bool(false),
             (Ty::Int, hex)

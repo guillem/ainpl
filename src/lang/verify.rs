@@ -23,7 +23,7 @@ impl Checked {
                 })
                 .collect()
         } else {
-            samples(f)
+            samples(f, &self.layouts)
         };
         let method = if exhaustive {
             "exhaustive_boolean_domain"
@@ -62,7 +62,7 @@ impl Checked {
     }
 }
 
-fn samples(f: &Compiled) -> Vec<Vec<Value>> {
+fn samples(f: &Compiled, layouts: &Layouts) -> Vec<Vec<Value>> {
     let mut inputs: Vec<_> = f
         .cases
         .iter()
@@ -71,7 +71,7 @@ fn samples(f: &Compiled) -> Vec<Vec<Value>> {
                 && args
                     .iter()
                     .zip(&f.params)
-                    .all(|(v, ty)| value_type(*v) == *ty)
+                    .all(|(v, ty)| layouts.encode(v, ty).is_some())
         })
         .cloned()
         .collect();
@@ -91,6 +91,16 @@ fn samples(f: &Compiled) -> Vec<Vec<Value>> {
                     match ty {
                         Ty::Int => Value::Int(numbers[index]),
                         Ty::Bool => Value::Bool(index % 2 == 1),
+                        Ty::Named(id) => {
+                            let cases = &layouts.types[id].cases;
+                            let tag = index % cases.len();
+                            let low = match &cases[tag].payload {
+                                None => 0,
+                                Some(Ty::Bool) => (index % 2) as u32,
+                                _ => numbers[index] as u32,
+                            };
+                            layouts.decode(sums::pack(tag as u32, low), ty)
+                        }
                     }
                 })
                 .collect();

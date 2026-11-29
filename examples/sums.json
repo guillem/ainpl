@@ -1,0 +1,46 @@
+{
+  "modules": {"main": {"id": "main", "name": "main"}},
+  "types": {
+    "credit_option": {
+      "id": "credit_option", "name": "OptionalCredit", "module": "main",
+      "cases": [
+        {"id": "absent", "name": "Absent"},
+        {"id": "credit", "name": "Credit", "payload": "int"}
+      ]
+    },
+    "credit_result": {
+      "id": "credit_result", "name": "CreditResult", "module": "main",
+      "cases": [
+        {"id": "ok_credit", "name": "Ok", "payload": "int"},
+        {"id": "invalid", "name": "Invalid", "payload": "bool"}
+      ]
+    }
+  },
+  "functions": {
+    "lookup": {
+      "id": "lookup", "module": "main", "name": "lookup_credit",
+      "params": [{"name": "x", "ty": "int"}], "returns": "credit_option",
+      "body": "if x < 0 then #absent() else #credit(x)",
+      "tests": [
+        {"name": "missing", "args": [-1], "expected": {"case": "absent"}},
+        {"name": "zero balance", "args": [0], "expected": {"case": "credit", "payload": 0}}
+      ]
+    },
+    "classify": {
+      "id": "classify", "module": "main", "name": "classify_credit",
+      "params": [{"name": "entry", "ty": "credit_option"}], "returns": "credit_result",
+      "body": "match entry { #absent() => #invalid(true), #credit(n) => #ok_credit(n) }",
+      "contract": {"ensures": ["match result { #ok_credit(n) => true, #invalid(flag) => flag }"]},
+      "tests": [{"name": "found", "args": [{"case":"credit","payload":12}], "expected": {"case":"ok_credit","payload":12}}]
+    },
+    "read": {
+      "id": "read", "module": "main", "name": "credit_or_zero",
+      "params": [{"name": "x", "ty": "int"}], "returns": "int",
+      "body": "let outcome = @classify(@lookup(x)) in match outcome { #ok_credit(n) => n, #invalid(flag) => 0 }",
+      "tests": [
+        {"name": "valid", "args": [15], "expected": 15},
+        {"name": "missing", "args": [-8], "expected": 0}
+      ]
+    }
+  }
+}

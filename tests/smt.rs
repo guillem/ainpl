@@ -25,7 +25,7 @@ fn function(
             .iter()
             .map(|(name, ty)| Param {
                 name: name.to_string(),
-                ty: *ty,
+                ty: ty.clone(),
             })
             .collect(),
         returns,

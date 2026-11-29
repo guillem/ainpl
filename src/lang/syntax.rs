@@ -1,4 +1,4 @@
-use crate::model::{Value, identifier};
+use crate::model::identifier;
 
 const MAX_DEPTH: usize = 48;
 
@@ -11,13 +11,24 @@ pub(super) struct Expr {
 
 #[derive(Debug)]
 pub(super) enum Kind {
-    Const(Value),
+    Int(i32),
+    Bool(bool),
     Var(String),
     Unary(Unary, Box<Expr>),
     Binary(Op, Box<Expr>, Box<Expr>),
     If(Box<Expr>, Box<Expr>, Box<Expr>),
     Let(String, Box<Expr>, Box<Expr>),
     Call(String, Vec<Expr>),
+    Construct(String, Vec<Expr>),
+    Match(Box<Expr>, Vec<Arm>),
+}
+
+#[derive(Debug)]
+pub(super) struct Arm {
+    pub offset: usize,
+    pub case: String,
+    pub binding: Option<String>,
+    pub body: Expr,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -138,10 +149,13 @@ pub(super) fn parse(input: &str) -> Result<Expr, ParseError> {
             }
         } else if matches!(
             (c, bytes.get(i)),
-            (b'=' | b'!' | b'<' | b'>', Some(b'=')) | (b'&', Some(b'&')) | (b'|', Some(b'|'))
+            (b'=' | b'!' | b'<' | b'>', Some(b'='))
+                | (b'=', Some(b'>'))
+                | (b'&', Some(b'&'))
+                | (b'|', Some(b'|'))
         ) {
             i += 1;
-        } else if !b"!=<>+-*@(),".contains(&c) {
+        } else if !b"!=<>+-*@#(),{}".contains(&c) {
             return Err(ParseError::new(start, "unexpected character in expression"));
         }
         tokens.push((start, &input[start..i]));
@@ -190,7 +204,7 @@ impl<'a> Parser<'a> {
         let offset = self.tokens[self.index].0;
         let atom = self.take();
         let kind = match atom {
-            "true" | "false" => Kind::Const(Value::Bool(atom == "true")),
+            "true" | "false" => Kind::Bool(atom == "true"),
             "(" => {
                 let grouped = self.expr(0, depth + 1)?;
                 self.expect(")")?;
@@ -216,10 +230,52 @@ impl<'a> Parser<'a> {
                 let body = self.expr(0, depth + 1)?;
                 Kind::Let(name.to_owned(), Box::new(value), Box::new(body))
             }
-            "@" => {
+            "match" if self.starts_scrutinee() => {
+                let value = self.expr(0, depth + 1)?;
+                self.expect("{")?;
+                let mut arms = Vec::new();
+                if self.peek() != "}" {
+                    loop {
+                        let offset = self.tokens[self.index].0;
+                        self.expect("#")?;
+                        let case = self.peek();
+                        if !identifier(case) {
+                            return Err(self.error("expected a constructor ID"));
+                        }
+                        self.take();
+                        self.expect("(")?;
+                        let binding = if self.peek() == ")" {
+                            None
+                        } else {
+                            let name = self.peek();
+                            if !binding(name) {
+                                return Err(self.error("expected a non-reserved pattern binding"));
+                            }
+                            self.take();
+                            Some(name.to_string())
+                        };
+                        self.expect(")")?;
+                        self.expect("=>")?;
+                        let body = self.expr(0, depth + 1)?;
+                        arms.push(Arm {
+                            offset,
+                            case: case.into(),
+                            binding,
+                            body,
+                        });
+                        if self.peek() != "," {
+                            break;
+                        }
+                        self.take();
+                    }
+                }
+                self.expect("}")?;
+                Kind::Match(Box::new(value), arms)
+            }
+            "@" | "#" => {
                 let name = self.peek();
                 if !identifier(name) {
-                    return Err(self.error("expected a function ID after '@'"));
+                    return Err(self.error("expected an entity ID after the sigil"));
                 }
                 self.take();
                 self.expect("(")?;
@@ -234,7 +290,11 @@ impl<'a> Parser<'a> {
                     }
                 }
                 self.expect(")")?;
-                Kind::Call(name.to_owned(), args)
+                if atom == "@" {
+                    Kind::Call(name.to_owned(), args)
+                } else {
+                    Kind::Construct(name.to_owned(), args)
+                }
             }
             "-" if self
                 .peek()
@@ -243,28 +303,39 @@ impl<'a> Parser<'a> {
                 .is_some_and(u8::is_ascii_digit) =>
             {
                 let text = format!("-{}", self.take());
-                Kind::Const(Value::Int(text.parse().map_err(|_| {
-                    ParseError::new(offset, "literal outside signed i32 range")
-                })?))
+                Kind::Int(
+                    text.parse()
+                        .map_err(|_| ParseError::new(offset, "literal outside signed i32 range"))?,
+                )
             }
             "-" => {
                 let value = self.expr(7, depth + 1)?;
                 match value.kind {
-                    Kind::Const(Value::Int(x)) => Kind::Const(Value::Int(x.wrapping_neg())),
+                    Kind::Int(x) => Kind::Int(x.wrapping_neg()),
                     _ => Kind::Unary(Unary::Neg, Box::new(value)),
                 }
             }
             "!" => Kind::Unary(Unary::Not, Box::new(self.expr(7, depth + 1)?)),
-            s if s.as_bytes().first().is_some_and(u8::is_ascii_digit) => {
-                Kind::Const(Value::Int(s.parse().map_err(|_| {
-                    ParseError::new(offset, "literal outside signed i32 range")
-                })?))
-            }
+            s if s.as_bytes().first().is_some_and(u8::is_ascii_digit) => Kind::Int(
+                s.parse()
+                    .map_err(|_| ParseError::new(offset, "literal outside signed i32 range"))?,
+            ),
             s if binding(s) || s == "result" => Kind::Var(s.to_owned()),
             _ => return Err(ParseError::new(offset, "expected expression")),
         };
         let expr = Expr::new(offset, kind)?;
         self.infix(expr, min, depth)
+    }
+
+    fn starts_scrutinee(&self) -> bool {
+        // Keep legacy bindings called "match", including the subtraction "match - x".
+        let next = self.peek();
+        binding(next)
+            || matches!(
+                next,
+                "(" | "#" | "@" | "if" | "let" | "result" | "true" | "false" | "!"
+            )
+            || next.as_bytes().first().is_some_and(u8::is_ascii_digit)
     }
 
     fn infix(&mut self, mut left: Expr, min: u8, depth: usize) -> Result<Expr, ParseError> {
@@ -287,7 +358,12 @@ impl Expr {
             Kind::If(a, b, c) => a.height.max(b.height).max(c.height),
             Kind::Let(_, a, b) | Kind::Binary(_, a, b) => a.height.max(b.height),
             Kind::Unary(_, a) => a.height,
-            Kind::Call(_, args) => args.iter().map(|a| a.height).max().unwrap_or(0),
+            Kind::Call(_, args) | Kind::Construct(_, args) => {
+                args.iter().map(|a| a.height).max().unwrap_or(0)
+            }
+            Kind::Match(v, arms) => v
+                .height
+                .max(arms.iter().map(|a| a.body.height).max().unwrap_or(0)),
             _ => 0,
         };
         if height > MAX_DEPTH {
@@ -302,12 +378,36 @@ impl Expr {
 
     pub(super) fn render(&self, outer: u8) -> String {
         let (s, level) = match &self.kind {
-            Kind::Const(Value::Bool(x)) => (x.to_string(), 8),
-            Kind::Const(Value::Int(x)) => (x.to_string(), 8),
+            Kind::Bool(x) => (x.to_string(), 8),
+            Kind::Int(x) => (x.to_string(), 8),
             Kind::Var(n) => (n.clone(), 8),
-            Kind::Call(n, args) => (
+            Kind::Match(v, arms) => {
+                let rows = arms
+                    .iter()
+                    .map(|arm| {
+                        format!(
+                            "#{}({}) => {}",
+                            arm.case,
+                            arm.binding.as_deref().unwrap_or(""),
+                            arm.body.render(0)
+                        )
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let mut scrutinee = v.render(0);
+                if scrutinee.starts_with('-') {
+                    scrutinee = format!("({scrutinee})");
+                }
+                (format!("match {scrutinee} {{ {rows} }}"), 8)
+            }
+            Kind::Call(n, args) | Kind::Construct(n, args) => (
                 format!(
-                    "@{n}({})",
+                    "{}{n}({})",
+                    if matches!(&self.kind, Kind::Call(..)) {
+                        "@"
+                    } else {
+                        "#"
+                    },
                     args.iter()
                         .map(|a| a.render(0))
                         .collect::<Vec<_>>()

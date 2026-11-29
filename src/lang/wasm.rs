@@ -11,13 +11,12 @@ impl Checked {
         let mut exports = ExportSection::new();
         let mut codes = CodeSection::new();
         for (i, f) in self.functions.iter().enumerate() {
-            types.ty().function(
-                std::iter::repeat_n(ValType::I32, f.params.len()),
-                [ValType::I32],
-            );
+            types
+                .ty()
+                .function(f.params.iter().map(wasm_ty), [wasm_ty(&f.returns)]);
             funcs.function(i as u32);
             exports.export(&f.id, ExportKind::Func, i as u32);
-            codes.function(&compile(f));
+            codes.function(&compile(f, &self.layouts));
         }
         let mut module = Module::new();
         module.section(&types);
@@ -28,10 +27,15 @@ impl Checked {
     }
 }
 
-fn compile(f: &Compiled) -> WasmFunction {
-    let count = (f.slots - f.params.len()) as u32;
-    let locals = (count > 0).then_some((count, ValType::I32));
-    let mut out = WasmFunction::new(locals);
+fn wasm_ty(ty: &Ty) -> ValType {
+    match ty {
+        Ty::Int | Ty::Bool => ValType::I32,
+        Ty::Named(_) => ValType::I64,
+    }
+}
+
+fn compile(f: &Compiled, layouts: &Layouts) -> WasmFunction {
+    let mut out = WasmFunction::new_with_locals_types(f.locals.iter().map(wasm_ty));
     // The foreign ABI represents bool as i32 and checks host values at entry.
     for (i, ty) in f.params.iter().enumerate() {
         if *ty == Ty::Bool {
@@ -39,6 +43,36 @@ fn compile(f: &Compiled) -> WasmFunction {
             out.instruction(&W::I32Const(1));
             out.instruction(&W::I32GtU);
             trap_if(&mut out);
+        } else if let Ty::Named(id) = ty {
+            let sum = &layouts.types[id];
+            let local = i as u32;
+            let get_tag = |out: &mut WasmFunction| {
+                out.instruction(&W::LocalGet(local));
+                out.instruction(&W::I64Const(32));
+                out.instruction(&W::I64ShrU);
+                out.instruction(&W::I32WrapI64);
+            };
+            get_tag(&mut out);
+            out.instruction(&W::I32Const(sum.cases.len() as i32));
+            out.instruction(&W::I32GeU);
+            trap_if(&mut out);
+            for (tag, case) in sum.cases.iter().enumerate() {
+                // Every low word is a valid integer. Bool and empty cases need a bound.
+                let max = match case.payload {
+                    None => 0,
+                    Some(Ty::Bool) => 1,
+                    _ => continue,
+                };
+                get_tag(&mut out);
+                out.instruction(&W::I32Const(tag as i32));
+                out.instruction(&W::I32Eq);
+                out.instruction(&W::LocalGet(local));
+                out.instruction(&W::I32WrapI64);
+                out.instruction(&W::I32Const(max));
+                out.instruction(&W::I32GtU);
+                out.instruction(&W::I32And);
+                trap_if(&mut out);
+            }
         }
     }
     for inst in &f.code {
@@ -51,7 +85,20 @@ fn compile(f: &Compiled) -> WasmFunction {
                 out.instruction(&W::I32Const(-1));
                 W::I32Mul
             }
-            Inst::If(_) => W::If(BlockType::Result(ValType::I32)),
+            Inst::If(_, ty) => W::If(BlockType::Result(wasm_ty(ty))),
+            Inst::Tag => {
+                out.instruction(&W::I64Const(32));
+                out.instruction(&W::I64ShrU);
+                W::I32WrapI64
+            }
+            Inst::Payload => W::I32WrapI64,
+            Inst::Eq64 => W::I64Eq,
+            Inst::Ne64 => W::I64Ne,
+            Inst::Pack(tag) => {
+                out.instruction(&W::I64ExtendI32U);
+                out.instruction(&W::I64Const(sums::pack(*tag, 0)));
+                W::I64Or
+            }
             Inst::Else(_) => W::Else,
             Inst::EndIf => W::End,
             Inst::Call(i) => W::Call(*i as u32),

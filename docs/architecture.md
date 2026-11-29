@@ -16,7 +16,7 @@ The compiler consumes a logical program snapshot. Persistence handles revision a
 
 ## Logical schema
 
-A program has ordered maps named `modules` and `functions`. Each map key equals the enclosed record's `id`. IDs are globally unique across functions, modules and the reserved primitive types `int` and `bool`. The author chooses an ASCII identifier once. A name is also an ASCII identifier and must be unique in its namespace. Function names are scoped by module. The language uses the stable ID after `@` in expressions. Tests, contracts and implementations belong to the function and have separate fields. Clause locations are field names and indexes within a specific immutable revision.
+A program has ordered maps named `modules`, `functions` and, when present, `types`. Each map key equals the enclosed record's `id`. IDs are globally unique across functions, modules, declared types, their constructors and the reserved primitive types `int` and `bool`. The author chooses an ASCII identifier once. A name is also an ASCII identifier and must be unique in its namespace. Functions and types share a module-scoped display-name namespace. Constructor names are scoped by type. Expressions use stable IDs after `@` for functions and `#` for constructors. Tests, contracts and implementations belong to the function and have separate fields. Clause locations are field names and indexes within a specific immutable revision.
 
 ```json
 {
@@ -31,7 +31,7 @@ A program has ordered maps named `modules` and `functions`. Each map key equals 
 }
 ```
 
-A module record has `id` and `name`. Parameter order, test order and contract-clause order are significant. Primitive types are referenced by their fixed IDs even if the CLI rendering changes. The first version supports no user-defined types. Function references resolve in the selected snapshot. Selecting another revision can change behavior transitively while leaving every caller's own record identical.
+A module record has `id` and `name`. Parameter order, test order and contract-clause order are significant. Primitive types are referenced by their fixed IDs even if the CLI rendering changes. A declared sum has a stable ID, display name, module and ordered list of cases. Each case has a stable ID, a display name and an optional primitive payload type. Function references resolve in the selected snapshot. Selecting another revision can change behavior transitively while leaving every caller's own record identical.
 
 ## Store layout
 
@@ -39,7 +39,7 @@ A module record has `id` and `name`. Parameter order, test order and contract-cl
 program.ain/
   HEAD                         current revision digest and LF
   revisions/<sha256>.json      immutable manifest with parent and ID-to-content maps
-  entities/<sha256>.json       immutable module or function record
+  entities/<sha256>.json       immutable module, function or type record
   .gitignore                   local-state exclusions
   drafts/tx-…                  mutable base revision plus a full candidate snapshot
   write.lock                   advisory lock for cooperating writers
@@ -47,7 +47,9 @@ program.ain/
 
 Canonical records are UTF-8 JSON, serialized with ordered maps, the schema's field order, two-space indent and one trailing LF. A record digest is lowercase SHA-256 of those bytes. Expressions in a published program have canonical spacing and parentheses. Reproducibility requires the same toolchain and format. The revision digest includes its parent, so identical histories give identical revisions. Distinct histories can converge on byte-identical Wasm even when their revision digests differ. A no-op commit reuses HEAD. There are no timestamps, random IDs or local paths in a revision or Wasm module. Draft IDs are random and stay outside history.
 
-Format 2 manifests have fields `format`, `parent`, `modules`, `functions` and `calls`. The last maps each function ID to a sorted array of its direct callee IDs. Format 1 manifests remain readable and derive their graph on demand. Direct function-call edges are derived by static checking the body **and** clauses. A scoped committed read loads the manifest and required records. Reverse reachability can be calculated using the manifest alone. This saves body I/O and bounds response size by the chosen context. The manifest itself grows with the number of entities and edges. Draft edits currently write a full candidate snapshot. Validation and commit reuse unchanged instructions and contract/test evidence within a JSONL session. Draft graph queries, standalone verification, building and structural checks still process the full candidate or committed program. [Cache validity and measurements](incremental.md)
+Snapshots with named types use format 3. It adds a `types` map from stable type ID to entity digest, a `constructors` map from case ID to owning type, and a `type_uses` index from function ID to its sorted named-type dependencies. Empty maps can be omitted. The constructor order lives in the type entity and determines the compiled tags for that revision. Per-type case edits appear under the `cases` field in a semantic diff. [Sum type example](sum-types.md)
+
+Primitive-only snapshots continue to use format 2. These manifests have fields `format`, `parent`, `modules`, `functions` and `calls`. The last maps each function ID to a sorted array of its direct callee IDs. Format 1 manifests remain readable and derive their graph on demand. Direct function-call edges are derived by static checking the body **and** clauses. A scoped committed read loads the manifest and required records. Reverse reachability can be calculated using the manifest alone. This saves body I/O and bounds response size by the chosen context. The manifest itself grows with the number of entities and edges. Draft edits currently write a full candidate snapshot. Validation and commit reuse unchanged instructions and contract/test evidence within a JSONL session. Draft graph queries, standalone verification, building and structural checks still process the full candidate or committed program. [Cache validity and measurements](incremental.md)
 
 ## Commit protocol
 

@@ -2,7 +2,9 @@
 mod execute;
 pub(crate) mod incremental;
 pub mod smt;
+mod sums;
 mod syntax;
+use sums::Layouts;
 mod verify;
 mod wasm;
 
@@ -25,6 +27,7 @@ pub fn canonical_expression(source: &str) -> Result<String, String> {
 }
 
 pub struct Checked {
+    layouts: Layouts,
     functions: Vec<Arc<Compiled>>,
     ids: BTreeMap<String, usize>,
 }
@@ -33,7 +36,8 @@ struct Compiled {
     id: String,
     params: Vec<Ty>,
     returns: Ty,
-    slots: usize,
+    locals: Vec<Ty>,
+    type_deps: BTreeSet<String>,
     code: Vec<Inst>,
     deps: BTreeSet<String>,
     has_contract: bool,
@@ -47,7 +51,12 @@ enum Inst {
     Set(usize),
     Unary(Unary),
     Binary(Op),
-    If(usize),
+    If(usize, Ty),
+    Pack(u32),
+    Tag,
+    Payload,
+    Eq64,
+    Ne64,
     Else(usize),
     EndIf,
     Call(usize),
@@ -59,7 +68,20 @@ pub fn check(program: &Program) -> Result<Checked, Vec<Diagnostic>> {
     incremental::check(program, None).map(|(checked, _)| checked)
 }
 
+impl Compiled {
+    fn slots(&self) -> usize {
+        self.params.len() + self.locals.len()
+    }
+}
+
 impl Checked {
+    pub fn type_dependencies(&self, id: &str) -> BTreeSet<String> {
+        self.ids
+            .get(id)
+            .map(|i| self.functions[*i].type_deps.clone())
+            .unwrap_or_default()
+    }
+
     pub fn dependencies(&self, id: &str) -> BTreeSet<String> {
         self.ids
             .get(id)
@@ -119,6 +141,7 @@ type Check<T> = Result<T, Issue>;
 
 struct Lower<'a> {
     program: &'a Program,
+    layouts: &'a Layouts,
     ids: &'a BTreeMap<String, usize>,
     output: Compiled,
     bindings: Vec<(String, Ty, usize)>,
@@ -128,25 +151,46 @@ struct Lower<'a> {
 impl<'a> Lower<'a> {
     fn function(
         program: &'a Program,
+        layouts: &'a Layouts,
         ids: &'a BTreeMap<String, usize>,
         f: &Function,
     ) -> Check<Compiled> {
         let mut this = Self {
             program,
+            layouts,
             ids,
             bindings: vec![],
             location: String::new(),
             output: Compiled {
                 id: f.id.clone(),
-                params: f.params.iter().map(|p| p.ty).collect(),
-                returns: f.returns,
-                slots: f.params.len(),
+                params: f.params.iter().map(|p| p.ty.clone()).collect(),
+                returns: f.returns.clone(),
+                locals: vec![],
+                type_deps: BTreeSet::new(),
                 code: vec![],
                 deps: BTreeSet::new(),
                 has_contract: !f.contract.requires.is_empty() || !f.contract.ensures.is_empty(),
                 cases: f.tests.iter().map(|t| t.args.clone()).collect(),
             },
         };
+        for ty in f
+            .params
+            .iter()
+            .map(|p| &p.ty)
+            .chain(std::iter::once(&f.returns))
+        {
+            if let Ty::Named(id) = ty {
+                if !layouts.types.contains_key(id) {
+                    return Err(Box::new(Diagnostic::new(
+                        "E_TYPE_ID",
+                        &f.id,
+                        "signature",
+                        format!("unknown type '{id}'"),
+                    )));
+                }
+                this.output.type_deps.insert(id.clone());
+            }
+        }
         for (i, p) in f.params.iter().enumerate() {
             if !syntax::binding(&p.name) || this.bindings.iter().any(|(name, _, _)| name == &p.name)
             {
@@ -157,15 +201,15 @@ impl<'a> Lower<'a> {
                     "parameter needs a unique, non-reserved identifier",
                 )));
             }
-            this.bindings.push((p.name.clone(), p.ty, i));
+            this.bindings.push((p.name.clone(), p.ty.clone(), i));
         }
         for (i, source) in f.contract.requires.iter().enumerate() {
             this.field(format!("contract.requires[{i}]"), source, Ty::Bool)?;
             this.emit(Inst::Require(i));
         }
-        this.field("body".into(), &f.body, f.returns)?;
+        this.field("body".into(), &f.body, f.returns.clone())?;
         if !f.contract.ensures.is_empty() {
-            let result = this.bind("result", f.returns);
+            let result = this.bind("result", f.returns.clone());
             this.emit(Inst::Set(result));
             for (i, source) in f.contract.ensures.iter().enumerate() {
                 this.field(format!("contract.ensures[{i}]"), source, Ty::Bool)?;
@@ -206,9 +250,14 @@ impl<'a> Lower<'a> {
         Ok(())
     }
 
+    fn local(&mut self, ty: Ty) -> usize {
+        let slot = self.output.slots();
+        self.output.locals.push(ty);
+        slot
+    }
+
     fn bind(&mut self, name: &str, ty: Ty) -> usize {
-        let slot = self.output.slots;
-        self.output.slots += 1;
+        let slot = self.local(ty.clone());
         self.bindings.push((name.to_owned(), ty, slot));
         slot
     }
@@ -221,10 +270,17 @@ impl<'a> Lower<'a> {
 
     fn lower(&mut self, expr: &Expr) -> Check<Ty> {
         Ok(match &expr.kind {
-            Kind::Const(value) => {
-                self.emit(Inst::Const(raw(*value)));
-                value_type(*value)
+            Kind::Int(n) => {
+                self.emit(Inst::Const(*n));
+                Ty::Int
             }
+            Kind::Bool(b) => {
+                self.emit(Inst::Const(i32::from(*b)));
+                Ty::Bool
+            }
+            Kind::Construct(id, args) => self.construct(id, args, expr.offset)?,
+            Kind::Match(value, arms) => self.match_value(value, arms)?,
+
             Kind::Var(name) => {
                 let (_, ty, slot) = self
                     .bindings
@@ -234,7 +290,7 @@ impl<'a> Lower<'a> {
                     .ok_or_else(|| {
                         self.issue("E_NAME", expr.offset, format!("unbound variable '{name}'"))
                     })?;
-                let ty = *ty;
+                let ty = ty.clone();
                 self.emit(Inst::Get(*slot));
                 ty
             }
@@ -248,11 +304,11 @@ impl<'a> Lower<'a> {
             }
             Kind::If(c, a, b) => {
                 self.expect(c, Ty::Bool)?;
-                let branch = self.emit(Inst::If(0));
+                let branch = self.emit(Inst::If(0, Ty::Bool));
                 let returns = self.lower(a)?;
                 let other = self.emit(Inst::Else(0));
-                self.expect(b, returns)?;
-                self.finish_if(branch, other);
+                self.expect(b, returns.clone())?;
+                self.finish_if(branch, other, &returns);
                 returns
             }
             Kind::Unary(op, a) => {
@@ -260,7 +316,7 @@ impl<'a> Lower<'a> {
                     Unary::Neg => Ty::Int,
                     Unary::Not => Ty::Bool,
                 };
-                self.expect(a, ty)?;
+                self.expect(a, ty.clone())?;
                 self.emit(Inst::Unary(*op));
                 ty
             }
@@ -284,18 +340,28 @@ impl<'a> Lower<'a> {
                     return Err(d);
                 }
                 for (arg, param) in args.iter().zip(&target.params) {
-                    self.expect(arg, param.ty)?;
+                    self.expect(arg, param.ty.clone())?;
                 }
                 self.output.deps.insert(id.clone());
                 self.emit(Inst::Call(self.ids[id]));
-                target.returns
+                for ty in target
+                    .params
+                    .iter()
+                    .map(|p| &p.ty)
+                    .chain(std::iter::once(&target.returns))
+                {
+                    if let Ty::Named(id) = ty {
+                        self.output.type_deps.insert(id.clone());
+                    }
+                }
+                target.returns.clone()
             }
         })
     }
 
-    fn finish_if(&mut self, branch: usize, other: usize) {
+    fn finish_if(&mut self, branch: usize, other: usize, ty: &Ty) {
         let end = self.emit(Inst::EndIf);
-        self.output.code[branch] = Inst::If(other + 1);
+        self.output.code[branch] = Inst::If(other + 1, ty.clone());
         self.output.code[other] = Inst::Else(end + 1);
     }
 
@@ -303,7 +369,7 @@ impl<'a> Lower<'a> {
         match op {
             Op::Or | Op::And => {
                 self.expect(left, Ty::Bool)?;
-                let branch = self.emit(Inst::If(0));
+                let branch = self.emit(Inst::If(0, Ty::Bool));
                 if op == Op::Or {
                     self.emit(Inst::Const(1));
                 } else {
@@ -315,13 +381,18 @@ impl<'a> Lower<'a> {
                 } else {
                     self.expect(right, Ty::Bool)?;
                 }
-                self.finish_if(branch, other);
+                self.finish_if(branch, other, &Ty::Bool);
                 Ok(Ty::Bool)
             }
             Op::Eq | Op::Ne => {
                 let ty = self.lower(left)?;
+                let wide = matches!(&ty, Ty::Named(_));
                 self.expect(right, ty)?;
-                self.emit(Inst::Binary(op));
+                self.emit(if wide {
+                    if op == Op::Eq { Inst::Eq64 } else { Inst::Ne64 }
+                } else {
+                    Inst::Binary(op)
+                });
                 Ok(Ty::Bool)
             }
             _ => {
@@ -335,20 +406,6 @@ impl<'a> Lower<'a> {
                 })
             }
         }
-    }
-}
-
-fn value_type(v: Value) -> Ty {
-    match v {
-        Value::Int(_) => Ty::Int,
-        Value::Bool(_) => Ty::Bool,
-    }
-}
-
-fn raw(v: Value) -> i32 {
-    match v {
-        Value::Int(x) => x,
-        Value::Bool(x) => i32::from(x),
     }
 }
 

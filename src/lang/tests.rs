@@ -13,7 +13,7 @@ fn function(id: &str, params: &[(&str, Ty)], returns: Ty, body: &str) -> Functio
             .iter()
             .map(|(s, t)| Param {
                 name: s.to_string(),
-                ty: *t,
+                ty: t.clone(),
             })
             .collect(),
         returns,
@@ -176,10 +176,10 @@ fn compiles_and_matches_a_real_wasm_engine() {
     for x in [i32::MIN, -42, -1, 0, 1, 2, 42, i32::MAX] {
         for b in [true, false] {
             let result = checked.run("f", &[Int(x), Bool(b)]).unwrap();
-            cases.push(json!(["f", [x, i32::from(b)], raw(result)]));
+            cases.push(json!(["f", [x, i32::from(b)], result]));
         }
         for id in ["safe", "ensure_call"] {
-            let expected = checked.run(id, &[Int(x)]).ok().map(raw);
+            let expected = checked.run(id, &[Int(x)]).ok();
             cases.push(json!([id, [x], expected]));
         }
     }
@@ -243,4 +243,28 @@ fn verification_counts_vacuity_and_detects_undefined_entry_clauses() {
     assert_eq!(failed["inputs_completed"], 0);
     assert!(failed.get("inputs_admitted").is_none());
     assert_eq!(failed["counterexample"]["diagnostic"]["entity"], "never");
+}
+
+#[test]
+fn reordered_constructors_invalidate_numeric_tags() {
+    let mut old = program(vec![function(
+        "f",
+        &[],
+        Ty::Named("opt".into()),
+        "#some(17)",
+    )]);
+    old.types.insert("opt".into(),serde_json::from_value(json!({
+        "id":"opt","name":"opt","module":"main","cases":[{"id":"none","name":"None"},{"id":"some","name":"Some","payload":"int"}]
+    })).unwrap());
+    let checked = check(&old).unwrap();
+    let mut new = old.clone();
+    new.types.get_mut("opt").unwrap().cases.reverse();
+    let (updated, reused) = incremental::check(&new, Some((&old, &checked))).unwrap();
+    assert_eq!(reused, 0);
+    assert_eq!(
+        updated.run("f", &[]).unwrap(),
+        checked.run("f", &[]).unwrap()
+    );
+    assert_ne!(updated.wasm(), checked.wasm());
+    assert_eq!(updated.wasm(), check(&new).unwrap().wasm());
 }

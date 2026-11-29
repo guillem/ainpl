@@ -1,19 +1,38 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fmt};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Ty {
     Int,
     Bool,
+    Named(String),
 }
 
 impl Ty {
-    pub fn id(self) -> &'static str {
+    pub fn from_id(id: String) -> Self {
+        match id.as_str() {
+            "int" => Self::Int,
+            "bool" => Self::Bool,
+            _ => Self::Named(id),
+        }
+    }
+    pub fn id(&self) -> &str {
         match self {
             Self::Int => "int",
             Self::Bool => "bool",
+            Self::Named(id) => id,
         }
+    }
+}
+
+impl Serialize for Ty {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.id())
+    }
+}
+impl<'de> Deserialize<'de> for Ty {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Ok(Self::from_id(String::deserialize(deserializer)?))
     }
 }
 
@@ -23,11 +42,34 @@ impl fmt::Display for Ty {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(untagged)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
 pub enum Value {
     Int(i32),
     Bool(bool),
+    Variant {
+        case: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        payload: Option<Box<Value>>,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Constructor {
+    pub id: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub payload: Option<Ty>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SumType {
+    pub id: String,
+    pub name: String,
+    pub module: String,
+    pub cases: Vec<Constructor>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,6 +119,8 @@ pub struct Module {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Program {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub types: BTreeMap<String, SumType>,
     pub modules: BTreeMap<String, Module>,
     pub functions: BTreeMap<String, Function>,
 }
@@ -88,6 +132,7 @@ impl Default for Program {
             name: "main".into(),
         };
         Self {
+            types: BTreeMap::new(),
             modules: [(main.id.clone(), main)].into(),
             functions: BTreeMap::new(),
         }

@@ -14,19 +14,27 @@ impl Checked {
             d.actual = Some(args.len().to_string());
             return Err(Box::new(d));
         }
+        let mut slots = Vec::with_capacity(target.slots());
         for (i, (arg, expected)) in args.iter().zip(&target.params).enumerate() {
-            if value_type(*arg) != *expected {
-                let mut d =
-                    Diagnostic::new("E_TYPE", id, &format!("args[{i}]"), "wrong argument type");
+            let bits = self.layouts.encode(arg, expected).ok_or_else(|| {
+                let mut d = Diagnostic::new(
+                    "E_TYPE",
+                    id,
+                    &format!("args[{i}]"),
+                    "wrong argument type or constructor payload",
+                );
                 d.expected = Some(expected.id().into());
-                d.actual = Some(value_type(*arg).id().into());
-                return Err(Box::new(d));
-            }
+                d.actual = Some(match arg {
+                    Value::Int(_) => "int".into(),
+                    Value::Bool(_) => "bool".into(),
+                    Value::Variant { .. } => serde_json::json!(arg).to_string(),
+                });
+                Box::new(d)
+            })?;
+            slots.push(bits);
         }
-
-        let mut slots: Vec<_> = args.iter().copied().map(raw).collect();
-        slots.resize(target.slots, 0);
-        let mut stack = Vec::<i32>::new();
+        slots.resize(target.slots(), 0);
+        let mut stack = Vec::<i64>::new();
         let mut frames = vec![Frame {
             function: index,
             pc: 0,
@@ -51,20 +59,37 @@ impl Checked {
             fuel -= 1;
             frame.pc += 1;
             match inst {
-                Inst::Const(n) => stack.push(*n),
+                Inst::Const(n) => stack.push(i64::from(*n)),
+                Inst::Pack(tag) => {
+                    let payload = stack.pop().unwrap();
+                    stack.push(sums::pack(*tag, payload as u32));
+                }
+                Inst::Tag => {
+                    let value = stack.pop().unwrap();
+                    stack.push(i64::from((value as u64 >> 32) as i32));
+                }
+                Inst::Payload => {
+                    let value = stack.pop().unwrap();
+                    stack.push(i64::from(value as i32));
+                }
+                Inst::Eq64 | Inst::Ne64 => {
+                    let right = stack.pop().unwrap();
+                    let left = stack.pop().unwrap();
+                    stack.push(i64::from((left == right) == matches!(inst, Inst::Eq64)));
+                }
                 Inst::Get(slot) => stack.push(slots[frame.base + slot]),
                 Inst::Set(slot) => slots[frame.base + slot] = stack.pop().unwrap(),
                 Inst::Unary(op) => {
-                    let a = stack.pop().unwrap();
-                    stack.push(match op {
+                    let a = stack.pop().unwrap() as i32;
+                    stack.push(i64::from(match op {
                         Unary::Not => i32::from(a == 0),
                         Unary::Neg => a.wrapping_neg(),
-                    });
+                    }));
                 }
                 Inst::Binary(op) => {
-                    let b = stack.pop().unwrap();
-                    let a = stack.pop().unwrap();
-                    stack.push(match op {
+                    let b = stack.pop().unwrap() as i32;
+                    let a = stack.pop().unwrap() as i32;
+                    stack.push(i64::from(match op {
                         Op::Add => a.wrapping_add(b),
                         Op::Sub => a.wrapping_sub(b),
                         Op::Mul => a.wrapping_mul(b),
@@ -75,9 +100,9 @@ impl Checked {
                         Op::Eq => i32::from(a == b),
                         Op::Ne => i32::from(a != b),
                         Op::And | Op::Or => unreachable!("lowered to branches"),
-                    });
+                    }));
                 }
-                Inst::If(other) => {
+                Inst::If(other, _) => {
                     if stack.pop().unwrap() == 0 {
                         frame.pc = *other;
                     }
@@ -90,7 +115,7 @@ impl Checked {
                     let first = stack.len() - callee_fn.params.len();
                     slots.extend_from_slice(&stack[first..]);
                     stack.truncate(first);
-                    slots.resize(base + callee_fn.slots, 0);
+                    slots.resize(base + callee_fn.slots(), 0);
                     frames.push(Frame {
                         function: *callee,
                         pc: 0,
@@ -115,10 +140,7 @@ impl Checked {
             }
         }
         let result = stack.pop().expect("checked function returns a value");
-        Ok(match target.returns {
-            Ty::Int => Value::Int(result),
-            Ty::Bool => Value::Bool(result != 0),
-        })
+        Ok(self.layouts.decode(result, &target.returns))
     }
 }
 

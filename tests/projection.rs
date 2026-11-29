@@ -127,7 +127,7 @@ fn structured_errors_identify_missing_fields_bad_values_and_order() {
     for (text, line, field) in [
         ("".to_string(), 1, "header"),
         ("main::ok @f(x int) -> int".into(), 1, "params"),
-        ("main::ok @f() -> boolean".into(), 1, "returns"),
+        ("main::ok @f() -> 123".into(), 1, "returns"),
         (format!("{header}  ensures true"), 3, "body"),
         (format!("{header}  test \"x\" [] => 42"), 2, "field"),
         (format!("{header}  = 42\n  = 17"), 3, "field"),
