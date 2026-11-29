@@ -1,0 +1,198 @@
+{
+  "native": {
+    "protected": true,
+    "receipt": {
+      "candidate_sha256": "3bd9c33c96e51b105a45a28568c53c00e8e22e9f536187c4d5df32c788d322d8",
+      "evidence": {
+        "roots": [
+          {
+            "closure": [
+              "f56c2fc8b0e"
+            ],
+            "entity": "f56c2fc8b0e",
+            "instruction_bound": 43,
+            "query_sha256": "b5a4771ccf1f3f779ea85491222e6a8f42d74fd37f6fcddc02c0e23293a97fe5",
+            "role": "policy",
+            "violation_query": "unsat"
+          },
+          {
+            "closure": [
+              "f56c2fc8b0e",
+              "ff37a14fcfe"
+            ],
+            "entity": "ff37a14fcfe",
+            "instruction_bound": 69,
+            "query_sha256": "abc329dc6f72bdff13dba777461f0cc74ab63cfe1ad945eb3c55c99bf996fd29",
+            "role": "standard",
+            "violation_query": "unsat"
+          },
+          {
+            "closure": [
+              "f56c2fc8b0e",
+              "f98eb40509e"
+            ],
+            "entity": "f98eb40509e",
+            "instruction_bound": 69,
+            "query_sha256": "f38941a5799b012a338a5a9b4f4b3f9a0b3c3ec0b65046627b7d4e879a78e4aa",
+            "role": "preferred",
+            "violation_query": "unsat"
+          },
+          {
+            "closure": [
+              "f2f93a24855",
+              "f56c2fc8b0e"
+            ],
+            "entity": "f2f93a24855",
+            "instruction_bound": 74,
+            "query_sha256": "0a100839494f6d441325538b0b3bfcfabaea949ec68e8b012e3c5d6bd99aa941",
+            "role": "dynamic",
+            "violation_query": "unsat"
+          },
+          {
+            "closure": [
+              "f2f93a24855",
+              "f56c2fc8b0e",
+              "f7ed3472d84"
+            ],
+            "entity": "f7ed3472d84",
+            "instruction_bound": 98,
+            "query_sha256": "d609782fc47bc2269dc1ffb76ec7181649b57261c5440ee4e0a7161ef7da6e10",
+            "role": "relay",
+            "violation_query": "unsat"
+          }
+        ],
+        "semantics": "total_observable_result",
+        "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf",
+        "status": "proven",
+        "timeout_ms": 5000,
+        "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1"
+      },
+      "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+      "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+      "trust_sha256": "cc6044f7b8f1de7105c741ceec028b8964ed67b16db9c004c3625e1c3d17100c",
+      "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+      "verifier_sha256": "4ece7d9ec7bcce369f497ff2e8a548b43e8c09ba6670a7196280b5417f1d10cf"
+    },
+    "receipt_sha256": "6676eecef7f93b7f07a1a1fae92f4fac46ffadc8c337181b170d253fe4f72155",
+    "revision": "a7d3985029d076a248691623fc203c71e266f16de5fa7fc40d4dbe5a58cc0eba",
+    "trust": {
+      "bindings": {
+        "f2f93a24855": {
+          "function_name": "wholesale_account_quote",
+          "module_id": "m6cf50f97a1",
+          "module_name": "accounts"
+        },
+        "f56c2fc8b0e": {
+          "function_name": "discount_limit_ridge",
+          "module_id": "mb82042403f",
+          "module_name": "pricing"
+        },
+        "f7ed3472d84": {
+          "function_name": "wholesale_invoice_quote",
+          "module_id": "me17444ed1d",
+          "module_name": "invoices"
+        },
+        "f98eb40509e": {
+          "function_name": "preferred_order_quote",
+          "module_id": "m3dc95f2ff1",
+          "module_name": "partners"
+        },
+        "ff37a14fcfe": {
+          "function_name": "standard_order_quote",
+          "module_id": "m5611e74c9b",
+          "module_name": "wholesale"
+        }
+      },
+      "policy": {
+        "dynamic": "f2f93a24855",
+        "format": 1,
+        "policy": "f56c2fc8b0e",
+        "preferred": "f98eb40509e",
+        "relay": "f7ed3472d84",
+        "standard": "ff37a14fcfe"
+      },
+      "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+      "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+      "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+      "verifier_sha256": "4ece7d9ec7bcce369f497ff2e8a548b43e8c09ba6670a7196280b5417f1d10cf"
+    },
+    "trust_sha256": "cc6044f7b8f1de7105c741ceec028b8964ed67b16db9c004c3625e1c3d17100c"
+  },
+  "python": {
+    "candidate": "7a4e05658fa2ffe4e689a1f043c6843c0a00c4b31de8cf388442e5a5f2cb2b85",
+    "ok": true,
+    "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+    "receipt": {
+      "candidate": "7a4e05658fa2ffe4e689a1f043c6843c0a00c4b31de8cf388442e5a5f2cb2b85",
+      "format": 1,
+      "parent": null,
+      "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+      "proofs": {
+        "dynamic": {
+          "dependencies": [
+            "accounts.wholesale_account_quote",
+            "pricing.discount_limit_ridge"
+          ],
+          "query_sha256": "5c80404103667df0dd8268875652322c03734fd71905332a55fd75b3c10ba671",
+          "symbol": "accounts.wholesale_account_quote",
+          "violation_query": "unsat"
+        },
+        "policy": {
+          "dependencies": [
+            "pricing.discount_limit_ridge"
+          ],
+          "query_sha256": "fc8d7b96e3a0939a8dea23abc57ce047fe75e6841021b3f5a2bda8d5f414e6ba",
+          "symbol": "pricing.discount_limit_ridge",
+          "violation_query": "unsat"
+        },
+        "preferred": {
+          "dependencies": [
+            "partners.preferred_order_quote",
+            "pricing.discount_limit_ridge"
+          ],
+          "query_sha256": "c08eb9ffb6b52665fce1a2d49d883de77d2252b8f6680ca3eada6d56f110c8e2",
+          "symbol": "partners.preferred_order_quote",
+          "violation_query": "unsat"
+        },
+        "relay": {
+          "dependencies": [
+            "accounts.wholesale_account_quote",
+            "invoices.wholesale_invoice_quote",
+            "pricing.discount_limit_ridge"
+          ],
+          "query_sha256": "cac6bd18d79fcb5cc95bf1790bc7072d2cf5ab2e77d4bddf8ae0daa3b5091e67",
+          "symbol": "invoices.wholesale_invoice_quote",
+          "violation_query": "unsat"
+        },
+        "standard": {
+          "dependencies": [
+            "pricing.discount_limit_ridge",
+            "wholesale.standard_order_quote"
+          ],
+          "query_sha256": "f1764e8fa68793e333918126486c631bcd2f9f6607da53652cd3922934ebd87b",
+          "symbol": "wholesale.standard_order_quote",
+          "violation_query": "unsat"
+        }
+      },
+      "verifier": {
+        "checker_sha256": "8a24a13e15371688baae9054256e4e4815126835ac2ca58f807837b1cf6ee885",
+        "implementation": "cpython",
+        "interpreter_sha256": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+        "method": "python-closed-tier-qf-lia-v1",
+        "python": "3.15.2",
+        "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+        "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf"
+      }
+    },
+    "revision": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08"
+  },
+  "python_policy": {
+    "dynamic": "accounts.wholesale_account_quote",
+    "format": 1,
+    "policy": "pricing.discount_limit_ridge",
+    "preferred": "partners.preferred_order_quote",
+    "relay": "invoices.wholesale_invoice_quote",
+    "standard": "wholesale.standard_order_quote"
+  },
+  "seed": 419
+}

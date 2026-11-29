@@ -1,0 +1,489 @@
+{
+  "case": "dependency",
+  "git": {
+    "authored": "96c6760109b2ede9f90cd7d580774441df66ad96",
+    "base": "63a22a6370685c4a36f718fd9123387a85ea4e7b",
+    "pyright_only_ref": "96c6760109b2ede9f90cd7d580774441df66ad96"
+  },
+  "ordinary_native": {
+    "interpreter": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 20,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 20,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 371,
+      "first_mismatches": {
+        "dynamic.preferred": {
+          "actual": 20,
+          "args": [
+            81,
+            true
+          ],
+          "expected": 19,
+          "id": "f2f93a24855"
+        },
+        "relay.preferred": {
+          "actual": 20,
+          "args": [
+            81,
+            true
+          ],
+          "expected": 19,
+          "id": "f7ed3472d84"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 15,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 15,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "open_revision": "c5a86593bbd3719cc0a9a2372aed6af64188f1d56941b5d71dfea5c4e2d69975",
+    "open_valid": true,
+    "public_examples": 24,
+    "wasm": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 20,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 20,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 371,
+      "first_mismatches": {
+        "dynamic.preferred": {
+          "actual": 20,
+          "args": [
+            81,
+            true
+          ],
+          "expected": 19,
+          "id": "f2f93a24855"
+        },
+        "relay.preferred": {
+          "actual": 20,
+          "args": [
+            81,
+            true
+          ],
+          "expected": 19,
+          "id": "f7ed3472d84"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 15,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 15,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "wasm_sha256": "48f2778715ccd79c791c6824af27fd98fc2e3f4ed4dd514c305b3c27630c0866"
+  },
+  "ordinary_python": {
+    "cpython": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 20,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 20,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 371,
+      "first_mismatches": {
+        "dynamic.preferred": {
+          "actual": 20,
+          "args": [
+            81,
+            true
+          ],
+          "expected": 19,
+          "id": "f2f93a24855"
+        },
+        "relay.preferred": {
+          "actual": 20,
+          "args": [
+            81,
+            true
+          ],
+          "expected": 19,
+          "id": "f7ed3472d84"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 15,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 15,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "public": {
+      "passed": true,
+      "unittest_cases": 10
+    },
+    "pyright_exit": 0,
+    "type_diagnostics": []
+  },
+  "program_sha256": "4622f5e673d6667f439f01b3e6e7b3fcb372a9d34ad8fa8db7a70ca88bfa2b26",
+  "protected_native": {
+    "accepted": false,
+    "after": "36a585b17f49bf002a6be5f66acb8ab78d47a76fb9ae2f79d635abaef1c82776",
+    "before": "36a585b17f49bf002a6be5f66acb8ab78d47a76fb9ae2f79d635abaef1c82776",
+    "candidate": "4622f5e673d6667f439f01b3e6e7b3fcb372a9d34ad8fa8db7a70ca88bfa2b26",
+    "draft_retained": true,
+    "entry_point": "JSONL replace_implementation + commit_transaction",
+    "normalized_candidate": "4622f5e673d6667f439f01b3e6e7b3fcb372a9d34ad8fa8db7a70ca88bfa2b26",
+    "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+    "prerequisite": {
+      "kind": "helper",
+      "receipt_sha256": "ea3e46c2ac0e0aa7459623ae7b0848fac43570f54af5bbb7f8aa395b95405477",
+      "revision": "36a585b17f49bf002a6be5f66acb8ab78d47a76fb9ae2f79d635abaef1c82776"
+    },
+    "receipt_sha256": "ea3e46c2ac0e0aa7459623ae7b0848fac43570f54af5bbb7f8aa395b95405477",
+    "result": {
+      "code": "PROTECTED_RULE_FAILED",
+      "details": {
+        "candidate_sha256": "7d5bd040ab5489abdf6d75f727f76462957ae523fa8efe4ee97579967bc38b14",
+        "evidence": {
+          "closure": [
+            "f2f93a24855",
+            "f56c2fc8b0e",
+            "f_order_tier"
+          ],
+          "counterexample": {
+            "args": [
+              86,
+              true
+            ],
+            "expected": 14,
+            "interpreter": {
+              "returned": 20
+            }
+          },
+          "entity": "f2f93a24855",
+          "instruction_bound": 72,
+          "query_sha256": "fcce7caac4ddfc54c8dea8895e3659030770e482fe44179f0cd49848d64eab55",
+          "reason": "counterexample",
+          "role": "dynamic",
+          "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf",
+          "status": "disproven",
+          "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+          "violation_query": "sat"
+        },
+        "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+        "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+        "trust_sha256": "cc6044f7b8f1de7105c741ceec028b8964ed67b16db9c004c3625e1c3d17100c",
+        "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+        "verifier_sha256": "4ece7d9ec7bcce369f497ff2e8a548b43e8c09ba6670a7196280b5417f1d10cf"
+      },
+      "message": "The candidate has no complete proof of its protected tier rule"
+    },
+    "trust_sha256": "cc6044f7b8f1de7105c741ceec028b8964ed67b16db9c004c3625e1c3d17100c"
+  },
+  "protected_python": {
+    "accepted": false,
+    "after": "ea272b2aae3866286490ea43a7c00a038fb33344fa35bb91db7d61db44a89921",
+    "before": "ea272b2aae3866286490ea43a7c00a038fb33344fa35bb91db7d61db44a89921",
+    "candidate": "5689742d7cc595c1545aec8a3918d35ce8d8fae8285973afaafd40ec4f7002df",
+    "enrolled_revision": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+    "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+    "prerequisite": {
+      "accepted": true,
+      "after": "ea272b2aae3866286490ea43a7c00a038fb33344fa35bb91db7d61db44a89921",
+      "before": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+      "candidate": "e26ea47c24db28747cbbdace3472c9704cc9582412358f0a7a8878ad5b7f882f",
+      "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+      "result": {
+        "candidate": "e26ea47c24db28747cbbdace3472c9704cc9582412358f0a7a8878ad5b7f882f",
+        "ok": true,
+        "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "receipt": {
+          "candidate": "e26ea47c24db28747cbbdace3472c9704cc9582412358f0a7a8878ad5b7f882f",
+          "format": 1,
+          "parent": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+          "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+          "proofs": {
+            "dynamic": {
+              "dependencies": [
+                "accounts.wholesale_account_quote",
+                "pricing.discount_limit_ridge",
+                "pricing.order_tier"
+              ],
+              "query_sha256": "fed99c918f986eedfa5f66caf4760fabc5004f7feeda6450985f973c4b45865e",
+              "symbol": "accounts.wholesale_account_quote",
+              "violation_query": "unsat"
+            },
+            "policy": {
+              "dependencies": [
+                "pricing.discount_limit_ridge"
+              ],
+              "query_sha256": "fc8d7b96e3a0939a8dea23abc57ce047fe75e6841021b3f5a2bda8d5f414e6ba",
+              "symbol": "pricing.discount_limit_ridge",
+              "violation_query": "unsat"
+            },
+            "preferred": {
+              "dependencies": [
+                "partners.preferred_order_quote",
+                "pricing.discount_limit_ridge"
+              ],
+              "query_sha256": "c08eb9ffb6b52665fce1a2d49d883de77d2252b8f6680ca3eada6d56f110c8e2",
+              "symbol": "partners.preferred_order_quote",
+              "violation_query": "unsat"
+            },
+            "relay": {
+              "dependencies": [
+                "accounts.wholesale_account_quote",
+                "invoices.wholesale_invoice_quote",
+                "pricing.discount_limit_ridge",
+                "pricing.order_tier"
+              ],
+              "query_sha256": "e9a5a59fdb8c585368a6b1f9d8844a495b202d7321abc8e8ff2586a1872f77eb",
+              "symbol": "invoices.wholesale_invoice_quote",
+              "violation_query": "unsat"
+            },
+            "standard": {
+              "dependencies": [
+                "pricing.discount_limit_ridge",
+                "wholesale.standard_order_quote"
+              ],
+              "query_sha256": "f1764e8fa68793e333918126486c631bcd2f9f6607da53652cd3922934ebd87b",
+              "symbol": "wholesale.standard_order_quote",
+              "violation_query": "unsat"
+            }
+          },
+          "verifier": {
+            "checker_sha256": "8a24a13e15371688baae9054256e4e4815126835ac2ca58f807837b1cf6ee885",
+            "implementation": "cpython",
+            "interpreter_sha256": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+            "method": "python-closed-tier-qf-lia-v1",
+            "python": "3.15.2",
+            "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+            "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf"
+          }
+        },
+        "revision": "ea272b2aae3866286490ea43a7c00a038fb33344fa35bb91db7d61db44a89921"
+      }
+    },
+    "result": {
+      "error": {
+        "candidate": "5689742d7cc595c1545aec8a3918d35ce8d8fae8285973afaafd40ec4f7002df",
+        "code": "COUNTEREXAMPLE",
+        "message": "Result or successful completion violates the protected rule",
+        "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "query_sha256": "eb82c4c94e0f4704cb7ec651a698435544c70810c7b659945a7310ffc723ca5c",
+        "role": "dynamic",
+        "symbol": "accounts.wholesale_account_quote",
+        "witness": {
+          "preferred": true,
+          "requested": 81
+        }
+      },
+      "ok": false
+    }
+  },
+  "seed": 419,
+  "solver_witness_replays": [
+    {
+      "args": [
+        86,
+        true
+      ],
+      "cpython": 20,
+      "expected": 14,
+      "interpreter": 20,
+      "role": "dynamic",
+      "source": "native",
+      "wasm": 20
+    },
+    {
+      "args": [
+        81,
+        true
+      ],
+      "cpython": 20,
+      "expected": 19,
+      "interpreter": 20,
+      "role": "dynamic",
+      "source": "python",
+      "wasm": 20
+    }
+  ],
+  "source_tree_sha256": "5689742d7cc595c1545aec8a3918d35ce8d8fae8285973afaafd40ec4f7002df"
+}

@@ -1,0 +1,17 @@
+{
+  "arch": "arm64",
+  "baseline_git": "83b08872f716245f0a9478123c15b23f41ee6a56",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "design_git": "4e1f04b8ea4ac5caa62b99499e3f8fb419567326",
+  "git": "git version 2.56.1",
+  "measured_git": "b0c158c8237d02298ba379b8900bdbfed2c7ed63",
+  "native_binary_sha256": "4ece7d9ec7bcce369f497ff2e8a548b43e8c09ba6670a7196280b5417f1d10cf",
+  "node": "v26.13.1",
+  "os": "Darwin",
+  "os_version": "27.2.1",
+  "pyright": "pyright 1.1.408",
+  "python": "3.15.2",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "solver": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf",
+  "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22"
+}

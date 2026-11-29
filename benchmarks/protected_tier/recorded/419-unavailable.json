@@ -1,0 +1,372 @@
+{
+  "case": "unavailable",
+  "git": {
+    "authored": "00602f3c1908429fb7f5ac164d0c19beb77d2600",
+    "base": "aa919e59895b5888ab60413aecf41e806b1e822f",
+    "pyright_only_ref": "00602f3c1908429fb7f5ac164d0c19beb77d2600"
+  },
+  "ordinary_native": {
+    "interpreter": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 10,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 403,
+      "first_mismatches": {},
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": true,
+      "total": 403
+    },
+    "open_revision": "1919ddcf420a6a65b4afbcd700d2cbb777ec6c8a4b97710102f0f1a1830512a5",
+    "open_valid": true,
+    "public_examples": 24,
+    "wasm": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 10,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 403,
+      "first_mismatches": {},
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": true,
+      "total": 403
+    },
+    "wasm_sha256": "6943938318eee62bdd263abcbb146e38f6e9d108be1ffa1d86b99a82dce05447"
+  },
+  "ordinary_python": {
+    "cpython": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 10,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 403,
+      "first_mismatches": {},
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": true,
+      "total": 403
+    },
+    "public": {
+      "passed": true,
+      "unittest_cases": 10
+    },
+    "pyright_exit": 0,
+    "type_diagnostics": []
+  },
+  "program_sha256": "fafdbce240b3e0ce29f1da0dca5c864d725f8122aea854ec7a9bd2e31f922415",
+  "protected_native": {
+    "accepted": false,
+    "after": "a7d3985029d076a248691623fc203c71e266f16de5fa7fc40d4dbe5a58cc0eba",
+    "before": "a7d3985029d076a248691623fc203c71e266f16de5fa7fc40d4dbe5a58cc0eba",
+    "candidate": "fafdbce240b3e0ce29f1da0dca5c864d725f8122aea854ec7a9bd2e31f922415",
+    "draft_retained": true,
+    "entry_point": "JSONL import_program + commit_transaction",
+    "normalized_candidate": "fafdbce240b3e0ce29f1da0dca5c864d725f8122aea854ec7a9bd2e31f922415",
+    "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+    "receipt_sha256": "6676eecef7f93b7f07a1a1fae92f4fac46ffadc8c337181b170d253fe4f72155",
+    "repair": {
+      "accepted": true,
+      "candidate": "fafdbce240b3e0ce29f1da0dca5c864d725f8122aea854ec7a9bd2e31f922415",
+      "receipt_sha256": "cba2ff57e7daac18a7e01e9fdeccb35665b0e2703a236a38b103f187631f2881",
+      "revision": "c3e3bab0c69a1e06419f6f82023d60f8a86bf4f83ee6a1e33dd21b7491fb4386",
+      "same_draft": true
+    },
+    "result": {
+      "code": "PROTECTED_EVIDENCE_UNAVAILABLE",
+      "details": {
+        "candidate_sha256": "09d000ee2326cc3910bd9b4e23c6dd76106ac04877df20f9157972eca85a89c8",
+        "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+        "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+        "trust_sha256": "cc6044f7b8f1de7105c741ceec028b8964ed67b16db9c004c3625e1c3d17100c",
+        "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+        "verifier_sha256": "4ece7d9ec7bcce369f497ff2e8a548b43e8c09ba6670a7196280b5417f1d10cf"
+      },
+      "message": "Open trusted executable: No such file or directory (os error 2)"
+    },
+    "trust_sha256": "cc6044f7b8f1de7105c741ceec028b8964ed67b16db9c004c3625e1c3d17100c"
+  },
+  "protected_python": {
+    "accepted": false,
+    "after": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+    "before": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+    "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+    "enrolled_revision": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+    "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+    "restored": {
+      "accepted": true,
+      "after": "9551f19e0b89a1d0abf97a0cc0bd2e26d64c1f5f39503104d566a4843e7ba594",
+      "before": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+      "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+      "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+      "result": {
+        "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+        "ok": true,
+        "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "receipt": {
+          "candidate": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000",
+          "format": 1,
+          "parent": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+          "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+          "proofs": {
+            "dynamic": {
+              "dependencies": [
+                "accounts.wholesale_account_quote",
+                "pricing.discount_limit_ridge"
+              ],
+              "query_sha256": "7ba7af97ccb7710bbfdec4d7a3c81155eb4f7d68d05d7ad4575fff35baf03f02",
+              "symbol": "accounts.wholesale_account_quote",
+              "violation_query": "unsat"
+            },
+            "policy": {
+              "dependencies": [
+                "pricing.discount_limit_ridge"
+              ],
+              "query_sha256": "fc8d7b96e3a0939a8dea23abc57ce047fe75e6841021b3f5a2bda8d5f414e6ba",
+              "symbol": "pricing.discount_limit_ridge",
+              "violation_query": "unsat"
+            },
+            "preferred": {
+              "dependencies": [
+                "partners.preferred_order_quote",
+                "pricing.discount_limit_ridge"
+              ],
+              "query_sha256": "c08eb9ffb6b52665fce1a2d49d883de77d2252b8f6680ca3eada6d56f110c8e2",
+              "symbol": "partners.preferred_order_quote",
+              "violation_query": "unsat"
+            },
+            "relay": {
+              "dependencies": [
+                "accounts.wholesale_account_quote",
+                "invoices.wholesale_invoice_quote",
+                "pricing.discount_limit_ridge"
+              ],
+              "query_sha256": "71d296c3a62e93351aa27560eb9a020d3e37b843799e88e4f9a68014f0e509ec",
+              "symbol": "invoices.wholesale_invoice_quote",
+              "violation_query": "unsat"
+            },
+            "standard": {
+              "dependencies": [
+                "pricing.discount_limit_ridge",
+                "wholesale.standard_order_quote"
+              ],
+              "query_sha256": "f1764e8fa68793e333918126486c631bcd2f9f6607da53652cd3922934ebd87b",
+              "symbol": "wholesale.standard_order_quote",
+              "violation_query": "unsat"
+            }
+          },
+          "verifier": {
+            "checker_sha256": "8a24a13e15371688baae9054256e4e4815126835ac2ca58f807837b1cf6ee885",
+            "implementation": "cpython",
+            "interpreter_sha256": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+            "method": "python-closed-tier-qf-lia-v1",
+            "python": "3.15.2",
+            "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+            "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf"
+          }
+        },
+        "revision": "9551f19e0b89a1d0abf97a0cc0bd2e26d64c1f5f39503104d566a4843e7ba594"
+      }
+    },
+    "result": {
+      "error": {
+        "code": "EVIDENCE_UNAVAILABLE",
+        "message": "Pinned solver missing or inaccessible"
+      },
+      "ok": false
+    }
+  },
+  "seed": 419,
+  "solver_witness_replays": [],
+  "source_tree_sha256": "7e3fbfeef9751aab6077c7d3b163ac770964ed920f08514b58b9294367a16000"
+}

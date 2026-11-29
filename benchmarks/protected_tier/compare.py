@@ -131,11 +131,26 @@ def measure(seed, kind, root, bases, binary, node, pyright, solver):
 def portable(report):
     # Accepted revision and receipt IDs incorporate local binary identities. The recorded values
     # are retained as observed; other installations must reproduce source IDs and decisions.
+    native, python = report["protected_native"], report["protected_python"]
+    n, p = native["result"], python["result"]
+    native_evidence = n.get("evidence", n.get("details", {}).get("evidence", {}))
+    python_error = p.get("error", {})
+    proofs = p.get("receipt", {}).get("proofs", {})
+    decisions = {
+        "native": [native["normalized_candidate"], native["policy_sha256"], native["accepted"],
+                   n.get("code"), native_evidence.get("reason"), native_evidence.get("role"),
+                   [(r["entity"], r["query_sha256"], r["closure"]) for r in native_evidence.get("roots", [])],
+                   native.get("draft_retained"), native.get("repair", {}).get("accepted"),
+                   native.get("stale", {}).get("code"), native.get("cli_import", {}).get("code")],
+        "python": [python["policy_sha256"], python["accepted"], python_error.get("code"), python_error.get("role"),
+                   {k: (v["query_sha256"], v["dependencies"]) for k, v in proofs.items()},
+                   python.get("repair", {}).get("accepted"), python.get("restored", {}).get("accepted"),
+                   python.get("stale", {}).get("result", {}).get("error", {}).get("code")],
+    }
     return {"case":report["case"], "seed":report["seed"], "git":report["git"],
             "program_sha256":report["program_sha256"], "source_tree_sha256":report["source_tree_sha256"],
             "ordinary_native":report["ordinary_native"], "ordinary_python":report["ordinary_python"],
-            "protection":{k: {"accepted":report[k]["accepted"], "policy_sha256":report[k]["policy_sha256"]}
-                          for k in ("protected_native", "protected_python")}}
+            "protection":decisions}
 
 
 def main():

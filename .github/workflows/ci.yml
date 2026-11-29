@@ -30,7 +30,7 @@ jobs:
         if: matrix.os == 'ubuntu-24.04'
         run: |
           python3 -m pip install --only-binary=:all: --no-deps --target "$RUNNER_TEMP/ainpl-z3" z3-solver==5.4.1.0
-          AINPL_Z3="$RUNNER_TEMP/ainpl-z3/bin/z3" cargo test --locked --test smt -- --include-ignored
+          AINPL_Z3="$RUNNER_TEMP/ainpl-z3/bin/z3" cargo test --locked --test smt --test protected_proof --test protection -- --include-ignored
       - run: python3 -B benchmarks/validation.py --sizes 0 32 --repeats 2
       - run: python3 -B benchmarks/discovery_test.py
       - run: python3 -B benchmarks/discovery.py --validation-feedback --baseline validation-repair --seeds 19 --sizes 4 --fanouts 2
@@ -51,3 +51,10 @@ jobs:
       - name: Replay the cross-module signature migration
         if: matrix.os == 'ubuntu-24.04'
         run: python3 -B benchmarks/tier_review/replay.py --controls --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --z3 "$RUNNER_TEMP/ainpl-z3/bin/z3"
+      - name: Replay protected publication and its comparison boundaries
+        if: matrix.os == 'ubuntu-24.04'
+        env:
+          AINPL_Z3: ${{ runner.temp }}/ainpl-z3/bin/z3
+        run: |
+          python3 -I -B benchmarks/protected_tier/python_gate_test.py
+          python3 -B benchmarks/protected_tier/compare.py --pyright "$RUNNER_TEMP/ainpl-pyright/node_modules/.bin/pyright" --z3 "$AINPL_Z3"

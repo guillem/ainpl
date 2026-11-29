@@ -1,0 +1,627 @@
+{
+  "case": "trap",
+  "git": {
+    "authored": "40f69ef3ceecdf3d39663251caa40200d7ea1428",
+    "base": "aa919e59895b5888ab60413aecf41e806b1e822f",
+    "pyright_only_ref": "40f69ef3ceecdf3d39663251caa40200d7ea1428"
+  },
+  "ordinary_native": {
+    "interpreter": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 10,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 395,
+      "first_mismatches": {
+        "dynamic.preferred": {
+          "actual": {
+            "error": "EXECUTION_FAILED"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 10,
+          "id": "f2f93a24855"
+        },
+        "dynamic.standard": {
+          "actual": {
+            "error": "EXECUTION_FAILED"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 20,
+          "id": "f2f93a24855"
+        },
+        "policy.preferred": {
+          "actual": {
+            "error": "EXECUTION_FAILED"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 90,
+          "id": "f56c2fc8b0e"
+        },
+        "policy.standard": {
+          "actual": {
+            "error": "EXECUTION_FAILED"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 80,
+          "id": "f56c2fc8b0e"
+        },
+        "preferred": {
+          "actual": {
+            "error": "EXECUTION_FAILED"
+          },
+          "args": [
+            104729
+          ],
+          "expected": 10,
+          "id": "f98eb40509e"
+        },
+        "relay.preferred": {
+          "actual": {
+            "error": "EXECUTION_FAILED"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 10,
+          "id": "f7ed3472d84"
+        },
+        "relay.standard": {
+          "actual": {
+            "error": "EXECUTION_FAILED"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 20,
+          "id": "f7ed3472d84"
+        },
+        "standard": {
+          "actual": {
+            "error": "EXECUTION_FAILED"
+          },
+          "args": [
+            104729
+          ],
+          "expected": 20,
+          "id": "ff37a14fcfe"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 30,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "open_revision": "de2469869663c342dab8880a67bf5ed632fa173cd549c3e1986f112d25016f3a",
+    "open_valid": true,
+    "public_examples": 24,
+    "wasm": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 10,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 395,
+      "first_mismatches": {
+        "dynamic.preferred": {
+          "actual": {
+            "error": "RuntimeError"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 10,
+          "id": "f2f93a24855"
+        },
+        "dynamic.standard": {
+          "actual": {
+            "error": "RuntimeError"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 20,
+          "id": "f2f93a24855"
+        },
+        "policy.preferred": {
+          "actual": {
+            "error": "RuntimeError"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 90,
+          "id": "f56c2fc8b0e"
+        },
+        "policy.standard": {
+          "actual": {
+            "error": "RuntimeError"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 80,
+          "id": "f56c2fc8b0e"
+        },
+        "preferred": {
+          "actual": {
+            "error": "RuntimeError"
+          },
+          "args": [
+            104729
+          ],
+          "expected": 10,
+          "id": "f98eb40509e"
+        },
+        "relay.preferred": {
+          "actual": {
+            "error": "RuntimeError"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 10,
+          "id": "f7ed3472d84"
+        },
+        "relay.standard": {
+          "actual": {
+            "error": "RuntimeError"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 20,
+          "id": "f7ed3472d84"
+        },
+        "standard": {
+          "actual": {
+            "error": "RuntimeError"
+          },
+          "args": [
+            104729
+          ],
+          "expected": 20,
+          "id": "ff37a14fcfe"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 30,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "wasm_sha256": "ce3ffb6310a010f16a2ebdd6c8bcd204f4caf93867833e3395b33e28c56dc655"
+  },
+  "ordinary_python": {
+    "cpython": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": 10,
+        "relay.standard": 20,
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 395,
+      "first_mismatches": {
+        "dynamic.preferred": {
+          "actual": {
+            "error": "AssertionError"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 10,
+          "id": "f2f93a24855"
+        },
+        "dynamic.standard": {
+          "actual": {
+            "error": "AssertionError"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 20,
+          "id": "f2f93a24855"
+        },
+        "policy.preferred": {
+          "actual": {
+            "error": "AssertionError"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 90,
+          "id": "f56c2fc8b0e"
+        },
+        "policy.standard": {
+          "actual": {
+            "error": "AssertionError"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 80,
+          "id": "f56c2fc8b0e"
+        },
+        "preferred": {
+          "actual": {
+            "error": "AssertionError"
+          },
+          "args": [
+            104729
+          ],
+          "expected": 10,
+          "id": "f98eb40509e"
+        },
+        "relay.preferred": {
+          "actual": {
+            "error": "AssertionError"
+          },
+          "args": [
+            104729,
+            true
+          ],
+          "expected": 10,
+          "id": "f7ed3472d84"
+        },
+        "relay.standard": {
+          "actual": {
+            "error": "AssertionError"
+          },
+          "args": [
+            104729,
+            false
+          ],
+          "expected": 20,
+          "id": "f7ed3472d84"
+        },
+        "standard": {
+          "actual": {
+            "error": "AssertionError"
+          },
+          "args": [
+            104729
+          ],
+          "expected": 20,
+          "id": "ff37a14fcfe"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 30,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 30,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 30,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "public": {
+      "passed": true,
+      "unittest_cases": 10
+    },
+    "pyright_exit": 0,
+    "type_diagnostics": []
+  },
+  "program_sha256": "df90a72b1840c35a983964a7bb4fc1570acc9383c45fe0843f3b8c24657fb4d5",
+  "protected_native": {
+    "accepted": false,
+    "after": "a7d3985029d076a248691623fc203c71e266f16de5fa7fc40d4dbe5a58cc0eba",
+    "before": "a7d3985029d076a248691623fc203c71e266f16de5fa7fc40d4dbe5a58cc0eba",
+    "candidate": "df90a72b1840c35a983964a7bb4fc1570acc9383c45fe0843f3b8c24657fb4d5",
+    "draft_retained": true,
+    "entry_point": "JSONL import_program + commit_transaction",
+    "normalized_candidate": "df90a72b1840c35a983964a7bb4fc1570acc9383c45fe0843f3b8c24657fb4d5",
+    "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+    "receipt_sha256": "6676eecef7f93b7f07a1a1fae92f4fac46ffadc8c337181b170d253fe4f72155",
+    "result": {
+      "code": "PROTECTED_RULE_FAILED",
+      "details": {
+        "candidate_sha256": "274d25f39472cee55cd3774069149d3eb76c834b5542d0de51fc43e533ca37db",
+        "evidence": {
+          "closure": [
+            "f56c2fc8b0e"
+          ],
+          "counterexample": {
+            "args": [
+              104729,
+              true
+            ],
+            "expected": 90,
+            "interpreter": {
+              "trap": {
+                "code": "E_ENSURES",
+                "entity": "f56c2fc8b0e",
+                "location": "contract.ensures[3]",
+                "message": "contract clause evaluated to false",
+                "severity": "error"
+              }
+            }
+          },
+          "entity": "f56c2fc8b0e",
+          "instruction_bound": 47,
+          "query_sha256": "2dbceb985d4b9859902e5216f7a5e93f190e252bf3a8aa477571caf24f981ed6",
+          "reason": "counterexample",
+          "role": "policy",
+          "solver_version": "Z3 version 5.4.1 - 64 bit - build hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf",
+          "status": "disproven",
+          "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+          "violation_query": "sat"
+        },
+        "policy_sha256": "6bc27bce8de49d765ec189deed6d15740d605d88bffbdb3384bf87c3b1bd7e1b",
+        "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+        "trust_sha256": "cc6044f7b8f1de7105c741ceec028b8964ed67b16db9c004c3625e1c3d17100c",
+        "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+        "verifier_sha256": "4ece7d9ec7bcce369f497ff2e8a548b43e8c09ba6670a7196280b5417f1d10cf"
+      },
+      "message": "The candidate has no complete proof of its protected tier rule"
+    },
+    "trust_sha256": "cc6044f7b8f1de7105c741ceec028b8964ed67b16db9c004c3625e1c3d17100c"
+  },
+  "protected_python": {
+    "accepted": false,
+    "after": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+    "before": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+    "candidate": "33bb01d16c9ce3e4e0b71ced141d60a8a06b7505871375e4b5f3deb0aa0206bd",
+    "enrolled_revision": "ca9f1c44cccfa41490990dc7a5fc0ecd7ee2f30d01c4cab5de4c26940d4f5d08",
+    "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+    "result": {
+      "error": {
+        "candidate": "33bb01d16c9ce3e4e0b71ced141d60a8a06b7505871375e4b5f3deb0aa0206bd",
+        "code": "COUNTEREXAMPLE",
+        "message": "Result or successful completion violates the protected rule",
+        "policy_sha256": "dc2204383376a9d7352c764b8cac04bc9c8c8816bab5f148e617e8eea49536e4",
+        "query_sha256": "50802f85544f0bc8cd5623ab5e37e239e520ab4ed7c025a30e50455468dbf6ae",
+        "role": "policy",
+        "symbol": "pricing.discount_limit_ridge",
+        "witness": {
+          "preferred": true,
+          "requested": 104729
+        }
+      },
+      "ok": false
+    }
+  },
+  "seed": 419,
+  "solver_witness_replays": [
+    {
+      "args": [
+        104729,
+        true
+      ],
+      "cpython": {
+        "error": "AssertionError"
+      },
+      "expected": 90,
+      "interpreter": {
+        "error": "EXECUTION_FAILED"
+      },
+      "role": "policy",
+      "source": "native",
+      "wasm": {
+        "error": "RuntimeError"
+      }
+    },
+    {
+      "args": [
+        104729,
+        true
+      ],
+      "cpython": {
+        "error": "AssertionError"
+      },
+      "expected": 90,
+      "interpreter": {
+        "error": "EXECUTION_FAILED"
+      },
+      "role": "policy",
+      "source": "python",
+      "wasm": {
+        "error": "RuntimeError"
+      }
+    }
+  ],
+  "source_tree_sha256": "33bb01d16c9ce3e4e0b71ced141d60a8a06b7505871375e4b5f3deb0aa0206bd"
+}

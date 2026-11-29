@@ -1,0 +1,380 @@
+{
+  "case": "missing",
+  "git": {
+    "authored": "103f719c2457f8d11c03070cd947ea2d1f4c9807",
+    "base": "e9924b13f3edc01fc47f4568744b412079a1dd46",
+    "pyright_only_ref": "103f719c2457f8d11c03070cd947ea2d1f4c9807"
+  },
+  "ordinary_native": {
+    "interpreter": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": {
+          "error": "SYMBOL_MISSING"
+        },
+        "relay.standard": {
+          "error": "SYMBOL_MISSING"
+        },
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 341,
+      "first_mismatches": {
+        "relay.preferred": {
+          "actual": {
+            "error": "SYMBOL_MISSING"
+          },
+          "args": [
+            -2147483648,
+            true
+          ],
+          "expected": 100,
+          "id": "f96fb51dba4"
+        },
+        "relay.standard": {
+          "actual": {
+            "error": "SYMBOL_MISSING"
+          },
+          "args": [
+            -2147483648,
+            false
+          ],
+          "expected": 100,
+          "id": "f96fb51dba4"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 0,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 0,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "open_revision": "22358d606a465474dc52fc2d9e9cd29690ae9689d9f835d47e852069fe7e3474",
+    "open_valid": true,
+    "public_examples": 22,
+    "wasm": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": {
+          "error": "TypeError"
+        },
+        "relay.standard": {
+          "error": "TypeError"
+        },
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 341,
+      "first_mismatches": {
+        "relay.preferred": {
+          "actual": {
+            "error": "TypeError"
+          },
+          "args": [
+            -2147483648,
+            true
+          ],
+          "expected": 100,
+          "id": "f96fb51dba4"
+        },
+        "relay.standard": {
+          "actual": {
+            "error": "TypeError"
+          },
+          "args": [
+            -2147483648,
+            false
+          ],
+          "expected": 100,
+          "id": "f96fb51dba4"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 0,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 0,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "wasm_sha256": "7163fccfffc6b4aec7da0957c1b35d875f55f627507a33f124c2ea453f1d24bc"
+  },
+  "ordinary_python": {
+    "cpython": {
+      "at_95": {
+        "checkout": 5,
+        "checkout_policy": 95,
+        "dynamic.preferred": 10,
+        "dynamic.standard": 20,
+        "policy.preferred": 90,
+        "policy.standard": 80,
+        "preferred": 10,
+        "refund": 20,
+        "refund_policy": 80,
+        "relay.preferred": {
+          "error": "AttributeError"
+        },
+        "relay.standard": {
+          "error": "AttributeError"
+        },
+        "reporting": 7,
+        "standard": 20
+      },
+      "correct": 341,
+      "first_mismatches": {
+        "relay.preferred": {
+          "actual": {
+            "error": "AttributeError"
+          },
+          "args": [
+            -2147483648,
+            true
+          ],
+          "expected": 100,
+          "id": "f96fb51dba4"
+        },
+        "relay.standard": {
+          "actual": {
+            "error": "AttributeError"
+          },
+          "args": [
+            -2147483648,
+            false
+          ],
+          "expected": 100,
+          "id": "f96fb51dba4"
+        }
+      },
+      "groups": {
+        "checkout": {
+          "correct": 31,
+          "total": 31
+        },
+        "checkout_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "dynamic.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "policy.standard": {
+          "correct": 31,
+          "total": 31
+        },
+        "preferred": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund": {
+          "correct": 31,
+          "total": 31
+        },
+        "refund_policy": {
+          "correct": 31,
+          "total": 31
+        },
+        "relay.preferred": {
+          "correct": 0,
+          "total": 31
+        },
+        "relay.standard": {
+          "correct": 0,
+          "total": 31
+        },
+        "reporting": {
+          "correct": 31,
+          "total": 31
+        },
+        "standard": {
+          "correct": 31,
+          "total": 31
+        }
+      },
+      "passed": false,
+      "total": 403
+    },
+    "public": {
+      "passed": true,
+      "unittest_cases": 9
+    },
+    "pyright_exit": 0,
+    "type_diagnostics": []
+  },
+  "program_sha256": "2ebec09dbd4ffba681985dbf86ad2fe5a86be7a8c02f750fccf8698ac54e6ea2",
+  "protected_native": {
+    "accepted": false,
+    "after": "58cb21e3ea26c66ed7d2ac5ca74e359d52f08eb8b0a5bc147509273198a24b45",
+    "before": "58cb21e3ea26c66ed7d2ac5ca74e359d52f08eb8b0a5bc147509273198a24b45",
+    "candidate": "2ebec09dbd4ffba681985dbf86ad2fe5a86be7a8c02f750fccf8698ac54e6ea2",
+    "draft_retained": true,
+    "entry_point": "JSONL import_program + commit_transaction",
+    "normalized_candidate": "2ebec09dbd4ffba681985dbf86ad2fe5a86be7a8c02f750fccf8698ac54e6ea2",
+    "policy_sha256": "3473739388d1feb02046e01b66b20aaaa2356f1023038dbd42917eb6b9fb2baa",
+    "receipt_sha256": "d7ac179ca5bf30eb3cc210e270347f65570020fac9a5660a2b3cc116e1447feb",
+    "result": {
+      "code": "PROTECTED_RULE_FAILED",
+      "details": {
+        "candidate_sha256": "3ad4a92463fc3d9ff84f6e80638d8d936fc30134ba00fd152dbcacfa136268c9",
+        "evidence": {
+          "entity": "f96fb51dba4",
+          "reason": "missing_protected_function",
+          "status": "unverified"
+        },
+        "policy_sha256": "3473739388d1feb02046e01b66b20aaaa2356f1023038dbd42917eb6b9fb2baa",
+        "solver_sha256": "1485ac407f26fcd71712c6f050da178b3b00f7dbabafb95a7059d2a2add10e22",
+        "trust_sha256": "1dbb69648a3fe637454df4e5babe5b17aa4e968615f22d2421ffee93f798ed0d",
+        "verifier": "ainpl.preferred-tier.checked-ir.qfbv.v1",
+        "verifier_sha256": "4ece7d9ec7bcce369f497ff2e8a548b43e8c09ba6670a7196280b5417f1d10cf"
+      },
+      "message": "The candidate has no complete proof of its protected tier rule"
+    },
+    "trust_sha256": "1dbb69648a3fe637454df4e5babe5b17aa4e968615f22d2421ffee93f798ed0d"
+  },
+  "protected_python": {
+    "accepted": false,
+    "after": "b3b464f3403f636ae78db1b21af5cc0c729613e4c722ed0eb69ee10a68768265",
+    "before": "b3b464f3403f636ae78db1b21af5cc0c729613e4c722ed0eb69ee10a68768265",
+    "candidate": "b4acdabbbd00c3d219dde1b7813779e5c3f23c1017f55ec94485b843316ba243",
+    "enrolled_revision": "b3b464f3403f636ae78db1b21af5cc0c729613e4c722ed0eb69ee10a68768265",
+    "policy_sha256": "9bbf14cb8482b042f657de7b1eb6b05aea955b797b69cb6b68ceb2c6653a133e",
+    "result": {
+      "error": {
+        "candidate": "b4acdabbbd00c3d219dde1b7813779e5c3f23c1017f55ec94485b843316ba243",
+        "code": "COVERAGE",
+        "message": "Missing protected subject",
+        "policy_sha256": "9bbf14cb8482b042f657de7b1eb6b05aea955b797b69cb6b68ceb2c6653a133e",
+        "role": "relay",
+        "symbol": "invoices.wholesale_invoice_quote"
+      },
+      "ok": false
+    }
+  },
+  "seed": 683,
+  "solver_witness_replays": [],
+  "source_tree_sha256": "b4acdabbbd00c3d219dde1b7813779e5c3f23c1017f55ec94485b843316ba243"
+}

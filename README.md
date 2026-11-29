@@ -70,6 +70,7 @@ The local-model trials show where the scripted results stop generalizing. On the
 | [Local-agent pilot](docs/pilot.md) | Controlled offline trials, actual model usage, per-turn transcripts and failure analysis |
 | [Wholesale cap change review](docs/cap-change-review.md) | Four live edits, a frozen behavioral oracle and independently replayable submissions |
 | [Preferred-tier signature migration](docs/tier-signature-review.md) | Four live multi-module edits, partial-migration diagnostics and behavioral replay |
+| [Protected publication](docs/protected-tier-review.md) | Cross-call proof at AINPL commit, a Python protected publisher and a Pyright-only comparison |
 | [Cross-module discovery](docs/discovery.md) | Seeded discount policies, independent fan-out and unrelated code, held-out grading and controls |
 | [Ranked symbol retrieval](docs/retrieval.md) | Compare natural-language queries and literal symbol lookup against known targets and controls |
 | [Validation feedback](docs/validation-feedback.md) | Reproduce an invalid edit, inspect its diagnostic and repair it in each of the four discovery interfaces |
