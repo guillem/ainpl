@@ -19,6 +19,9 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo build --locked
       - run: cargo test --locked
+      - run: python3 -B examples/workflow.py
+      - run: python3 -B benchmarks/reproducibility.py
+      - run: python3 -B benchmarks/sum_migration.py --sizes 0
       - run: python3 -B benchmarks/run.py --tasks repair refactor rename --sizes 0
       - run: python3 -B benchmarks/run.py --native-signatures scoped --arms ainpl-semantic --tasks interface --sizes 0 32
       - run: python3 -B benchmarks/batch.py --fanouts 1 8
