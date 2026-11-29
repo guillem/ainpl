@@ -1,12 +1,16 @@
 //! Elaboration into a checked, typed stack program shared by both execution backends.
 mod execute;
+pub(crate) mod incremental;
 pub mod smt;
 mod syntax;
 mod verify;
 mod wasm;
 
 use crate::model::{Diagnostic, Function, Program, Ty, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 use syntax::{Expr, Kind, Op, Unary};
 
 pub fn canonical_expression(source: &str) -> Result<String, String> {
@@ -21,7 +25,7 @@ pub fn canonical_expression(source: &str) -> Result<String, String> {
 }
 
 pub struct Checked {
-    functions: Vec<Compiled>,
+    functions: Vec<Arc<Compiled>>,
     ids: BTreeMap<String, usize>,
 }
 
@@ -52,27 +56,7 @@ enum Inst {
 }
 
 pub fn check(program: &Program) -> Result<Checked, Vec<Diagnostic>> {
-    let ids: BTreeMap<_, _> = program
-        .functions
-        .keys()
-        .cloned()
-        .enumerate()
-        .map(|(i, id)| (id, i))
-        .collect();
-    let mut functions = Vec::new();
-    let mut diagnostics = vec![];
-    for function in program.functions.values() {
-        match Lower::function(program, &ids, function) {
-            Ok(compiled) => functions.push(compiled),
-            Err(diagnostic) => diagnostics.push(*diagnostic),
-        }
-    }
-    if !diagnostics.is_empty() {
-        return Err(diagnostics);
-    }
-    let checked = Checked { functions, ids };
-    checked.check_acyclic()?;
-    Ok(checked)
+    incremental::check(program, None).map(|(checked, _)| checked)
 }
 
 impl Checked {

@@ -1,5 +1,5 @@
 use ainpl::{
-    protocol::{Op, Request, execute},
+    protocol::{Op, Request, Session, execute},
     store::{Error, Result, Store},
 };
 use serde_json::{Value, json};
@@ -39,6 +39,7 @@ fn envelope(result: Result<Value>) -> Value {
 
 fn serve(store: &Store) -> Result<()> {
     let mut out = io::stdout().lock();
+    let mut session = Session::default();
     for line in io::stdin().lock().lines() {
         let line = line?;
         let result = serde_json::from_str::<Request>(&line)
@@ -50,7 +51,7 @@ fn serve(store: &Store) -> Result<()> {
                 };
                 Error::new(code, e.to_string())
             })
-            .and_then(|r| execute(store, r));
+            .and_then(|r| session.execute(store, r));
         writeln!(out, "{}", envelope(result))?;
         out.flush()?;
     }

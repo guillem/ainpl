@@ -38,7 +38,7 @@ Both executions in this second example return 5 because it uses the original fix
 - A common checked instruction representation, reference interpreter, direct Wasm backend and differential execution tests.
 - Preconditions and postconditions enforced at every call. A small verifier can establish a call-free contract over up to eight Boolean arguments by exhausting its finite domain. General functions report sampled evidence or a counterexample. See the [language and evidence specification](docs/language.md).
 
-The current compiler validates a whole draft at publication. User-defined algebraic types, general recursion, external effects and incremental validation are future experiments.
+Publication validates the whole candidate. A long-lived agent session reuses unchanged instructions and evidence, and rechecks affected callers. User-defined algebraic types, general recursion and external effects remain future experiments. [Incremental validation](docs/incremental.md)
 
 ## Reproduce the checks
 

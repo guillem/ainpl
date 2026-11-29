@@ -40,7 +40,7 @@ The fields below are in addition to `op` and any snapshot selector. A question m
 | `export_program`, `import_program` | For import, `tx` and `program` | Get or replace the full logical snapshot. A full import can stage signature edits and removals together with caller repairs. |
 | `project` | `id?` | Readable function projection or all functions in stable ID order. |
 | `diff_revisions` | `from`, optionally `to` **or** `tx` | Compare the starting revision with a revision, a draft, or HEAD. `changes` contains entity kind, ID, change kind and changed field names. Inspect either revision to retrieve values. |
-| `validate` | | Static status, structured diagnostics, stored test outcomes and verification reports for declared contracts. |
+| `validate` | `profile?` | Optional work counters measure elaboration and evidence reuse within one JSONL session. Returns static status, structured diagnostics, stored test outcomes and verification reports for declared contracts. |
 | `verify` | `id` | Contract evidence with method, scope and witness when found. |
 | `run` | `id`, `args` | A JSON integer or Boolean. Runtime failure details include the failing function and clause. |
 | `compile` | | Wasm bytes as a JSON integer array. The CLI build command writes the binary directly. |
