@@ -2,6 +2,10 @@
 
 A wholesale request of 95% should leave a standard customer paying 20% of list price and a preferred customer paying 10%. To make the decision explicit at every call site, the shared policy changed from `(requested: int) -> int` to `(requested: int, preferred: bool) -> int`. Both parameters are required. Negative requests still receive no discount. Checkout and refund retain their own policies.
 
+**Independent reviewer verdict — ACCEPT.** A fresh reviewer used only this record and a clean checkout at `f9683b588bac7c0de42bd5e6e45fb7719ee8f311`. They reconstructed all four candidates, ran the controls and exact-policy proofs twice with separate builds, and confirmed both Python caller graphs through the live Pyright language server. Each native module rebuilt to its recorded 944 bytes and SHA-256 digest and passed another 128 cross-route probes devised by the reviewer. They also reproduced all four submissions, twelve controls and two proofs from the earlier cap-change experiment. The handoff required no additional facts. [Reviewed snapshot](https://github.com/guillem/ainpl/tree/f9683b588bac7c0de42bd5e6e45fb7719ee8f311)
+
+The reviewer ran the full replay below with the supplied binaries, then repeated it against a fresh offline Cargo build with `--binary target/reviewer-build/debug/ainpl`. Caller behavior has finite test coverage. The exact-policy proofs cover the policy body across its full input domain. Model usage and whole-session timing are archived provider measurements.
+
 ## Reproduce from a clean checkout
 
 The Rust toolchain source and original cap-change record are at `e32f4f947f8154bb5ad5e2f1169bdeb167401e92`. The protocol was committed at `ecde5f9`. Both fixture seeds, the independent oracle, the gateway and all sixteen control outcomes were committed at `2dee7e25841dfa306c6f153a5349eb4dbf5fa91a` before the first implementer session. The archive contains the exact changes from each base, including test changes. Regrading needs no model. [Protocol](../benchmarks/tier_review/design.md) · [Participant brief](../benchmarks/tier_review/participant.md) · [Original cap review](cap-change-review.md)
