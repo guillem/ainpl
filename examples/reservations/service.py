@@ -34,7 +34,7 @@ def identifier(text: str) -> int:
 def arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, required=True)
-    parser.add_argument("--arm", choices=("python", "ainpl", "ainpl-spawn"), required=True)
+    parser.add_argument("--arm", choices=("python", "ainpl", "ainpl-spawn", "ainpl-embedded"), required=True)
     parser.add_argument("--wasm", type=Path, default=DEFAULT_WASM)
     parser.add_argument("--trace", action="store_true", help="emit connection and transaction events to stderr")
     parser.add_argument("--metrics", action="store_true", help="include timing fields in JSONL replies")

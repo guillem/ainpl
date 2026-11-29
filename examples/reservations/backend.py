@@ -21,16 +21,17 @@ class PolicyError(Exception):
 
 
 class PolicyRuntime:
-    """A host owns one of these for its lifetime; each host has independent pipes."""
+    """A host owns one runtime for its lifetime and evaluates one request at a time."""
 
     def __init__(self, arm: str, wasm: Path | None, metrics: bool = False):
-        if arm not in ("ainpl", "ainpl-spawn", "python"):
+        if arm not in ("ainpl", "ainpl-spawn", "ainpl-embedded", "python"):
             raise PolicyError(f"unknown policy arm: {arm}")
         self.arm = arm
         self.wasm = wasm or DEFAULT_WASM
         self.metrics = metrics
         self.last_compute_ns: int | None = None
         self._process: subprocess.Popen[bytes] | None = None
+        self._embedded = None
         self._buffer = bytearray()
         self._starts = self._modules = self._instances = self._decisions = 0
         self._instance_decisions = 0
@@ -38,12 +39,16 @@ class PolicyRuntime:
     def stats(self) -> dict[str, int | None]:
         p = self._process
         live = self.arm == "ainpl" and p is not None and p.poll() is None
-        return {
+        stats = {
             "starts": self._starts, "modules": self._modules, "instances": self._instances,
             "decisions": self._decisions, "worker_pid": p.pid if live and p else None,
             "instance_decisions": self._instance_decisions if live else None,
             "last_compute_ns": self.last_compute_ns,
         }
+        if self.arm == "ainpl-embedded":
+            stats["engine_pid"] = os.getpid() if self._embedded is not None else None
+            stats["instance_decisions"] = self._instance_decisions if self._embedded is not None else None
+        return stats
 
     def _stop(self, *, graceful: bool) -> None:
         p, self._process = self._process, None
@@ -67,7 +72,26 @@ class PolicyRuntime:
                 p.stdout.close()
 
     def close(self) -> None:
+        if self._embedded is not None:
+            self._embedded.close()
+            self._embedded = None
         self._stop(graceful=True)
+
+    def _embedded_wasm(self, name: str, actor: int, owner: int, flag: bool) -> int:
+        try:
+            if self._embedded is None:
+                # Keep native library loading and compilation on the first policy call.
+                from embedded import EmbeddedPolicy
+
+                self._embedded = EmbeddedPolicy(self.wasm)
+                self._modules += 1
+                self._instances += 1
+            result, self.last_compute_ns = self._embedded.decide(name, actor, owner, flag, self.metrics)
+            self._instance_decisions += 1
+            return result
+        except Exception as exc:
+            self.close()
+            raise PolicyError(f"embedded Wasm {name} failed: {exc}") from exc
 
     def _frame(self, p: subprocess.Popen[bytes], deadline: float) -> dict:
         assert p.stdout is not None
@@ -165,6 +189,8 @@ class PolicyRuntime:
                 raise PolicyError(f"{function} failed") from exc
             if type(result) is not int:
                 raise PolicyError(f"{function} returned a non-integer")
+        elif self.arm == "ainpl-embedded":
+            result = self._embedded_wasm(function, actor, owner, flag)
         else:
             result = self._wasm(function, actor, owner, flag)
         self._decisions += 1
