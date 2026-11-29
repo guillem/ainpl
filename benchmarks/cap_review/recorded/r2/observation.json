@@ -1,0 +1,48 @@
+{
+  "actions": [
+    "help",
+    "search_symbols",
+    "read",
+    "list",
+    "callers",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "edit",
+    "tests",
+    "edit",
+    "tests",
+    "diagnostics",
+    "finish"
+  ],
+  "domain_calls_including_finish": 16,
+  "gateway_elapsed_ms": 34417.91,
+  "original_trace_sha256": "3e13006d0839949cf3c6ec3e10a1f606a1e3931c5251cd130f222901d13a0097",
+  "session": {
+    "completed_at_utc": "2026-11-29T09:16:17+00:00",
+    "duration_ms": 44245,
+    "measurement_source": {
+      "settings": "native turn_context with thread metadata fallback",
+      "timing": "native thread_turns (duration_ms summed across turns)",
+      "usage": [
+        "native final turn_token_usage per turn"
+      ]
+    },
+    "model": "gpt-6.2-astra",
+    "reasoning_effort": "ultra",
+    "started_at_utc": "2026-11-29T09:15:33+00:00",
+    "status": "complete",
+    "turn_count": 1,
+    "usage": {
+      "cached_input_tokens": 254336,
+      "input_tokens": 278874,
+      "output_tokens": 1056,
+      "reasoning_output_tokens": 75,
+      "total_tokens": 279930
+    }
+  },
+  "tool_errors": 0,
+  "trace_sha256": "59b1229b8f9732765d2113d1e8caa2451d78676a285e1ebb90b2eb62dc38dbdd"
+}

@@ -1,0 +1,115 @@
+{
+  "arm": "ainpl",
+  "backends_agree": true,
+  "caller_report": {
+    "expected": [
+      "f102db4d558",
+      "fa83b628efa",
+      "fb87d310d3b"
+    ],
+    "passed": true,
+    "reported": [
+      "f102db4d558",
+      "fa83b628efa",
+      "fb87d310d3b"
+    ]
+  },
+  "exact_revision": true,
+  "executable": true,
+  "identity": "ae3edb9725ed5be58e52a589c2f4347206fdf788da226ff2d65dbff9f2a1426b",
+  "identity_matches": true,
+  "interpreter": {
+    "first_mismatches": {},
+    "groups": {
+      "checkout_payable": {
+        "correct": 24,
+        "total": 24
+      },
+      "checkout_policy": {
+        "correct": 24,
+        "total": 24
+      },
+      "refund_payable": {
+        "correct": 24,
+        "total": 24
+      },
+      "refund_policy": {
+        "correct": 24,
+        "total": 24
+      },
+      "reporting": {
+        "correct": 144,
+        "total": 144
+      },
+      "wholesale_payable": {
+        "correct": 72,
+        "total": 72
+      },
+      "wholesale_policy": {
+        "correct": 24,
+        "total": 24
+      }
+    },
+    "passed": true,
+    "wholesale_payable_at_95": {
+      "f102db4d558": 20,
+      "fa83b628efa": 20,
+      "fb87d310d3b": 20
+    }
+  },
+  "public": {
+    "diagnostics": [],
+    "passed": true,
+    "stored_examples": 19
+  },
+  "revision": "5337b25a8489b509811044bf3505e0e8f8d17498e7f3dbe52fccaf1ceeebe491",
+  "schema": 1,
+  "scope": {
+    "added_examples": 3,
+    "allowed_changes_only": true,
+    "original_examples": true,
+    "out_of_scope": [],
+    "target_changed": true
+  },
+  "seed": 211,
+  "success": true,
+  "wasm": {
+    "first_mismatches": {},
+    "groups": {
+      "checkout_payable": {
+        "correct": 24,
+        "total": 24
+      },
+      "checkout_policy": {
+        "correct": 24,
+        "total": 24
+      },
+      "refund_payable": {
+        "correct": 24,
+        "total": 24
+      },
+      "refund_policy": {
+        "correct": 24,
+        "total": 24
+      },
+      "reporting": {
+        "correct": 144,
+        "total": 144
+      },
+      "wholesale_payable": {
+        "correct": 72,
+        "total": 72
+      },
+      "wholesale_policy": {
+        "correct": 24,
+        "total": 24
+      }
+    },
+    "passed": true,
+    "wholesale_payable_at_95": {
+      "f102db4d558": 20,
+      "fa83b628efa": 20,
+      "fb87d310d3b": 20
+    }
+  }
+}

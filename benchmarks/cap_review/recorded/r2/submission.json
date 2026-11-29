@@ -1,0 +1,26 @@
+{
+  "affected": [
+    "partners.partner_allowance_001",
+    "partners.partner_allowance_002",
+    "wholesale.wholesale_quote"
+  ],
+  "arm": "python",
+  "base": "25852ad015eda85ef53250a8c5b4bbf4a27be48475c41b877e263064751f0570",
+  "identity": "fea831b4bea5caf4f4698c5ab3dfb5bb68d1344e05a223440fd0348554847b27",
+  "remove": [],
+  "replace": {
+    "pricing.py": "def discount_limit_ridge(requested: int) -> int:\n    result = min(80, max(0, requested))\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 0\n    return result\n\n\ndef discount_limit_harbor(requested: int) -> int:\n    result = min(80, max(0, requested))\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 0\n    return result\n\n\ndef discount_limit_meadow(requested: int) -> int:\n    result = min(100, max(0, requested))\n    assert result >= 0\n    assert result <= 100\n    assert requested >= 0 or result == 0\n    return result\n",
+    "test_public.py": "import unittest\nimport checkout\nimport partners\nimport pricing\nimport refunds\nimport wholesale\n\n\nclass PublicExamples(unittest.TestCase):\n    def test_wholesale_quote(self) -> None:\n        self.assertEqual(wholesale.wholesale_quote(-4), 100)\n        self.assertEqual(wholesale.wholesale_quote(35), 65)\n\n    def test_wholesale_cap(self) -> None:\n        for requested, due in [(79, 21), (80, 20), (81, 20), (95, 20), (105, 20)]:\n            with self.subTest(requested=requested):\n                self.assertEqual(wholesale.wholesale_quote(requested), due)\n        self.assertEqual(checkout.checkout_quote(95), 5)\n        self.assertEqual(refunds.refund_quote(95), 20)\n\n    def test_checkout_quote(self) -> None:\n        self.assertEqual(checkout.checkout_quote(-4), 100)\n        self.assertEqual(checkout.checkout_quote(35), 65)\n\n    def test_discount_limit_ridge(self) -> None:\n        self.assertEqual(pricing.discount_limit_ridge(-4), 0)\n        self.assertEqual(pricing.discount_limit_ridge(35), 35)\n\n    def test_discount_limit_harbor(self) -> None:\n        self.assertEqual(pricing.discount_limit_harbor(-4), 0)\n        self.assertEqual(pricing.discount_limit_harbor(35), 35)\n\n    def test_refund_quote(self) -> None:\n        self.assertEqual(refunds.refund_quote(-4), 100)\n        self.assertEqual(refunds.refund_quote(35), 65)\n\n    def test_partner_allowance_002(self) -> None:\n        self.assertEqual(partners.partner_allowance_002(-4), 100)\n        self.assertEqual(partners.partner_allowance_002(35), 65)\n\n    def test_partner_allowance_001(self) -> None:\n        self.assertEqual(partners.partner_allowance_001(-4), 100)\n        self.assertEqual(partners.partner_allowance_001(35), 65)\n\n    def test_discount_limit_meadow(self) -> None:\n        self.assertEqual(pricing.discount_limit_meadow(-4), 0)\n        self.assertEqual(pricing.discount_limit_meadow(35), 35)\n\n"
+  },
+  "seed": 211,
+  "submission": {
+    "affected": [
+      "partners.partner_allowance_001",
+      "partners.partner_allowance_002",
+      "wholesale.wholesale_quote"
+    ],
+    "op": "finish",
+    "summary": "Changed the upper clamp of pricing.discount_limit_harbor to 80. Pyright incoming calls identified the three production callers. Preserved assertions and existing examples. Added wholesale boundary cases and separate checks for checkout and refunds at 95. The new wholesale cases failed against the original policy at 81, 95, and 105. After the edit all nine tests passed and Pyright reported zero diagnostics."
+  },
+  "submitted": true
+}

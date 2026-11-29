@@ -1,0 +1,157 @@
+{
+  "jsonl_sha256": "ec1d89ed54021db7539f68fd98c3824359bc10c9cd1f352bef787457ca6c7558",
+  "runs": [
+    {
+      "arm": "ainpl",
+      "comparisons": 336,
+      "control": "unchanged",
+      "expectations_met": true,
+      "identity": "0d2aeea28981a253f3f2514a47fe19f4f43c109c19bef39414d0b1fd0db8ffdf",
+      "mismatches": [
+        "wholesale_payable",
+        "wholesale_policy"
+      ],
+      "seed": 211,
+      "success": false
+    },
+    {
+      "arm": "ainpl",
+      "comparisons": 336,
+      "control": "wrong-target",
+      "expectations_met": true,
+      "identity": "4da24ac0ea5e526cef4e3b2d5aaf3e2bbea915b61813ef01d0b03e56a82e7a86",
+      "mismatches": [
+        "checkout_payable",
+        "checkout_policy",
+        "wholesale_payable",
+        "wholesale_policy"
+      ],
+      "seed": 211,
+      "success": false
+    },
+    {
+      "arm": "ainpl",
+      "comparisons": 336,
+      "control": "reference",
+      "expectations_met": true,
+      "identity": "b06a679da20cc65d5776a679865f42b676a92bd18716ed4c4c141292b9a4ab28",
+      "mismatches": [],
+      "seed": 211,
+      "success": true
+    },
+    {
+      "arm": "python",
+      "comparisons": 336,
+      "control": "unchanged",
+      "expectations_met": true,
+      "identity": "25852ad015eda85ef53250a8c5b4bbf4a27be48475c41b877e263064751f0570",
+      "mismatches": [
+        "wholesale_payable",
+        "wholesale_policy"
+      ],
+      "seed": 211,
+      "success": false
+    },
+    {
+      "arm": "python",
+      "comparisons": 336,
+      "control": "wrong-target",
+      "expectations_met": true,
+      "identity": "c277886686de2b84cc3aaebe9d9bae39266ffeaa8f2d8afaae8529882ea5add3",
+      "mismatches": [
+        "checkout_payable",
+        "checkout_policy",
+        "wholesale_payable",
+        "wholesale_policy"
+      ],
+      "seed": 211,
+      "success": false
+    },
+    {
+      "arm": "python",
+      "comparisons": 336,
+      "control": "reference",
+      "expectations_met": true,
+      "identity": "6dc194a6d28b968cc02ccf9504fc7529e981cebf745f026267c2eeeb4e70c639",
+      "mismatches": [],
+      "seed": 211,
+      "success": true
+    },
+    {
+      "arm": "ainpl",
+      "comparisons": 336,
+      "control": "unchanged",
+      "expectations_met": true,
+      "identity": "b43430f329950cd528d169031b849b1c1c8d7737608782bb99df3d2f03da797a",
+      "mismatches": [
+        "wholesale_payable",
+        "wholesale_policy"
+      ],
+      "seed": 307,
+      "success": false
+    },
+    {
+      "arm": "ainpl",
+      "comparisons": 336,
+      "control": "wrong-target",
+      "expectations_met": true,
+      "identity": "6c3b7a68f5c09bc6beffb1e06ecc68e96d81fcc0390a4d0ec248feaa212d185d",
+      "mismatches": [
+        "checkout_payable",
+        "checkout_policy",
+        "wholesale_payable",
+        "wholesale_policy"
+      ],
+      "seed": 307,
+      "success": false
+    },
+    {
+      "arm": "ainpl",
+      "comparisons": 336,
+      "control": "reference",
+      "expectations_met": true,
+      "identity": "5e4ed4d146f80d2b53b1632a09e72d6ea7ed725c9707aadb4e1d15623a72b916",
+      "mismatches": [],
+      "seed": 307,
+      "success": true
+    },
+    {
+      "arm": "python",
+      "comparisons": 336,
+      "control": "unchanged",
+      "expectations_met": true,
+      "identity": "28486f3e0698ac972a3aac5887ecffc008bb985d61b5ca57f78a958b66c066c4",
+      "mismatches": [
+        "wholesale_payable",
+        "wholesale_policy"
+      ],
+      "seed": 307,
+      "success": false
+    },
+    {
+      "arm": "python",
+      "comparisons": 336,
+      "control": "wrong-target",
+      "expectations_met": true,
+      "identity": "232c537b434bfc7dddee154f0b77d6899a262a9cace810844c152bab7552d8df",
+      "mismatches": [
+        "checkout_payable",
+        "checkout_policy",
+        "wholesale_payable",
+        "wholesale_policy"
+      ],
+      "seed": 307,
+      "success": false
+    },
+    {
+      "arm": "python",
+      "comparisons": 336,
+      "control": "reference",
+      "expectations_met": true,
+      "identity": "d5c5b055cd0b3050441c89f6ce69667a339801b4ad9b1a891213d1e1cd4b7175",
+      "mismatches": [],
+      "seed": 307,
+      "success": true
+    }
+  ]
+}
