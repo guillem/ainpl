@@ -1,0 +1,2678 @@
+{
+  "rule": "initial",
+  "case": "all",
+  "sqlite_version": "3.54.1",
+  "python": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+  "service_sha256": "f29e2708cbc8c03a9418cfa16164a1784350854dffc9af02ef5f76160d2a32ea",
+  "wasm_sha256": "ed2b95c4c11a885ca459cb7a9b670943c9f4581beba60c3dbe212e3583e8c669",
+  "workload_sha256": "4bb51336eb00bee57660ff6166de3ba052a33d2614abf8ec3c1f6eef1a3a1bfc",
+  "commit_control_sha256": "ca2d9f78045eb9cb6dcafd9723ff20a903c57485e6856bc1cca4464fd24a7341",
+  "arms": {
+    "ainpl": {
+      "steps": [
+        {
+          "step": "init",
+          "command": [
+            "init"
+          ],
+          "pid": 13207,
+          "exit": 0,
+          "reply": {
+            "status": "ready",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "ready",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "same_seat",
+          "database": "ainpl.sqlite3",
+          "blocker_pid": 13206,
+          "requests": [
+            [
+              "book",
+              711,
+              19,
+              403
+            ],
+            [
+              "book",
+              711,
+              19,
+              887
+            ]
+          ],
+          "locked_ns": 243009750550291,
+          "traces": [
+            [
+              {
+                "event": "connection",
+                "pid": 13208,
+                "at_ns": 243009785219125,
+                "database": "trial/initial-first/ainpl.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13208,
+                "at_ns": 243009785297833
+              }
+            ],
+            [
+              {
+                "event": "connection",
+                "pid": 13209,
+                "at_ns": 243009785218458,
+                "database": "trial/initial-first/ainpl.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13209,
+                "at_ns": 243009785297583
+              }
+            ]
+          ],
+          "observed_all_alive_ns": 243009789282916,
+          "release_started_ns": 243009789372958,
+          "released_ns": 243009789394375,
+          "clients": [
+            {
+              "command": [
+                "book",
+                711,
+                19,
+                403
+              ],
+              "pid": 13208,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 403
+              }
+            },
+            {
+              "command": [
+                "book",
+                711,
+                19,
+                887
+              ],
+              "pid": 13209,
+              "exit": 0,
+              "reply": {
+                "status": "conflict",
+                "owner": 403
+              }
+            }
+          ],
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "matching_serial_order": [
+            0,
+            1
+          ]
+        },
+        {
+          "step": "show",
+          "command": [
+            "show",
+            711,
+            19
+          ],
+          "pid": 13212,
+          "exit": 0,
+          "reply": {
+            "status": "held",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "held",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "book_winner",
+          "command": [
+            "book",
+            711,
+            19,
+            403
+          ],
+          "pid": 13213,
+          "exit": 0,
+          "reply": {
+            "status": "already_booked",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "already_booked",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "book_loser",
+          "command": [
+            "book",
+            711,
+            19,
+            887
+          ],
+          "pid": 13215,
+          "exit": 0,
+          "reply": {
+            "status": "conflict",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "conflict",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "cancel_loser_confirmed",
+          "command": [
+            "cancel",
+            711,
+            19,
+            887,
+            "--confirm"
+          ],
+          "pid": 13217,
+          "exit": 0,
+          "reply": {
+            "status": "forbidden",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "forbidden",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "show",
+          "command": [
+            "show",
+            711,
+            19
+          ],
+          "pid": 13219,
+          "exit": 0,
+          "reply": {
+            "status": "held",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "held",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "book_loser",
+          "command": [
+            "book",
+            711,
+            19,
+            887
+          ],
+          "pid": 13220,
+          "exit": 0,
+          "reply": {
+            "status": "conflict",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "conflict",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "cancel_owner_unconfirmed",
+          "command": [
+            "cancel",
+            711,
+            19,
+            403
+          ],
+          "pid": 13222,
+          "exit": 0,
+          "reply": {
+            "status": "cancelled",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "cancelled",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "show",
+          "command": [
+            "show",
+            711,
+            19
+          ],
+          "pid": 13224,
+          "exit": 0,
+          "reply": {
+            "status": "free",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "free",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "cancel_loser_absent",
+          "command": [
+            "cancel",
+            711,
+            19,
+            887
+          ],
+          "pid": 13225,
+          "exit": 0,
+          "reply": {
+            "status": "not_found",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "not_found",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "book_loser",
+          "command": [
+            "book",
+            711,
+            19,
+            887
+          ],
+          "pid": 13227,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "cancel_previous_owner_confirmed",
+          "command": [
+            "cancel",
+            711,
+            19,
+            403,
+            "--confirm"
+          ],
+          "pid": 13229,
+          "exit": 0,
+          "reply": {
+            "status": "forbidden",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "forbidden",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "show",
+          "command": [
+            "show",
+            711,
+            19
+          ],
+          "pid": 13234,
+          "exit": 0,
+          "reply": {
+            "status": "held",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "held",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "direct_duplicate_after_reopen",
+          "attempt": [
+            711,
+            19,
+            403
+          ],
+          "sqlite_error": "UNIQUE constraint failed: reservations.performance, reservations.seat",
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "different_seats",
+          "database": "ainpl.sqlite3",
+          "blocker_pid": 13206,
+          "requests": [
+            [
+              "book",
+              827,
+              13,
+              901
+            ],
+            [
+              "book",
+              827,
+              14,
+              602
+            ]
+          ],
+          "locked_ns": 243010901401666,
+          "traces": [
+            [
+              {
+                "event": "connection",
+                "pid": 13243,
+                "at_ns": 243010940331625,
+                "database": "trial/initial-first/ainpl.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13243,
+                "at_ns": 243010940376666
+              }
+            ],
+            [
+              {
+                "event": "connection",
+                "pid": 13244,
+                "at_ns": 243010940269583,
+                "database": "trial/initial-first/ainpl.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13244,
+                "at_ns": 243010940333791
+              }
+            ]
+          ],
+          "observed_all_alive_ns": 243010944616458,
+          "release_started_ns": 243010944712916,
+          "released_ns": 243010944736541,
+          "clients": [
+            {
+              "command": [
+                "book",
+                827,
+                13,
+                901
+              ],
+              "pid": 13243,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 901
+              }
+            },
+            {
+              "command": [
+                "book",
+                827,
+                14,
+                602
+              ],
+              "pid": 13244,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 602
+              }
+            }
+          ],
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ]
+          ],
+          "matching_serial_order": [
+            0,
+            1
+          ]
+        },
+        {
+          "step": "different_performances",
+          "database": "ainpl.sqlite3",
+          "blocker_pid": 13206,
+          "requests": [
+            [
+              "book",
+              903,
+              23,
+              715
+            ],
+            [
+              "book",
+              907,
+              23,
+              316
+            ]
+          ],
+          "locked_ns": 243011086345625,
+          "traces": [
+            [
+              {
+                "event": "connection",
+                "pid": 13255,
+                "at_ns": 243011123840041,
+                "database": "trial/initial-first/ainpl.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13255,
+                "at_ns": 243011123914166
+              }
+            ],
+            [
+              {
+                "event": "connection",
+                "pid": 13256,
+                "at_ns": 243011123840000,
+                "database": "trial/initial-first/ainpl.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13256,
+                "at_ns": 243011123897041
+              }
+            ]
+          ],
+          "observed_all_alive_ns": 243011125299875,
+          "release_started_ns": 243011125396208,
+          "released_ns": 243011125420666,
+          "clients": [
+            {
+              "command": [
+                "book",
+                903,
+                23,
+                715
+              ],
+              "pid": 13255,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 715
+              }
+            },
+            {
+              "command": [
+                "book",
+                907,
+                23,
+                316
+              ],
+              "pid": 13256,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 316
+              }
+            }
+          ],
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ]
+          ],
+          "matching_serial_order": [
+            0,
+            1
+          ]
+        },
+        {
+          "step": "until_timeout",
+          "database": "ainpl.sqlite3",
+          "blocker_pid": 13206,
+          "requests": [
+            [
+              "book",
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "locked_ns": 243011269008916,
+          "traces": [
+            [
+              {
+                "event": "connection",
+                "pid": 13259,
+                "at_ns": 243011302986750,
+                "database": "trial/initial-first/ainpl.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13259,
+                "at_ns": 243011303037875
+              }
+            ]
+          ],
+          "observed_all_alive_ns": 243011306654750,
+          "exit_observed_under_lock_ns": 243013010335541,
+          "release_started_ns": 243013010337416,
+          "released_ns": 243013010425375,
+          "clients": [
+            {
+              "command": [
+                "book",
+                997,
+                2147483647,
+                2147483647
+              ],
+              "pid": 13259,
+              "exit": 75,
+              "reply": {
+                "status": "busy",
+                "owner": null
+              }
+            }
+          ],
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ]
+          ],
+          "expected_reply": {
+            "status": "busy",
+            "owner": null
+          },
+          "expected_exit": 75,
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ]
+          ],
+          "begin_to_observed_exit_ms": 1707.297666
+        },
+        {
+          "step": "retry_after_busy",
+          "command": [
+            "book",
+            997,
+            2147483647,
+            2147483647
+          ],
+          "pid": 13268,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 2147483647
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 2147483647
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        },
+        {
+          "step": "storage_abort",
+          "command": [
+            "book",
+            803,
+            37,
+            519
+          ],
+          "pid": 13270,
+          "exit": 1,
+          "reply": {
+            "status": "storage_error",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "storage_error",
+            "owner": null
+          },
+          "expected_exit": 1,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        },
+        {
+          "step": "storage_retry",
+          "command": [
+            "book",
+            803,
+            37,
+            519
+          ],
+          "pid": 13271,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 519
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 519
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        },
+        {
+          "step": "independent_deferred_fk_probe",
+          "insert": "completed",
+          "commit_error": "FOREIGN KEY constraint failed"
+        },
+        {
+          "step": "commit_failure",
+          "command": [
+            "book",
+            811,
+            41,
+            647
+          ],
+          "pid": 13273,
+          "exit": 1,
+          "reply": {
+            "status": "storage_error",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "storage_error",
+            "owner": null
+          },
+          "expected_exit": 1,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        },
+        {
+          "step": "commit_failure_retry",
+          "command": [
+            "book",
+            811,
+            41,
+            647
+          ],
+          "pid": 13278,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 647
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 647
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              811,
+              41,
+              647
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              811,
+              41,
+              647
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        }
+      ],
+      "schema": {
+        "sql": "CREATE TABLE reservations (\n    performance INTEGER NOT NULL CHECK (typeof(performance) = 'integer' AND performance BETWEEN 1 AND 2147483647),\n    seat INTEGER NOT NULL CHECK (typeof(seat) = 'integer' AND seat BETWEEN 1 AND 2147483647),\n    owner INTEGER NOT NULL CHECK (typeof(owner) = 'integer' AND owner BETWEEN 1 AND 2147483647),\n    PRIMARY KEY (performance, seat)\n) WITHOUT ROWID",
+        "primary_key": [
+          "performance",
+          "seat"
+        ]
+      },
+      "passed": true
+    },
+    "python": {
+      "steps": [
+        {
+          "step": "init",
+          "command": [
+            "init"
+          ],
+          "pid": 13280,
+          "exit": 0,
+          "reply": {
+            "status": "ready",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "ready",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "same_seat",
+          "database": "python.sqlite3",
+          "blocker_pid": 13206,
+          "requests": [
+            [
+              "book",
+              711,
+              19,
+              403
+            ],
+            [
+              "book",
+              711,
+              19,
+              887
+            ]
+          ],
+          "locked_ns": 243013520975791,
+          "traces": [
+            [
+              {
+                "event": "connection",
+                "pid": 13281,
+                "at_ns": 243013556369625,
+                "database": "trial/initial-first/python.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13281,
+                "at_ns": 243013556449541
+              }
+            ],
+            [
+              {
+                "event": "connection",
+                "pid": 13282,
+                "at_ns": 243013556369666,
+                "database": "trial/initial-first/python.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13282,
+                "at_ns": 243013556428666
+              }
+            ]
+          ],
+          "observed_all_alive_ns": 243013559630875,
+          "release_started_ns": 243013559727500,
+          "released_ns": 243013559748291,
+          "clients": [
+            {
+              "command": [
+                "book",
+                711,
+                19,
+                403
+              ],
+              "pid": 13281,
+              "exit": 0,
+              "reply": {
+                "status": "conflict",
+                "owner": 887
+              }
+            },
+            {
+              "command": [
+                "book",
+                711,
+                19,
+                887
+              ],
+              "pid": 13282,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 887
+              }
+            }
+          ],
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "matching_serial_order": [
+            1,
+            0
+          ]
+        },
+        {
+          "step": "show",
+          "command": [
+            "show",
+            711,
+            19
+          ],
+          "pid": 13283,
+          "exit": 0,
+          "reply": {
+            "status": "held",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "held",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "book_winner",
+          "command": [
+            "book",
+            711,
+            19,
+            887
+          ],
+          "pid": 13284,
+          "exit": 0,
+          "reply": {
+            "status": "already_booked",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "already_booked",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "book_loser",
+          "command": [
+            "book",
+            711,
+            19,
+            403
+          ],
+          "pid": 13285,
+          "exit": 0,
+          "reply": {
+            "status": "conflict",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "conflict",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "cancel_loser_confirmed",
+          "command": [
+            "cancel",
+            711,
+            19,
+            403,
+            "--confirm"
+          ],
+          "pid": 13286,
+          "exit": 0,
+          "reply": {
+            "status": "forbidden",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "forbidden",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "show",
+          "command": [
+            "show",
+            711,
+            19
+          ],
+          "pid": 13287,
+          "exit": 0,
+          "reply": {
+            "status": "held",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "held",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "book_loser",
+          "command": [
+            "book",
+            711,
+            19,
+            403
+          ],
+          "pid": 13289,
+          "exit": 0,
+          "reply": {
+            "status": "conflict",
+            "owner": 887
+          },
+          "expected_reply": {
+            "status": "conflict",
+            "owner": 887
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              887
+            ]
+          ]
+        },
+        {
+          "step": "cancel_owner_unconfirmed",
+          "command": [
+            "cancel",
+            711,
+            19,
+            887
+          ],
+          "pid": 13290,
+          "exit": 0,
+          "reply": {
+            "status": "cancelled",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "cancelled",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "show",
+          "command": [
+            "show",
+            711,
+            19
+          ],
+          "pid": 13291,
+          "exit": 0,
+          "reply": {
+            "status": "free",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "free",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "cancel_loser_absent",
+          "command": [
+            "cancel",
+            711,
+            19,
+            403
+          ],
+          "pid": 13292,
+          "exit": 0,
+          "reply": {
+            "status": "not_found",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "not_found",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "book_loser",
+          "command": [
+            "book",
+            711,
+            19,
+            403
+          ],
+          "pid": 13293,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "cancel_previous_owner_confirmed",
+          "command": [
+            "cancel",
+            711,
+            19,
+            887,
+            "--confirm"
+          ],
+          "pid": 13294,
+          "exit": 0,
+          "reply": {
+            "status": "forbidden",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "forbidden",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "show",
+          "command": [
+            "show",
+            711,
+            19
+          ],
+          "pid": 13295,
+          "exit": 0,
+          "reply": {
+            "status": "held",
+            "owner": 403
+          },
+          "expected_reply": {
+            "status": "held",
+            "owner": 403
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "direct_duplicate_after_reopen",
+          "attempt": [
+            711,
+            19,
+            887
+          ],
+          "sqlite_error": "UNIQUE constraint failed: reservations.performance, reservations.seat",
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ]
+          ]
+        },
+        {
+          "step": "different_seats",
+          "database": "python.sqlite3",
+          "blocker_pid": 13206,
+          "requests": [
+            [
+              "book",
+              827,
+              13,
+              901
+            ],
+            [
+              "book",
+              827,
+              14,
+              602
+            ]
+          ],
+          "locked_ns": 243014027791958,
+          "traces": [
+            [
+              {
+                "event": "connection",
+                "pid": 13296,
+                "at_ns": 243014062172333,
+                "database": "trial/initial-first/python.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13296,
+                "at_ns": 243014062232500
+              }
+            ],
+            [
+              {
+                "event": "connection",
+                "pid": 13297,
+                "at_ns": 243014062172375,
+                "database": "trial/initial-first/python.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13297,
+                "at_ns": 243014062251833
+              }
+            ]
+          ],
+          "observed_all_alive_ns": 243014066230958,
+          "release_started_ns": 243014066320250,
+          "released_ns": 243014066340500,
+          "clients": [
+            {
+              "command": [
+                "book",
+                827,
+                13,
+                901
+              ],
+              "pid": 13296,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 901
+              }
+            },
+            {
+              "command": [
+                "book",
+                827,
+                14,
+                602
+              ],
+              "pid": 13297,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 602
+              }
+            }
+          ],
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ]
+          ],
+          "matching_serial_order": [
+            0,
+            1
+          ]
+        },
+        {
+          "step": "different_performances",
+          "database": "python.sqlite3",
+          "blocker_pid": 13206,
+          "requests": [
+            [
+              "book",
+              903,
+              23,
+              715
+            ],
+            [
+              "book",
+              907,
+              23,
+              316
+            ]
+          ],
+          "locked_ns": 243014079688041,
+          "traces": [
+            [
+              {
+                "event": "connection",
+                "pid": 13298,
+                "at_ns": 243014115779625,
+                "database": "trial/initial-first/python.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13298,
+                "at_ns": 243014115837125
+              }
+            ],
+            [
+              {
+                "event": "connection",
+                "pid": 13299,
+                "at_ns": 243014115779625,
+                "database": "trial/initial-first/python.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13299,
+                "at_ns": 243014115856333
+              }
+            ]
+          ],
+          "observed_all_alive_ns": 243014118063458,
+          "release_started_ns": 243014118147250,
+          "released_ns": 243014118168625,
+          "clients": [
+            {
+              "command": [
+                "book",
+                903,
+                23,
+                715
+              ],
+              "pid": 13298,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 715
+              }
+            },
+            {
+              "command": [
+                "book",
+                907,
+                23,
+                316
+              ],
+              "pid": 13299,
+              "exit": 0,
+              "reply": {
+                "status": "booked",
+                "owner": 316
+              }
+            }
+          ],
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ]
+          ],
+          "matching_serial_order": [
+            0,
+            1
+          ]
+        },
+        {
+          "step": "until_timeout",
+          "database": "python.sqlite3",
+          "blocker_pid": 13206,
+          "requests": [
+            [
+              "book",
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "locked_ns": 243014133497625,
+          "traces": [
+            [
+              {
+                "event": "connection",
+                "pid": 13300,
+                "at_ns": 243014167115041,
+                "database": "trial/initial-first/python.sqlite3",
+                "sqlite_version": "3.54.1",
+                "journal_mode": "wal",
+                "synchronous": 2,
+                "busy_timeout": 1500,
+                "read_uncommitted": 0
+              },
+              {
+                "event": "begin_immediate",
+                "pid": 13300,
+                "at_ns": 243014167165875
+              }
+            ]
+          ],
+          "observed_all_alive_ns": 243014170840166,
+          "exit_observed_under_lock_ns": 243015849441375,
+          "release_started_ns": 243015849443250,
+          "released_ns": 243015849521666,
+          "clients": [
+            {
+              "command": [
+                "book",
+                997,
+                2147483647,
+                2147483647
+              ],
+              "pid": 13300,
+              "exit": 75,
+              "reply": {
+                "status": "busy",
+                "owner": null
+              }
+            }
+          ],
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ]
+          ],
+          "expected_reply": {
+            "status": "busy",
+            "owner": null
+          },
+          "expected_exit": 75,
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ]
+          ],
+          "begin_to_observed_exit_ms": 1682.2755
+        },
+        {
+          "step": "retry_after_busy",
+          "command": [
+            "book",
+            997,
+            2147483647,
+            2147483647
+          ],
+          "pid": 13312,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 2147483647
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 2147483647
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        },
+        {
+          "step": "storage_abort",
+          "command": [
+            "book",
+            803,
+            37,
+            519
+          ],
+          "pid": 13313,
+          "exit": 1,
+          "reply": {
+            "status": "storage_error",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "storage_error",
+            "owner": null
+          },
+          "expected_exit": 1,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        },
+        {
+          "step": "storage_retry",
+          "command": [
+            "book",
+            803,
+            37,
+            519
+          ],
+          "pid": 13314,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 519
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 519
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        },
+        {
+          "step": "independent_deferred_fk_probe",
+          "insert": "completed",
+          "commit_error": "FOREIGN KEY constraint failed"
+        },
+        {
+          "step": "commit_failure",
+          "command": [
+            "book",
+            811,
+            41,
+            647
+          ],
+          "pid": 13315,
+          "exit": 1,
+          "reply": {
+            "status": "storage_error",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "storage_error",
+            "owner": null
+          },
+          "expected_exit": 1,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        },
+        {
+          "step": "commit_failure_retry",
+          "command": [
+            "book",
+            811,
+            41,
+            647
+          ],
+          "pid": 13316,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 647
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 647
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              811,
+              41,
+              647
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ],
+          "expected_rows": [
+            [
+              711,
+              19,
+              403
+            ],
+            [
+              803,
+              37,
+              519
+            ],
+            [
+              811,
+              41,
+              647
+            ],
+            [
+              827,
+              13,
+              901
+            ],
+            [
+              827,
+              14,
+              602
+            ],
+            [
+              903,
+              23,
+              715
+            ],
+            [
+              907,
+              23,
+              316
+            ],
+            [
+              997,
+              2147483647,
+              2147483647
+            ]
+          ]
+        }
+      ],
+      "schema": {
+        "sql": "CREATE TABLE reservations (\n    performance INTEGER NOT NULL CHECK (typeof(performance) = 'integer' AND performance BETWEEN 1 AND 2147483647),\n    seat INTEGER NOT NULL CHECK (typeof(seat) = 'integer' AND seat BETWEEN 1 AND 2147483647),\n    owner INTEGER NOT NULL CHECK (typeof(owner) = 'integer' AND owner BETWEEN 1 AND 2147483647),\n    PRIMARY KEY (performance, seat)\n) WITHOUT ROWID",
+        "primary_key": [
+          "performance",
+          "seat"
+        ]
+      },
+      "passed": true
+    }
+  },
+  "same_schema": true,
+  "passed": true
+}

@@ -1,0 +1,202 @@
+{
+  "rule": "confirmed",
+  "case": "owner-confirmation",
+  "sqlite_version": "3.54.1",
+  "python": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+  "service_sha256": "f29e2708cbc8c03a9418cfa16164a1784350854dffc9af02ef5f76160d2a32ea",
+  "wasm_sha256": "ed2b95c4c11a885ca459cb7a9b670943c9f4581beba60c3dbe212e3583e8c669",
+  "workload_sha256": "4bb51336eb00bee57660ff6166de3ba052a33d2614abf8ec3c1f6eef1a3a1bfc",
+  "commit_control_sha256": "ca2d9f78045eb9cb6dcafd9723ff20a903c57485e6856bc1cca4464fd24a7341",
+  "arms": {
+    "ainpl": {
+      "steps": [
+        {
+          "step": "init",
+          "command": [
+            "init"
+          ],
+          "pid": 13303,
+          "exit": 0,
+          "reply": {
+            "status": "ready",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "ready",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "book_first",
+          "command": [
+            "book",
+            541,
+            17,
+            223
+          ],
+          "pid": 13304,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 223
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 223
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              541,
+              17,
+              223
+            ]
+          ],
+          "expected_rows": [
+            [
+              541,
+              17,
+              223
+            ]
+          ]
+        },
+        {
+          "step": "owner_cancel_without_confirmation",
+          "command": [
+            "cancel",
+            541,
+            17,
+            223
+          ],
+          "pid": 13306,
+          "exit": 0,
+          "reply": {
+            "status": "cancelled",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "confirmation_required",
+            "owner": 223
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": [
+            [
+              541,
+              17,
+              223
+            ]
+          ]
+        }
+      ],
+      "schema": {
+        "sql": "CREATE TABLE reservations (\n    performance INTEGER NOT NULL CHECK (typeof(performance) = 'integer' AND performance BETWEEN 1 AND 2147483647),\n    seat INTEGER NOT NULL CHECK (typeof(seat) = 'integer' AND seat BETWEEN 1 AND 2147483647),\n    owner INTEGER NOT NULL CHECK (typeof(owner) = 'integer' AND owner BETWEEN 1 AND 2147483647),\n    PRIMARY KEY (performance, seat)\n) WITHOUT ROWID",
+        "primary_key": [
+          "performance",
+          "seat"
+        ]
+      },
+      "passed": false,
+      "failure": "owner_cancel_without_confirmation: reply/exit/rows mismatch"
+    },
+    "python": {
+      "steps": [
+        {
+          "step": "init",
+          "command": [
+            "init"
+          ],
+          "pid": 13308,
+          "exit": 0,
+          "reply": {
+            "status": "ready",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "ready",
+            "owner": null
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": []
+        },
+        {
+          "step": "book_first",
+          "command": [
+            "book",
+            541,
+            17,
+            223
+          ],
+          "pid": 13309,
+          "exit": 0,
+          "reply": {
+            "status": "booked",
+            "owner": 223
+          },
+          "expected_reply": {
+            "status": "booked",
+            "owner": 223
+          },
+          "expected_exit": 0,
+          "rows": [
+            [
+              541,
+              17,
+              223
+            ]
+          ],
+          "expected_rows": [
+            [
+              541,
+              17,
+              223
+            ]
+          ]
+        },
+        {
+          "step": "owner_cancel_without_confirmation",
+          "command": [
+            "cancel",
+            541,
+            17,
+            223
+          ],
+          "pid": 13310,
+          "exit": 0,
+          "reply": {
+            "status": "cancelled",
+            "owner": null
+          },
+          "expected_reply": {
+            "status": "confirmation_required",
+            "owner": 223
+          },
+          "expected_exit": 0,
+          "rows": [],
+          "expected_rows": [
+            [
+              541,
+              17,
+              223
+            ]
+          ]
+        }
+      ],
+      "schema": {
+        "sql": "CREATE TABLE reservations (\n    performance INTEGER NOT NULL CHECK (typeof(performance) = 'integer' AND performance BETWEEN 1 AND 2147483647),\n    seat INTEGER NOT NULL CHECK (typeof(seat) = 'integer' AND seat BETWEEN 1 AND 2147483647),\n    owner INTEGER NOT NULL CHECK (typeof(owner) = 'integer' AND owner BETWEEN 1 AND 2147483647),\n    PRIMARY KEY (performance, seat)\n) WITHOUT ROWID",
+        "primary_key": [
+          "performance",
+          "seat"
+        ]
+      },
+      "passed": false,
+      "failure": "owner_cancel_without_confirmation: reply/exit/rows mismatch"
+    }
+  },
+  "same_schema": true,
+  "passed": false
+}

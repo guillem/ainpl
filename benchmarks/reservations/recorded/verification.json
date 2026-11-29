@@ -1,0 +1,242 @@
+{
+  "compiler": {
+    "baseline": "e3d0371069906e55c1ac3708c4976339fd24f213",
+    "checkout": "6cfddda6ced4c3aa3facee5d4efcb3eec53961cd",
+    "src_tree": "46bb453eeeb0aa22d690c7f31029d40285042f70",
+    "cargo_toml_sha256": "d094d06d1ce781cd11a8660e41e51ea4eaedafc4c490277eab49acc436ace004",
+    "lock_sha256": "e50db97014a9f8ba0373c1337e55b8ed8c3578ee30834ed366125c5cfdce542f",
+    "package_version": "0.1.0",
+    "binary_sha256": "f3c837d81c5f628c345be2f525e7eba657a838ef85def1f8ffa96eb728032a5b"
+  },
+  "initial_commit": "5d76e6292f1704efdef662265e0631496a770545",
+  "tools": {
+    "git": "git version 2.56.1",
+    "python": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "python_executable": "/opt/homebrew/opt/python@3.15/bin/python3.15",
+    "node": "v26.13.1",
+    "pyright": "pyright 1.1.408",
+    "sqlite": "3.54.1",
+    "sqlite_source_id": "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76",
+    "sqlite_extension_sha256": "379d451f92cc83b39849e8944b05491fb08f24ec7b7912d8b6213d0f035ba07b"
+  },
+  "phases": {
+    "initial": {
+      "source_sha256": {
+        "backend.py": "6d66cb1f82f466abca0d9e4ad5eafae8250d6fc109bbf68fb5e4b70ba24639e4",
+        "build.py": "6eee7f8b580d6a856f49346a42bf850184ec0ceb215dd4ea5bcfacaf7484387c",
+        "contract.md": "779d570a55338dcacb24d82c525c33418ead70a456ca39b8caaa20bb1dfc757b",
+        "invoke.mjs": "24b5bcca2287337d8917e63c97f211e1e8dfd1bf0a51e228b9896a5c827f97eb",
+        "policy.json": "0ff5728e149678a15feea9cd01b01f4166265489c2974bff62edeffbb9336771",
+        "python_policy.py": "991b2211be0e11add66a7fe4d943540d5b84b0c74f0e5a37e0a0768dbbbe12d4",
+        "schema.sql": "df9922f387ba6683edf52c1d55ca7ca4d9ee7c6c6a13ef1bca65bfb9225af026",
+        "service.py": "f29e2708cbc8c03a9418cfa16164a1784350854dffc9af02ef5f76160d2a32ea",
+        "test_python_policy.py": "d88edbe8013ec68667689563ca45c03c733a4e384eb3248abc5b0dcdb4aa4578"
+      },
+      "build": {
+        "revision": "b04cb335906b31a298424561444032fdd2a359d884cd4fbe05a7085c2a84949d",
+        "source_sha256": "0ff5728e149678a15feea9cd01b01f4166265489c2974bff62edeffbb9336771",
+        "wasm_sha256": "ed2b95c4c11a885ca459cb7a9b670943c9f4581beba60c3dbe212e3583e8c669"
+      },
+      "identical_rebuild": true,
+      "wasm_examples_passed": 12,
+      "python_unit_tests_passed": 2,
+      "pyright": {
+        "filesAnalyzed": 5,
+        "errorCount": 0,
+        "warningCount": 0
+      },
+      "grading": {
+        "ainpl": {
+          "passed": true,
+          "observations": 24
+        },
+        "python": {
+          "passed": true,
+          "observations": 24
+        }
+      },
+      "grading_file": "initial/grading/results.json"
+    },
+    "confirmed": {
+      "source_sha256": {
+        "README.md": "21d84b075d3dcadbaffb0a4bd3c446ca7ecceeaa744efc1699f36c248aa3b060",
+        "backend.py": "6d66cb1f82f466abca0d9e4ad5eafae8250d6fc109bbf68fb5e4b70ba24639e4",
+        "build.py": "6eee7f8b580d6a856f49346a42bf850184ec0ceb215dd4ea5bcfacaf7484387c",
+        "contract.md": "779d570a55338dcacb24d82c525c33418ead70a456ca39b8caaa20bb1dfc757b",
+        "invoke.mjs": "24b5bcca2287337d8917e63c97f211e1e8dfd1bf0a51e228b9896a5c827f97eb",
+        "policy.json": "9854696c0b2cd78fa77591691deb9239251a8e467dc588c349b4c535794abcb0",
+        "python_policy.py": "03047970d0525985d6041e221989f6543dc3fe77c4da9865e9e7df716776c588",
+        "schema.sql": "df9922f387ba6683edf52c1d55ca7ca4d9ee7c6c6a13ef1bca65bfb9225af026",
+        "service.py": "f29e2708cbc8c03a9418cfa16164a1784350854dffc9af02ef5f76160d2a32ea",
+        "test_python_policy.py": "420bb454b59a1f730f9fc45ac4a24fb99da691b119cdfe02e63c189d2177e171"
+      },
+      "build": {
+        "revision": "2c05796bd4988bd9efd9b26684588b55c5441a3b648072711d5e34404804c588",
+        "source_sha256": "9854696c0b2cd78fa77591691deb9239251a8e467dc588c349b4c535794abcb0",
+        "wasm_sha256": "a149580f0472606430934ee880ddc8ed49aa878f0bc24e880fb7094cc8d7a61a"
+      },
+      "identical_rebuild": true,
+      "wasm_examples_passed": 14,
+      "python_unit_tests_passed": 2,
+      "pyright": {
+        "filesAnalyzed": 5,
+        "errorCount": 0,
+        "warningCount": 0
+      },
+      "grading": {
+        "ainpl": {
+          "passed": true,
+          "observations": 25
+        },
+        "python": {
+          "passed": true,
+          "observations": 25
+        }
+      },
+      "grading_file": "confirmed/grading/results.json"
+    }
+  },
+  "shared_host_sha256": {
+    "backend.py": "6d66cb1f82f466abca0d9e4ad5eafae8250d6fc109bbf68fb5e4b70ba24639e4",
+    "build.py": "6eee7f8b580d6a856f49346a42bf850184ec0ceb215dd4ea5bcfacaf7484387c",
+    "invoke.mjs": "24b5bcca2287337d8917e63c97f211e1e8dfd1bf0a51e228b9896a5c827f97eb",
+    "schema.sql": "df9922f387ba6683edf52c1d55ca7ca4d9ee7c6c6a13ef1bca65bfb9225af026",
+    "service.py": "f29e2708cbc8c03a9418cfa16164a1784350854dffc9af02ef5f76160d2a32ea"
+  },
+  "staged_control": {
+    "ainpl": {
+      "step": "owner_cancel_without_confirmation",
+      "command": [
+        "cancel",
+        541,
+        17,
+        223
+      ],
+      "pid": 14350,
+      "exit": 0,
+      "reply": {
+        "status": "cancelled",
+        "owner": null
+      },
+      "expected_reply": {
+        "status": "confirmation_required",
+        "owner": 223
+      },
+      "expected_exit": 0,
+      "rows": [],
+      "expected_rows": [
+        [
+          541,
+          17,
+          223
+        ]
+      ]
+    },
+    "python": {
+      "step": "owner_cancel_without_confirmation",
+      "command": [
+        "cancel",
+        541,
+        17,
+        223
+      ],
+      "pid": 14354,
+      "exit": 0,
+      "reply": {
+        "status": "cancelled",
+        "owner": null
+      },
+      "expected_reply": {
+        "status": "confirmation_required",
+        "owner": 223
+      },
+      "expected_exit": 0,
+      "rows": [],
+      "expected_rows": [
+        [
+          541,
+          17,
+          223
+        ]
+      ]
+    }
+  },
+  "backend_rollback": {
+    "ainpl": {
+      "missing": "policy.wasm",
+      "error_exit": 1,
+      "error_reply": "policy_error",
+      "error_trace": [
+        {
+          "event": "connection",
+          "pid": 14356,
+          "at_ns": 243151674992958,
+          "database": "trial/measured/backend-failure/ainpl.sqlite3",
+          "sqlite_version": "3.54.1",
+          "journal_mode": "wal",
+          "synchronous": 2,
+          "busy_timeout": 1500,
+          "read_uncommitted": 0
+        },
+        {
+          "event": "begin_immediate",
+          "pid": 14356,
+          "at_ns": 243151675008750
+        },
+        {
+          "event": "policy_failure",
+          "pid": 14356,
+          "at_ns": 243151733264458,
+          "detail": "Wasm invocation of book_result failed"
+        }
+      ],
+      "rows_after_failure": [],
+      "retry_reply": "booked",
+      "rows_after_retry": [
+        [
+          941,
+          36,
+          133
+        ]
+      ]
+    },
+    "python": {
+      "missing": "python_policy.py",
+      "error_exit": 1,
+      "error_reply": "policy_error",
+      "error_trace": [
+        {
+          "event": "connection",
+          "pid": 14361,
+          "at_ns": 243151905172958,
+          "database": "trial/measured/backend-failure/python.sqlite3",
+          "sqlite_version": "3.54.1",
+          "journal_mode": "wal",
+          "synchronous": 2,
+          "busy_timeout": 1500,
+          "read_uncommitted": 0
+        },
+        {
+          "event": "begin_immediate",
+          "pid": 14361,
+          "at_ns": 243151905189375
+        },
+        {
+          "event": "policy_failure",
+          "pid": 14361,
+          "at_ns": 243151905640583,
+          "detail": "book_result failed"
+        }
+      ],
+      "rows_after_failure": [],
+      "retry_reply": "booked",
+      "rows_after_retry": [
+        [
+          941,
+          36,
+          133
+        ]
+      ]
+    }
+  }
+}
