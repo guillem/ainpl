@@ -17,3 +17,21 @@ The two bookings return `{"status":"booked","owner":101}` and `{"status":"confli
 A `busy` reply (exit 75) means SQLite could not obtain the required lock within the configured wait. Retry the command or query `show`. A storage or policy failure (exit 1) never reports a successful booking. After a lost reply, `show` observes the current owner. A retry by that owner reports `already_booked`. Requests have no historical idempotency token, so interleaved cancellations and rebookings can change the answer.
 
 The application functions classify insert results, compare owners and decide whether cancellation may proceed. The shared Python host handles the connection, transaction, conditional delete and wire response, and SQLite enforces the unique (performance, seat) key. [Contract and initial/final cancellation rules](contract.md) · [Review and concurrent replay](../../docs/seat-reservation-review.md)
+
+## Reuse one Wasm instance across requests
+
+Start a JSONL service for a client session. Each input line is a command array with integer IDs. The service emits a ready handshake, then one response per line. Use two service processes pointing at the same database for two independently scheduled clients. Each request opens and closes its own SQLite connection.
+
+```sh
+python3 -B examples/reservations/service.py --arm ainpl --db seats.db serve <<'REQUESTS'
+["init"]
+["book",12,21,101]
+["cancel",12,21,101,"--confirm"]
+{"op":"stats"}
+{"op":"shutdown"}
+REQUESTS
+```
+
+The first decision starts a Node child and instantiates the Wasm. Further bookings and cancellations in that session call the same instance. The stats response reports worker PID, acknowledged module and instance creations, and completed policy decisions. End of input or shutdown closes the child. A missing, stopped or failed worker can cause a policy error; the transaction rolls back and the next decision can start a new worker. A restarted host has fresh counters. One-shot commands remain available.
+
+Use `--arm ainpl-spawn` on the same interface for a fresh Node process and Wasm instance per decision. Use `--arm python` for the in-process application. With `--metrics`, each JSONL response includes monotonic timing fields for policy execution, the complete adapter call and the SQLite write transaction. Domain and operational replies use the same status and owner values as the one-shot CLI, with its exit code carried in the `exit` field. [Review and benchmark](../../docs/reservation-runtime-review.md)

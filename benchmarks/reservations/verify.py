@@ -19,6 +19,7 @@ ROOT = HERE.parents[1]
 APP = Path("examples/reservations")
 BASE = "e3d0371069906e55c1ac3708c4976339fd24f213"
 INITIAL = "5d76e6292f1704efdef662265e0631496a770545"
+CONFIRMED = "6cfddda6ced4c3aa3facee5d4efcb3eec53961cd"
 ARMS = ("ainpl", "python")
 PY = [sys.executable, "-B"]
 
@@ -75,19 +76,14 @@ def compiler(binary):
 def snapshot(out, rule):
     source = out / rule / "source"
     source.mkdir(parents=True)
-    if rule == "initial":
-        names = git("ls-tree", "-r", "--name-only", INITIAL, "--", APP).splitlines()
-    else:
-        names = git("ls-files", "--cached", "--others", "--exclude-standard", "--", APP).splitlines()
+    revision = INITIAL if rule == "initial" else CONFIRMED
+    names = git("ls-tree", "-r", "--name-only", revision, "--", APP).splitlines()
     hashes = {}
     for name in sorted(names):
         relative = Path(name).relative_to(APP)
         path = source / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        if rule == "initial":
-            path.write_bytes(subprocess.check_output(["git", "show", f"{INITIAL}:{name}"], cwd=ROOT))
-        else:
-            shutil.copyfile(ROOT / name, path)
+        path.write_bytes(subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT))
         hashes[relative.as_posix()] = digest(path)
     return hashes
 
